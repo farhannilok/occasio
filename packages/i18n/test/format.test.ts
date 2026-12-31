@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { formatDate, formatNumber, formatTaka, formatTime, toLocaleDigits } from "../src/index.js";
+
+describe("numbers and money", () => {
+  it("groups in lakh and crore in both languages", () => {
+    expect(formatNumber(1234567, "bn")).toBe("১২,৩৪,৫৬৭");
+    expect(formatNumber(1234567, "en")).toBe("12,34,567");
+  });
+
+  it("shows paisa only when there are any", () => {
+    expect(formatTaka(150_000, "bn")).toBe("৳১,৫০০");
+    expect(formatTaka(150_050, "bn")).toBe("৳১,৫০০.৫০");
+    expect(formatTaka(150_000, "en")).toBe("৳1,500");
+  });
+
+  it("changes digits without grouping phone numbers", () => {
+    expect(toLocaleDigits("+8801711223344", "bn")).toBe("+৮৮০১৭১১২২৩৩৪৪");
+  });
+});
+
+describe("dates and times", () => {
+  it("uses the date in Dhaka, not in UTC", () => {
+    const afterMidnightInDhaka = new Date("2026-12-31T19:30:00Z");
+    expect(formatDate(afterMidnightInDhaka, "bn")).toBe("শুক্রবার, ১ জানুয়ারি, ২০২৭");
+    expect(formatDate(afterMidnightInDhaka, "en")).toBe("Friday, 1 January 2027");
+  });
+
+  it.each([
+    ["2026-12-31T18:00:00Z", "রাত ১২:০০", "12:00 AM"],
+    ["2026-12-31T23:15:00Z", "ভোর ৫:১৫", "5:15 AM"],
+    ["2026-12-31T04:00:00Z", "সকাল ১০:০০", "10:00 AM"],
+    ["2026-12-31T06:00:00Z", "দুপুর ১২:০০", "12:00 PM"],
+    ["2026-12-31T10:30:00Z", "বিকাল ৪:৩০", "4:30 PM"],
+    ["2026-12-31T13:00:00Z", "সন্ধ্যা ৭:০০", "7:00 PM"],
+    ["2026-12-31T15:05:00Z", "রাত ৯:০৫", "9:05 PM"],
+  ])("writes %s as %s and %s", (instant, bangla, english) => {
+    expect(formatTime(new Date(instant), "bn")).toBe(bangla);
+    expect(formatTime(new Date(instant), "en")).toBe(english);
+  });
+});

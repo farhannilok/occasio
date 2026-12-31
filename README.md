@@ -24,8 +24,8 @@ never see another organization's data.
 | --------------------------------- | -------------------- | ------- |
 | Project tooling and commit checks | root                 | Ready   |
 | Shared validation rules           | `packages/contracts` | Ready   |
-| Bangla and English text           | `packages/i18n`      | Next    |
-| API and database                  | `apps/api`           | Planned |
+| Bangla and English text           | `packages/i18n`      | Ready   |
+| API and database                  | `apps/api`           | Next    |
 | Shared screen components          | `packages/shared-ui` | Planned |
 | Guest and organization screens    | `apps/tenant-portal` | Planned |
 | Occasio team screens              | `apps/master-admin`  | Planned |

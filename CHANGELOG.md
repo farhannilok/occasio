@@ -15,3 +15,4 @@ follow [Semantic Versioning](https://semver.org).
 - API skeleton that refuses to start in production while demo shortcuts are on.
 - Organization and staff tables, kept apart by row-level security in the database.
 - Each organization opens at its own web address. Unknown and suspended ones open nothing.
+- Login locks after repeated wrong attempts, for one minute at first and up to a day.

@@ -11,6 +11,7 @@ const envSchema = z
     ROOT_DOMAIN: z.string().min(1),
     DATABASE_APP_URL: z.url(),
     DATABASE_PLATFORM_URL: z.url(),
+    REDIS_URL: z.url(),
     DEMO_PAYMENTS: z.stringbool().default(false),
     SHOW_LOGIN_CODES: z.stringbool().default(false),
   })

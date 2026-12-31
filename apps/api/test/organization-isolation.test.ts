@@ -1,9 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Database } from "@/database/database.js";
 import { organizations, staffMembers } from "@/database/schema.js";
-import { openTestDatabase } from "./test-database.js";
+import { TEST_ENV } from "./test-services.js";
 
-const database = openTestDatabase();
+const database = new Database(TEST_ENV);
 
 function newStaffMember(organizationId: string) {
   return {

@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
-import { TEST_DATABASE } from "./test-database.js";
+import { TEST_DATABASE, TEST_REDIS_URL } from "./test-services.js";
 
 export const TEST_ROOT_DOMAIN = "occasio.test";
 const START_TIMEOUT_MS = 10_000;
@@ -19,6 +19,7 @@ export function spawnApi(settings: Record<string, string>): ChildProcess {
       ROOT_DOMAIN: TEST_ROOT_DOMAIN,
       DATABASE_APP_URL: TEST_DATABASE.appUrl,
       DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
+      REDIS_URL: TEST_REDIS_URL,
       ...settings,
     },
     stdio: ["ignore", "ignore", "pipe"],

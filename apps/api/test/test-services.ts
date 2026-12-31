@@ -1,6 +1,6 @@
+import { Redis } from "ioredis";
 import { Client } from "pg";
 import { readEnv } from "@/config/env.js";
-import { Database } from "@/database/database.js";
 import { runMigrations } from "@/database/run-migrations.js";
 
 const SERVER = "127.0.0.1:5440";
@@ -13,24 +13,28 @@ export const TEST_DATABASE = {
   ownerUrl: `postgres://occasio_owner:owner-dev-password@${SERVER}/${NAME}`,
 };
 
-/** The same Database the API uses, for preparing and checking data in tests. */
-export function openTestDatabase(): Database {
-  return new Database(
-    readEnv({
-      APP_ENV: "development",
-      ROOT_DOMAIN: "localhost",
-      DATABASE_APP_URL: TEST_DATABASE.appUrl,
-      DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
-    }),
-  );
-}
+/** Redis numbers its databases. Development uses 0 and tests use 1. */
+export const TEST_REDIS_URL = "redis://127.0.0.1:6390/1";
 
-/** Runs once before all tests: starts from an empty database, then applies every migration. */
-export default async function prepareTestDatabase(): Promise<void> {
+/** Settings for using the API's own classes directly in a test. */
+export const TEST_ENV = readEnv({
+  APP_ENV: "development",
+  ROOT_DOMAIN: "localhost",
+  DATABASE_APP_URL: TEST_DATABASE.appUrl,
+  DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
+  REDIS_URL: TEST_REDIS_URL,
+});
+
+/** Runs once before all tests: starts from empty databases, then applies every migration. */
+export default async function prepareTestDatabases(): Promise<void> {
   const server = new Client(`postgres://postgres:postgres-dev-password@${SERVER}/postgres`);
   await server.connect();
   await server.query(`DROP DATABASE IF EXISTS ${NAME} WITH (FORCE)`);
   await server.query(`CREATE DATABASE ${NAME} OWNER occasio_owner`);
   await server.end();
   await runMigrations(TEST_DATABASE.ownerUrl);
+
+  const redis = new Redis(TEST_REDIS_URL);
+  await redis.flushdb();
+  redis.disconnect();
 }

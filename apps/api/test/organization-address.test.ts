@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Database } from "@/database/database.js";
 import { organizations } from "@/database/schema.js";
 import { startApi, TEST_ROOT_DOMAIN } from "./start-api.js";
-import { openTestDatabase } from "./test-database.js";
+import { TEST_ENV } from "./test-services.js";
 
 describe("finding the organization from the web address", () => {
-  const database = openTestDatabase();
+  const database = new Database(TEST_ENV);
   let api: Awaited<ReturnType<typeof startApi>>;
 
   beforeAll(async () => {

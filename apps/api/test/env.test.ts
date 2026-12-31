@@ -5,6 +5,7 @@ const requiredSettings = {
   ROOT_DOMAIN: "localhost",
   DATABASE_APP_URL: "postgres://app@localhost/occasio",
   DATABASE_PLATFORM_URL: "postgres://platform@localhost/occasio",
+  REDIS_URL: "redis://localhost",
 };
 
 describe("readEnv", () => {

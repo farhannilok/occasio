@@ -38,6 +38,12 @@ export const bn = {
     tickets: "টিকিট",
     free: "বিনামূল্যে",
   },
+  appearance: {
+    title: "রঙের ধরন",
+    light: "লাইট",
+    dark: "ডার্ক",
+    system: "ডিভাইস অনুযায়ী",
+  },
   registration: {
     register: "নিবন্ধন করুন",
     title: "নিবন্ধন",
@@ -129,6 +135,9 @@ export const bn = {
     hidePassword: "পাসওয়ার্ড লুকান",
     passwordMissing: "অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন।",
     allEvents: "সব আয়োজন",
+    view: "দেখার ধরন",
+    listView: "তালিকা",
+    gridView: "গ্রিড",
     newEvent: "নতুন আয়োজন",
     createEvent: "আয়োজন তৈরি করুন",
     saved: "সংরক্ষণ করা হয়েছে।",

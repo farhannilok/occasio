@@ -34,5 +34,7 @@ follow [Semantic Versioning](https://semver.org).
 - Demo payments, refused in production, that follow the steps of a real payment company.
 - Tickets for up to 10 people in one payment, each with their own name and code.
 - Goodies on a ticket type, chosen by the organization, with a size when one is needed.
-- Entry ticket with a QR code, for the screen and for paper, and a list of a guest's tickets.
+- The staff's events as a list or a grid. Each device remembers the choice.
+- Dark mode for guests and staff. It follows the device until someone chooses.
+- Entry ticket with a QR code, and a version for paper with three to a page, and a list of a guest's tickets.
 - A star on the label of every required field.

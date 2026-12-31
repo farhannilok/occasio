@@ -6,7 +6,15 @@ import Link from "next/link";
 import { chooseText } from "@/locale/choose-text";
 import { EventBadge } from "./event-badge";
 
-export function EventCard({ event, locale }: { event: Event; locale: Locale }) {
+interface EventCardProps {
+  event: Event;
+  href: string;
+  /** One level below the heading above the cards. */
+  headingLevel: "h2" | "h3";
+  locale: Locale;
+}
+
+export function EventCard({ event, href, headingLevel: Heading, locale }: EventCardProps) {
   const venue = chooseText(locale, event.venueBn, event.venueEn);
 
   return (
@@ -15,12 +23,12 @@ export function EventCard({ event, locale }: { event: Event; locale: Locale }) {
         <EventBadge event={event} locale={locale} />
       </div>
       <div className="grid gap-1">
-        <h3 className="text-xl font-semibold text-balance">
+        <Heading className="text-xl font-semibold text-balance">
           {/* The invisible layer makes the whole card a link, while its name stays short. */}
-          <Link href={`/events/${event.slug}`} className="after:absolute after:inset-0">
+          <Link href={href} className="after:absolute after:inset-0">
             {chooseText(locale, event.titleBn, event.titleEn)}
           </Link>
-        </h3>
+        </Heading>
         <p className="text-muted-foreground">
           {chooseText(locale, event.taglineBn, event.taglineEn)}
         </p>

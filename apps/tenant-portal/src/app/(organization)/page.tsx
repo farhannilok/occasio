@@ -2,6 +2,7 @@ import { getMessages } from "@occasio/i18n";
 import { CalendarDays } from "lucide-react";
 import { notFound } from "next/navigation";
 import { readEvents, readOrganization } from "@/api/server";
+import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { EventCard } from "@/event/event-card";
 import { chooseText } from "@/locale/choose-text";
@@ -17,17 +18,22 @@ export default async function HomePage() {
 
   return (
     <div className="grid gap-12">
-      <section className="relative animate-in overflow-hidden rounded-3xl bg-primary px-8 py-14 text-primary-foreground duration-500 fade-in slide-in-from-bottom-2 sm:px-16 sm:py-20">
+      <section className="relative animate-in overflow-hidden rounded-3xl duration-500 fade-in slide-in-from-bottom-2">
+        <div
+          {...BRAND_COLOURS}
+          className="bg-primary px-8 py-14 text-primary-foreground sm:px-16 sm:py-20"
+        >
+          <OrganizationLogo
+            organization={organization}
+            className="mb-6 size-20 rounded-2xl bg-card p-2"
+          />
+          <p className="font-medium text-highlight">{messages.welcome}</p>
+          <h1 className="mt-2 text-4xl font-bold text-balance sm:text-5xl">
+            {chooseText(locale, organization.nameBn, organization.nameEn)}
+          </h1>
+          <p className="mt-4 max-w-lg text-lg text-pretty">{messages.introduction}</p>
+        </div>
         <TicketNotches />
-        <OrganizationLogo
-          organization={organization}
-          className="mb-6 size-20 rounded-2xl bg-card p-2"
-        />
-        <p className="font-medium text-highlight">{messages.welcome}</p>
-        <h1 className="mt-2 text-4xl font-bold text-balance sm:text-5xl">
-          {chooseText(locale, organization.nameBn, organization.nameEn)}
-        </h1>
-        <p className="mt-4 max-w-lg text-lg text-pretty">{messages.introduction}</p>
       </section>
 
       <section className="grid gap-5">
@@ -35,7 +41,13 @@ export default async function HomePage() {
         {events.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2">
             {events.map((event) => (
-              <EventCard key={event.id} event={event} locale={locale} />
+              <EventCard
+                key={event.id}
+                event={event}
+                href={`/events/${event.slug}`}
+                headingLevel="h3"
+                locale={locale}
+              />
             ))}
           </div>
         ) : (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { chooseText } from "@/locale/choose-text";
 import { LanguageSwitch } from "./language-switch";
 import { LogOutButton } from "./log-out-button";
+import { ModeToggle } from "./mode-toggle";
 import { OrganizationLogo } from "./organization-logo";
 
 interface SiteHeaderProps {
@@ -25,6 +26,7 @@ export function SiteHeader({ organization, guest, locale }: SiteHeaderProps) {
           </span>
         </Link>
         <LanguageSwitch />
+        <ModeToggle />
         {guest ? (
           <>
             <span className="hidden text-sm text-muted-foreground sm:inline">

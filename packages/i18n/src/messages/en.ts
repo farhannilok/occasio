@@ -32,6 +32,12 @@ export const en: Messages = {
     tickets: "Tickets",
     free: "Free",
   },
+  appearance: {
+    title: "Appearance",
+    light: "Light",
+    dark: "Dark",
+    system: "Same as device",
+  },
   registration: {
     register: "Register",
     title: "Registration",
@@ -123,6 +129,9 @@ export const en: Messages = {
     hidePassword: "Hide password",
     passwordMissing: "Please enter your password.",
     allEvents: "All events",
+    view: "View",
+    listView: "List",
+    gridView: "Grid",
     newEvent: "New event",
     createEvent: "Create event",
     saved: "Saved.",

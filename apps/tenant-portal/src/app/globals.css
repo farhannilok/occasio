@@ -1,1 +1,12 @@
 @import "@occasio/ui/styles.css";
+
+/* Without a margin the browser has no room to print its date and the web address. */
+@page ticket-paper {
+  margin: 0;
+}
+
+.ticket-paper {
+  page: ticket-paper;
+  /* Browsers leave out background colours on paper unless asked. */
+  print-color-adjust: exact;
+}

@@ -25,12 +25,16 @@ const PAIRS = [
   ["ring", "background", EDGE],
 ] as const;
 
-function readColours(theme: string): Map<string, string> {
+type Appearance = "light" | "dark";
+
+function readColours(theme: string, appearance: Appearance): Map<string, string> {
   const block = styles.split(`[data-theme="${theme}"] {`)[1]?.split("}")[0] ?? "";
+  // Either one colour, or light-dark(#ffffff, #000000).
+  const lines = block.matchAll(/--([\w-]+): (?:light-dark\()?(#\w{6})(?:, (#\w{6})\))?;/g);
   return new Map(
-    [...block.matchAll(/--([\w-]+): (#\w{6});/g)].map(([, name = "", colour = ""]) => [
+    [...lines].map(([, name = "", light = "", dark = light]) => [
       name,
-      colour,
+      appearance === "light" ? light : dark,
     ]),
   );
 }
@@ -44,8 +48,14 @@ function brightness(colour = "#"): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-describe.each(["guest", "staff", "platform"])("the %s colours", (theme) => {
-  const colours = readColours(theme);
+describe.each([
+  ["guest", "light"],
+  ["guest", "dark"],
+  ["staff", "light"],
+  ["staff", "dark"],
+  ["platform", "dark"],
+] as const)("the %s colours when %s", (theme, appearance) => {
+  const colours = readColours(theme, appearance);
 
   it.each(PAIRS)("keep %s readable on %s", (front, back, minimum) => {
     const [darker = 0, lighter = 0] = [front, back]

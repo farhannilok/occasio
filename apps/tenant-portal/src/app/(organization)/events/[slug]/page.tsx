@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readEvent, readRegistrations } from "@/api/server";
+import { BRAND_COLOURS } from "@/components/brand-colours";
 import { readEventStage } from "@/event/event-stage";
 import { GoodiesList } from "@/event/goodies-list";
 import { RegistrationCountdown } from "@/event/registration-countdown";
@@ -33,7 +34,10 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
   return (
     <article className="grid gap-10">
-      <header className="grid gap-5 rounded-3xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14">
+      <header
+        {...BRAND_COLOURS}
+        className="grid gap-5 rounded-3xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14"
+      >
         <div className="grid gap-2">
           <h1 className="text-3xl font-bold text-balance sm:text-5xl">
             {chooseText(locale, event.titleBn, event.titleEn)}

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { readOrganization } from "@/api/server";
 import { requireStaff } from "@/api/staff";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ModeToggle } from "@/components/mode-toggle";
 import { readLocale } from "@/locale/read-locale";
 import { StaffSidebar } from "@/staff/staff-sidebar";
 
@@ -22,7 +23,10 @@ export default async function LoggedInLayout({ children }: { children: ReactNode
       <div className="min-w-0 flex-1">
         <header className="flex h-14 items-center justify-between border-b bg-card px-3 sm:px-5">
           <SidebarTrigger label={getMessages(locale).staff.toggleMenu} />
-          <LanguageSwitch />
+          <div className="flex items-center gap-1">
+            <LanguageSwitch />
+            <ModeToggle />
+          </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
       </div>

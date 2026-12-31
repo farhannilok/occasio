@@ -4,8 +4,25 @@
 /* Tailwind looks for class names in each app by itself, but not in this package. */
 @source "./";
 
-/* shadcn/ui marks its dark styles with "dark:". Here only the platform theme is dark. */
-@custom-variant dark (&:is([data-theme="platform"], [data-theme="platform"] *));
+/* shadcn/ui marks its dark styles with "dark:". The platform theme is always dark. */
+@custom-variant dark (&:is([data-theme="platform"] *, [data-appearance="dark"] *));
+
+/*
+ * color-scheme decides which half of every light-dark(…, …) below is used. It also makes
+ * scroll bars and the browser's own controls follow. Paper is always light.
+ */
+:root,
+[data-appearance="light"] {
+  color-scheme: light;
+}
+[data-appearance="dark"] {
+  color-scheme: dark;
+}
+@media print {
+  [data-appearance] {
+    color-scheme: light;
+  }
+}
 
 /*
  * Each portal sets data-theme on <html>, and every component follows it. The names are
@@ -17,48 +34,48 @@
 
 /* Guests: deep green and marigold, like the flowers at a celebration. */
 [data-theme="guest"] {
-  --background: #fbfdfb;
-  --foreground: #12261f;
-  --card: #ffffff;
-  --card-foreground: #12261f;
-  --muted: #edf4f0;
-  --muted-foreground: #4d6259;
-  --primary: #0f5c46;
-  --primary-foreground: #ffffff;
-  --secondary: #dfece5;
-  --secondary-foreground: #12261f;
-  --accent: #edf4f0;
-  --accent-foreground: #12261f;
+  --background: light-dark(#fbfdfb, #0d1512);
+  --foreground: light-dark(#12261f, #e6efe9);
+  --card: light-dark(#ffffff, #14201b);
+  --card-foreground: light-dark(#12261f, #e6efe9);
+  --muted: light-dark(#edf4f0, #1c2a24);
+  --muted-foreground: light-dark(#4d6259, #a3b8ae);
+  --primary: light-dark(#0f5c46, #4fc49b);
+  --primary-foreground: light-dark(#ffffff, #05231a);
+  --secondary: light-dark(#dfece5, #22332c);
+  --secondary-foreground: light-dark(#12261f, #e6efe9);
+  --accent: light-dark(#edf4f0, #1c2a24);
+  --accent-foreground: light-dark(#12261f, #e6efe9);
   --highlight: #f6ab1c;
   --highlight-foreground: #2a1c00;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
-  --border: #d5e2db;
-  --input: #80968c;
-  --ring: #0f5c46;
+  --destructive: light-dark(#b3261e, #ff8f87);
+  --destructive-foreground: light-dark(#ffffff, #2d0704);
+  --border: light-dark(#d5e2db, #26382f);
+  --input: light-dark(#80968c, #6a8278);
+  --ring: light-dark(#0f5c46, #4fc49b);
 }
 
 /* Organization staff: calm teal on white, for long working hours. */
 [data-theme="staff"] {
-  --background: #f7f9fa;
-  --foreground: #16232b;
-  --card: #ffffff;
-  --card-foreground: #16232b;
-  --muted: #ecf1f3;
-  --muted-foreground: #52636d;
-  --primary: #0b6e75;
-  --primary-foreground: #ffffff;
-  --secondary: #dfe9ec;
-  --secondary-foreground: #16232b;
-  --accent: #ecf1f3;
-  --accent-foreground: #16232b;
+  --background: light-dark(#f7f9fa, #0e1518);
+  --foreground: light-dark(#16232b, #e4edf0);
+  --card: light-dark(#ffffff, #151f23);
+  --card-foreground: light-dark(#16232b, #e4edf0);
+  --muted: light-dark(#ecf1f3, #1d2a2f);
+  --muted-foreground: light-dark(#52636d, #a2b4bc);
+  --primary: light-dark(#0b6e75, #4dbdc5);
+  --primary-foreground: light-dark(#ffffff, #04252a);
+  --secondary: light-dark(#dfe9ec, #24343a);
+  --secondary-foreground: light-dark(#16232b, #e4edf0);
+  --accent: light-dark(#ecf1f3, #1d2a2f);
+  --accent-foreground: light-dark(#16232b, #e4edf0);
   --highlight: #ffd166;
   --highlight-foreground: #2b2000;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
-  --border: #d9e2e6;
-  --input: #83949d;
-  --ring: #0b6e75;
+  --destructive: light-dark(#b3261e, #ff8f87);
+  --destructive-foreground: light-dark(#ffffff, #2d0704);
+  --border: light-dark(#d9e2e6, #283a41);
+  --input: light-dark(#83949d, #6c828b);
+  --ring: light-dark(#0b6e75, #4dbdc5);
 }
 
 /* The Occasio team: dark ink and violet, so nobody mistakes it for another portal. */

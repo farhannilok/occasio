@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+/** For the few scripts we add ourselves. */
+export const NONCE_HEADER = "x-nonce";
+
 const isDevelopment = process.env.NODE_ENV === "development";
 
 /**
@@ -26,6 +29,7 @@ export function proxy(request: NextRequest): NextResponse {
   // Next.js finds the code in the request header and adds it to its own scripts.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("Content-Security-Policy", policy);
+  requestHeaders.set(NONCE_HEADER, nonce);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
   return response;

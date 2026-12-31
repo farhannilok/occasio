@@ -8,6 +8,7 @@ import { readLocale } from "@/locale/read-locale";
 import { EntryTicket } from "@/registration/entry-ticket";
 import { PaymentForm } from "@/registration/payment-form";
 import { PrintButton } from "@/registration/print-button";
+import { PrintedTickets } from "@/registration/printed-tickets";
 import { readRegistrationStage } from "@/registration/registration-stage";
 
 /** Shows the ticket once it is paid for, and until then the way to pay. */
@@ -26,28 +27,31 @@ export default async function RegistrationPage({
 
   if (registration.status === "confirmed") {
     return (
-      <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6">
-        <div className="text-center print:hidden">
-          <p className="text-2xl font-semibold text-primary">{messages.ticket.ready}</p>
-          <p className="text-muted-foreground">{messages.ticket.instructions}</p>
+      <>
+        <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6 print:hidden">
+          <div className="text-center">
+            <p className="text-2xl font-semibold text-primary">{messages.ticket.ready}</p>
+            <p className="text-muted-foreground">{messages.ticket.instructions}</p>
+          </div>
+          {tickets.map(
+            (ticket) =>
+              ticket.code && (
+                <EntryTicket
+                  key={ticket.id}
+                  event={event}
+                  ticket={ticket}
+                  code={ticket.code}
+                  organization={organization}
+                  locale={locale}
+                />
+              ),
+          )}
+          <div className="justify-self-center">
+            <PrintButton />
+          </div>
         </div>
-        {tickets.map(
-          (ticket) =>
-            ticket.code && (
-              <EntryTicket
-                key={ticket.id}
-                event={event}
-                ticket={ticket}
-                code={ticket.code}
-                organization={organization}
-                locale={locale}
-              />
-            ),
-        )}
-        <div className="justify-self-center print:hidden">
-          <PrintButton />
-        </div>
-      </div>
+        <PrintedTickets registration={registration} organization={organization} locale={locale} />
+      </>
     );
   }
 

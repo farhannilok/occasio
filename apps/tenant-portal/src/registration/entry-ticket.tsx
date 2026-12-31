@@ -1,9 +1,10 @@
 import type { Organization, Registration, Ticket } from "@occasio/contracts";
-import { fillMessage, formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n";
+import { formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n";
+import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { QrCode } from "@/components/qr-code";
 import { chooseText } from "@/locale/choose-text";
-import { formatSize } from "./format-size";
+import { describeGoodies } from "./describe-goodies";
 
 interface EntryTicketProps {
   event: Registration["event"];
@@ -14,16 +15,10 @@ interface EntryTicketProps {
   locale: Locale;
 }
 
-/** The ticket of one person, on screen and on paper. */
+/** The ticket of one person on the screen. PrintedTickets is its version for paper. */
 export function EntryTicket({ event, ticket, code, organization, locale }: EntryTicketProps) {
   const texts = getMessages(locale).ticket;
-  const { ticketType, attendeeName, size } = ticket;
-  const goodies = ticket.goodies.map(({ nameBn, nameEn, needsSize }) => {
-    const name = chooseText(locale, nameBn, nameEn);
-    return needsSize && size
-      ? `${name} (${fillMessage(texts.size, { size: formatSize(size, locale) })})`
-      : name;
-  });
+  const { ticketType, attendeeName } = ticket;
   const startsAt = new Date(event.startsAt);
   const facts = [
     { label: texts.attendee, value: attendeeName },
@@ -33,12 +28,15 @@ export function EntryTicket({ event, ticket, code, organization, locale }: Entry
       value: `${formatDate(startsAt, locale)}, ${formatTime(startsAt, locale)}`,
     },
     { label: texts.venue, value: chooseText(locale, event.venueBn, event.venueEn) },
-    { label: texts.goodies, value: goodies.join(", ") },
+    { label: texts.goodies, value: describeGoodies(ticket, locale) },
   ];
 
   return (
-    <article className="break-inside-avoid overflow-hidden rounded-3xl border bg-card shadow-lg print:shadow-none print:[print-color-adjust:exact] md:grid md:grid-cols-[1fr_17rem]">
-      <div className="grid content-between gap-8 bg-primary p-6 text-primary-foreground sm:p-8">
+    <article className="overflow-hidden rounded-3xl border shadow-lg md:grid md:grid-cols-[1fr_17rem]">
+      <div
+        {...BRAND_COLOURS}
+        className="grid content-between gap-8 bg-primary p-6 text-primary-foreground sm:p-8"
+      >
         <div className="flex items-center gap-3">
           <OrganizationLogo
             organization={organization}
@@ -67,22 +65,27 @@ export function EntryTicket({ event, ticket, code, organization, locale }: Entry
         </dl>
       </div>
 
-      <div className="relative grid content-center justify-items-center gap-4 border-t-2 border-dashed border-input p-8 text-center md:border-t-0 md:border-l-2">
+      <div className="relative">
+        <div
+          {...BRAND_COLOURS}
+          className="grid h-full content-center justify-items-center gap-4 border-t-2 border-dashed border-input bg-card p-8 text-center text-card-foreground md:border-t-0 md:border-l-2"
+        >
+          <div className="w-full max-w-52">
+            <QrCode text={code} label={texts.qrLabel} />
+          </div>
+          <p>
+            <span className="block text-sm text-muted-foreground">{texts.code}</span>
+            <span className="font-mono text-lg font-semibold tracking-wide">{code}</span>
+          </p>
+        </div>
         <Notch className="-top-4 -left-4" />
         <Notch className="-top-4 -right-4 md:top-auto md:right-auto md:-bottom-4 md:-left-4" />
-        <div className="w-full max-w-52">
-          <QrCode text={code} label={texts.qrLabel} />
-        </div>
-        <p>
-          <span className="block text-sm text-muted-foreground">{texts.code}</span>
-          <span className="font-mono text-lg font-semibold tracking-wide">{code}</span>
-        </p>
       </div>
     </article>
   );
 }
 
-/** The punched holes where a paper ticket is torn. */
+/** A punched hole where a paper ticket is torn. It shows the page behind the ticket. */
 function Notch({ className }: { className: string }) {
   return <span className={`absolute size-8 rounded-full bg-background ${className}`} />;
 }

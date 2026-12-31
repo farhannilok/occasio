@@ -19,7 +19,7 @@ export function LogOutButton() {
     });
 
   return (
-    <Button variant="outline" size="small" onClick={logOut} disabled={isLeaving}>
+    <Button variant="outline" size="sm" onClick={logOut} disabled={isLeaving}>
       <LogOut aria-hidden="true" />
       <span className="sr-only sm:not-sr-only">{messages.common.logOut}</span>
     </Button>

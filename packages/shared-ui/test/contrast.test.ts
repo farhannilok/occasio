@@ -16,6 +16,8 @@ const PAIRS = [
   ["primary-foreground", "primary", TEXT],
   ["primary", "background", TEXT],
   ["primary", "card", TEXT],
+  ["secondary-foreground", "secondary", TEXT],
+  ["accent-foreground", "accent", TEXT],
   ["highlight-foreground", "highlight", TEXT],
   ["destructive-foreground", "destructive", TEXT],
   ["destructive", "card", TEXT],

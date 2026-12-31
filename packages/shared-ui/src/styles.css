@@ -4,6 +4,9 @@
 /* Tailwind looks for class names in each app by itself, but not in this package. */
 @source "./";
 
+/* shadcn/ui marks its dark styles with "dark:". Here only the platform theme is dark. */
+@custom-variant dark (&:is([data-theme="platform"], [data-theme="platform"] *));
+
 /*
  * Each portal sets data-theme on <html>, and every component follows it. The names are
  * the ones shadcn/ui uses, so its components can be added without changes. "highlight"
@@ -22,6 +25,10 @@
   --muted-foreground: #4d6259;
   --primary: #0f5c46;
   --primary-foreground: #ffffff;
+  --secondary: #dfece5;
+  --secondary-foreground: #12261f;
+  --accent: #edf4f0;
+  --accent-foreground: #12261f;
   --highlight: #f6ab1c;
   --highlight-foreground: #2a1c00;
   --destructive: #b3261e;
@@ -41,6 +48,10 @@
   --muted-foreground: #52636d;
   --primary: #0b6e75;
   --primary-foreground: #ffffff;
+  --secondary: #dfe9ec;
+  --secondary-foreground: #16232b;
+  --accent: #ecf1f3;
+  --accent-foreground: #16232b;
   --highlight: #ffd166;
   --highlight-foreground: #2b2000;
   --destructive: #b3261e;
@@ -61,6 +72,10 @@
   --muted-foreground: #aca5c6;
   --primary: #a996ff;
   --primary-foreground: #171029;
+  --secondary: #322c4a;
+  --secondary-foreground: #eeebf8;
+  --accent: #27233a;
+  --accent-foreground: #eeebf8;
   --highlight: #5eead4;
   --highlight-foreground: #06231f;
   --destructive: #ff8f87;
@@ -79,6 +94,10 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-destructive: var(--destructive);
@@ -99,6 +118,11 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  /* Tailwind leaves the plain arrow on buttons. The shadcn/ui docs suggest this. */
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   /* Bangla letters reach higher and lower than English ones, and need room for it. */

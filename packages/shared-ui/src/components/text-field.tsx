@@ -23,9 +23,10 @@ export function TextField({ label, hint, error, className, ...props }: TextField
         id={id}
         aria-invalid={error !== undefined}
         aria-describedby={message ? messageId : undefined}
-        // text-base is 16 pixels. With anything smaller, iPhones zoom in on every tap.
+        // The size of the shadcn/ui input. Its text is 16 pixels on phones, because
+        // iPhones zoom in on every tap when it is smaller.
         className={classNames(
-          "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base text-card-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-3 disabled:opacity-50 aria-invalid:border-destructive",
+          "h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-base text-card-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-3 disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
           className,
         )}
         {...props}

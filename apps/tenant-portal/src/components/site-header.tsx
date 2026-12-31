@@ -27,7 +27,7 @@ export function SiteHeader({ organizationName, guest, locale }: SiteHeaderProps)
             <LogOutButton />
           </>
         ) : (
-          <Button asChild size="small">
+          <Button asChild size="sm">
             <Link href="/login">{getMessages(locale).common.logIn}</Link>
           </Button>
         )}

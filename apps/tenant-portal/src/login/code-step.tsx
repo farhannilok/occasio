@@ -85,11 +85,11 @@ export function CodeStep({ sentCode, onSentAgain, onChangeIdentifier }: CodeStep
             {fillMessage(messages.login.sendAgainIn, { time: formatDuration(secondsLeft, locale) })}
           </span>
         ) : (
-          <Button variant="outline" size="small" onClick={sendAgain} disabled={isBusy}>
+          <Button variant="outline" size="sm" onClick={sendAgain} disabled={isBusy}>
             {messages.login.sendAgain}
           </Button>
         )}
-        <Button variant="ghost" size="small" onClick={onChangeIdentifier} disabled={isBusy}>
+        <Button variant="link" size="sm" onClick={onChangeIdentifier} disabled={isBusy}>
           {messages.login.changeIdentifier}
         </Button>
       </div>

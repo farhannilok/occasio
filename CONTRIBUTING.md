@@ -66,6 +66,8 @@ root `package.json`, in `CHANGELOG.md`, and as a git tag such as `v0.1.0`.
 ## Screens
 
 - Use the components in `@occasio/ui` before writing a new one.
+- New components come from the shadcn/ui docs, with their original sizes and variants.
+  Add a variant of our own only when none of theirs fits.
 - Use colours by their job, such as `bg-primary` or `text-muted-foreground`, never a
   colour code. The same component then suits every portal.
 - `highlight` is for the one most important action on a screen.

@@ -8,7 +8,7 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
   const otherLocale = locale === "bn" ? "en" : "bn";
   return (
     <form action={saveLocale.bind(null, otherLocale)}>
-      <Button type="submit" variant="ghost" size="small" lang={otherLocale}>
+      <Button type="submit" variant="ghost" size="sm" lang={otherLocale}>
         <Languages aria-hidden="true" />
         {getMessages(locale).common.switchLanguage}
       </Button>

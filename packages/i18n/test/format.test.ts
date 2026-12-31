@@ -5,6 +5,8 @@ import {
   formatNumber,
   formatTaka,
   formatTime,
+  fromDateTimeInput,
+  toDateTimeInput,
   toLocaleDigits,
 } from "../src/index.js";
 
@@ -65,5 +67,16 @@ describe("dates and times", () => {
   ])("writes %s as %s and %s", (instant, bangla, english) => {
     expect(formatTime(new Date(instant), "bn")).toBe(bangla);
     expect(formatTime(new Date(instant), "en")).toBe(english);
+  });
+});
+
+describe("date and time boxes", () => {
+  it("shows Dhaka time, also just after midnight", () => {
+    expect(toDateTimeInput(new Date("2027-01-19T18:05:00Z"))).toBe("2027-01-20T00:05");
+  });
+
+  it("reads back the same moment", () => {
+    const moment = new Date("2027-01-20T11:30:00Z");
+    expect(new Date(fromDateTimeInput(toDateTimeInput(moment)))).toEqual(moment);
   });
 });

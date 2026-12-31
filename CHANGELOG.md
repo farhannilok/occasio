@@ -24,3 +24,4 @@ follow [Semantic Versioning](https://semver.org).
 - Organization home page and guest login, in Bangla and English.
 - Events with ticket types, a registration deadline set by staff, and a log of changes.
 - Event pages with a live countdown to the registration deadline.
+- Form components, a confirmation dialog and date boxes that always use Dhaka time.

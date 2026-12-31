@@ -80,3 +80,23 @@ export function formatDuration(totalSeconds: number, locale: Locale): string {
     hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
   return toLocaleDigits(text, locale);
 }
+
+/** Bangladesh has had one fixed offset since 2009, with no summer time. */
+const EVENT_TIME_OFFSET = "+06:00";
+
+/** Fills a date and time box: "2027-01-20T17:30", in Dhaka time on every device. */
+export function toDateTimeInput(date: Date): string {
+  // Swedish writes dates the way the box needs them: "2027-01-20 17:30".
+  return new Intl.DateTimeFormat("sv-SE", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: EVENT_TIME_ZONE,
+  })
+    .format(date)
+    .replace(" ", "T");
+}
+
+/** Reads a date and time box back as a moment with its time zone. */
+export function fromDateTimeInput(value: string): string {
+  return `${value}:00${EVENT_TIME_OFFSET}`;
+}

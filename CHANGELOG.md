@@ -36,5 +36,7 @@ follow [Semantic Versioning](https://semver.org).
 - Goodies on a ticket type, chosen by the organization, with a size when one is needed.
 - The staff's events as a list or a grid. Each device remembers the choice.
 - Dark mode for guests and staff. It follows the device until someone chooses.
+- Guest profile with a private photo, which also appears on the guest's own ticket.
+- Each event chooses which details it asks: photo, nickname, email, profession and institute.
 - Entry ticket with a QR code, and a version for paper with three to a page, and a list of a guest's tickets.
 - A star on the label of every required field.

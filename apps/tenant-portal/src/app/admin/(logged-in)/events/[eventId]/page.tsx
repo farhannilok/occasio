@@ -8,6 +8,7 @@ import { BackToEvents } from "@/staff/back-to-events";
 import { DeadlinePanel } from "@/staff/deadline-panel";
 import { EventForm } from "@/staff/event-form";
 import { PublishPanel } from "@/staff/publish-panel";
+import { RequestedDetailsPanel } from "@/staff/requested-details-panel";
 import { TicketTypesPanel } from "@/staff/ticket-types-panel";
 
 /** Each person sees only the panels they may use. The API checks the same permissions. */
@@ -39,6 +40,7 @@ export default async function ManageEventPage({ params }: PageProps<"/admin/even
         <div className="grid grid-cols-1 gap-6">
           {canManageEvent && <PublishPanel event={event} />}
           {canManageDeadline && <DeadlinePanel event={event} />}
+          {canManageEvent && <RequestedDetailsPanel event={event} />}
         </div>
         {canManageEvent && (
           <div className="grid grid-cols-1 gap-6">

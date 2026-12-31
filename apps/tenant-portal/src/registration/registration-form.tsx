@@ -2,7 +2,10 @@
 
 import {
   type EventWithTickets,
+  findMissingDetails,
+  type GuestProfile,
   MAX_TICKETS_PER_GUEST,
+  PROFILE_FIELDS,
   type Register,
   registerSchema,
   registrationSchema,
@@ -12,8 +15,10 @@ import { Button, Card } from "@occasio/ui";
 import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { findInvalidFields } from "@/form/find-invalid-fields";
 import { SaveResult } from "@/form/save-result";
 import { useSave } from "@/form/use-save";
+import { GuestDetailFields, readWrittenDetails } from "@/guest/guest-detail-fields";
 import { useLocale } from "@/locale/locale-provider";
 import { isMissingSize, type Person, PersonFields } from "./person-fields";
 
@@ -21,9 +26,17 @@ interface RegistrationFormProps {
   event: EventWithTickets;
   /** What the guest chose earlier but did not pay for, or one empty person. */
   initialTickets: Register["tickets"];
+  guest: GuestProfile;
+  /** False for a guest who already has a ticket and now registers others only. */
+  isGuestComing: boolean;
 }
 
-export function RegistrationForm({ event, initialTickets }: RegistrationFormProps) {
+export function RegistrationForm({
+  event,
+  initialTickets,
+  guest,
+  isGuestComing,
+}: RegistrationFormProps) {
   const router = useRouter();
   const { locale, messages } = useLocale();
   const texts = messages.registration;
@@ -33,6 +46,9 @@ export function RegistrationForm({ event, initialTickets }: RegistrationFormProp
     initialTickets.map((ticket, index) => ({ ...ticket, key: index })),
   );
   const [showsErrors, setShowsErrors] = useState(false);
+  const [invalidDetails, setInvalidDetails] = useState<string[]>([]);
+  const asksDetails =
+    isGuestComing && Object.values(event.requestedDetails).some((level) => level !== "hidden");
 
   const priceOf = (person: Person) =>
     event.ticketTypes.find(({ id }) => id === person.ticketTypeId)?.pricePaisa ?? 0;
@@ -50,11 +66,27 @@ export function RegistrationForm({ event, initialTickets }: RegistrationFormProp
     setShowsErrors(false);
   }
 
+  /** Takes a message away as soon as the guest starts to correct that field. */
+  function clearError({ target }: FormEvent<HTMLFormElement>) {
+    if (!(target instanceof HTMLInputElement)) return;
+    setInvalidDetails(invalidDetails.filter((name) => name !== target.name));
+  }
+
   function submit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
-    const input = registerSchema.safeParse({ tickets: people });
+    const details = readWrittenDetails(new FormData(submitEvent.currentTarget));
+    const wrongDetails = findInvalidFields(details);
+    const missingDetails = asksDetails
+      ? findMissingDetails(event.requestedDetails, { ...guest, ...details.data })
+      : [];
+    setInvalidDetails([...wrongDetails, ...missingDetails.map((name) => PROFILE_FIELDS[name])]);
+
+    const input = registerSchema.safeParse({ tickets: people, guestDetails: details.data });
     const isComplete =
-      input.success && !people.some((person) => isMissingSize(person, event.ticketTypes));
+      input.success &&
+      details.success &&
+      missingDetails.length === 0 &&
+      !people.some((person) => isMissingSize(person, event.ticketTypes));
     setShowsErrors(!isComplete);
     if (!isComplete) return;
     save("POST", `/events/${event.slug}/registration`, input.data, (registration) =>
@@ -63,21 +95,32 @@ export function RegistrationForm({ event, initialTickets }: RegistrationFormProp
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4">
+    <form onSubmit={submit} onInput={clearError} noValidate className="grid grid-cols-1 gap-4">
       {people.map((person, index) => (
         <PersonFields
           key={person.key}
+          isGuest={isGuestComing && index === 0}
           person={person}
           number={index + 1}
           ticketTypes={event.ticketTypes}
           showsErrors={showsErrors}
           onChange={(changed) => change(person.key, changed)}
           onRemove={
-            people.length > 1
+            people.length > 1 && !(isGuestComing && index === 0)
               ? () => setPeople(people.filter(({ key }) => key !== person.key))
               : undefined
           }
-        />
+        >
+          {asksDetails && index === 0 && (
+            <GuestDetailFields
+              guest={guest}
+              requested={event.requestedDetails}
+              invalidFields={invalidDetails}
+              // Read from the profile, so the message leaves as soon as a photo is there.
+              isPhotoMissing={invalidDetails.includes("photoImageId") && !guest.photoImageId}
+            />
+          )}
+        </PersonFields>
       ))}
       {people.length < MAX_TICKETS_PER_GUEST && (
         <Button type="button" variant="outline" onClick={addPerson} disabled={isSaving}>

@@ -4,6 +4,7 @@ import { LogoMark } from "@occasio/ui";
 import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { QrCode } from "@/components/qr-code";
+import { GuestPhoto } from "@/guest/guest-photo";
 import { chooseText } from "@/locale/choose-text";
 import { describeGoodies } from "./describe-goodies";
 
@@ -12,12 +13,18 @@ const TICKETS_PER_PAGE = 3;
 
 interface PrintedTicketsProps {
   registration: Registration;
+  photoImageId: string | null;
   organization: Organization;
   locale: Locale;
 }
 
 /** Appears only on paper: mostly white to save ink, and sized to cut out and carry. */
-export function PrintedTickets({ registration, organization, locale }: PrintedTicketsProps) {
+export function PrintedTickets({
+  registration,
+  photoImageId,
+  organization,
+  locale,
+}: PrintedTicketsProps) {
   const { tickets } = registration;
   const pageCount = Math.ceil(tickets.length / TICKETS_PER_PAGE);
   const pages = Array.from({ length: pageCount }, (_, page) =>
@@ -36,6 +43,7 @@ export function PrintedTickets({ registration, organization, locale }: PrintedTi
               key={ticket.id}
               ticket={ticket}
               event={registration.event}
+              photoImageId={ticket.isForGuest ? photoImageId : null}
               organization={organization}
               locale={locale}
             />
@@ -49,11 +57,12 @@ export function PrintedTickets({ registration, organization, locale }: PrintedTi
 interface PrintedTicketProps {
   ticket: Registration["tickets"][number];
   event: Registration["event"];
+  photoImageId: string | null;
   organization: Organization;
   locale: Locale;
 }
 
-function PrintedTicket({ ticket, event, organization, locale }: PrintedTicketProps) {
+function PrintedTicket({ ticket, event, photoImageId, organization, locale }: PrintedTicketProps) {
   const texts = getMessages(locale).ticket;
   const startsAt = new Date(event.startsAt);
   const facts = [
@@ -85,14 +94,22 @@ function PrintedTicket({ ticket, event, organization, locale }: PrintedTicketPro
         </header>
 
         <div className="flex min-h-0 grow flex-col justify-between px-[6mm] py-[4mm]">
-          <div>
-            <h2 className="line-clamp-1 text-[17pt] font-bold text-primary">
-              {chooseText(locale, event.titleBn, event.titleEn)}
-            </h2>
-            <p className="mt-[1mm] text-[8pt] text-muted-foreground">{texts.attendee}</p>
-            <p className="line-clamp-2 text-[14pt] leading-tight font-semibold">
-              {ticket.attendeeName}
-            </p>
+          <div className="flex items-start justify-between gap-[4mm]">
+            <div>
+              <h2 className="line-clamp-1 text-[17pt] font-bold text-primary">
+                {chooseText(locale, event.titleBn, event.titleEn)}
+              </h2>
+              <p className="mt-[1mm] text-[8pt] text-muted-foreground">{texts.attendee}</p>
+              <p className="line-clamp-2 text-[14pt] leading-tight font-semibold">
+                {ticket.attendeeName}
+              </p>
+            </div>
+            {photoImageId && (
+              <GuestPhoto
+                photoImageId={photoImageId}
+                className="w-[20mm] rounded-[2mm] border border-input"
+              />
+            )}
           </div>
           <dl className="grid grid-cols-2 gap-x-[5mm] gap-y-[2mm]">
             {facts.map(

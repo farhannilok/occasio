@@ -35,6 +35,7 @@ never see another organization's data.
 | Events and countdown              | `apps/api`, `apps/tenant-portal` | Ready   |
 | Staff login and event management  | `apps/tenant-portal`             | Ready   |
 | Registration, payment and ticket  | `apps/api`, `apps/tenant-portal` | Ready   |
+| Guest profile and private photo   | `apps/api`, `apps/tenant-portal` | Ready   |
 | Staff dashboard and entry check   | `apps/api`, `apps/tenant-portal` | Next    |
 | Occasio team screens              | `apps/master-admin`              | Planned |
 | Public website                    | `apps/marketing`                 | Planned |

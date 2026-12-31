@@ -11,11 +11,12 @@ export default async function SettingsPage() {
   if (!staff.permissions.includes("organization.manage")) redirect("/admin");
   const organization = await readOrganization();
   if (!organization) notFound();
+  const locale = await readLocale();
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
-      <h1 className="text-2xl font-semibold">{getMessages(await readLocale()).settings.title}</h1>
-      <LogoPanel organization={organization} />
+      <h1 className="text-2xl font-semibold">{getMessages(locale).settings.title}</h1>
+      <LogoPanel organization={organization} locale={locale} />
       <OrganizationForm organization={organization} />
     </div>
   );

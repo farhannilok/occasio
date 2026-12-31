@@ -1,4 +1,10 @@
-import type { ErrorCode, PaymentMethod, StaffRole } from "@occasio/contracts";
+import type {
+  ErrorCode,
+  PaymentMethod,
+  RequestedDetail,
+  RequestLevel,
+  StaffRole,
+} from "@occasio/contracts";
 
 /**
  * Bangla is the source language. Its shape becomes the Messages type, so a text
@@ -48,6 +54,7 @@ export const bn = {
     register: "নিবন্ধন করুন",
     title: "নিবন্ধন",
     person: "অংশগ্রহণকারী {number}",
+    you: "আপনি",
     addPerson: "আরও একজন যোগ করুন",
     removePerson: "{person} বাদ দিন",
     ticketCount: "{count}টি টিকিট",
@@ -194,9 +201,6 @@ export const bn = {
     title: "সেটিংস",
     logo: "লোগো",
     logoHint: "PNG, JPG অথবা WebP, সর্বোচ্চ ৫ MB। চারকোনা ছবি সবচেয়ে ভালো দেখায়।",
-    addLogo: "লোগো যোগ করুন",
-    changeLogo: "লোগো পরিবর্তন করুন",
-    removeLogo: "মুছে ফেলুন",
     details: "প্রতিষ্ঠানের তথ্য",
     nameBn: "পুরো নাম (বাংলা)",
     nameEn: "পুরো নাম (ইংরেজি)",
@@ -206,6 +210,45 @@ export const bn = {
     contactPhone: "যোগাযোগের মোবাইল নম্বর",
     contactEmail: "যোগাযোগের ইমেইল",
     contactHint: "ঐচ্ছিক, পাতার নিচে সবাই দেখতে পাবেন",
+  },
+  image: {
+    add: "ছবি যোগ করুন",
+    change: "পরিবর্তন করুন",
+    remove: "মুছে ফেলুন",
+  },
+  profile: {
+    menu: "আপনার অ্যাকাউন্ট",
+    title: "আমার প্রোফাইল",
+    introduction: "একবার লিখে রাখলে পরের নিবন্ধনে আর লিখতে হবে না।",
+    phone: "মোবাইল নম্বর",
+    name: "পুরো নাম",
+    photo: "আপনার ছবি",
+    photoHint: "পাসপোর্ট সাইজের ছবি, সর্বোচ্চ ৫ MB। ছবিটি আপনার প্রবেশপত্রে থাকবে।",
+    photoMissing: "অনুগ্রহ করে আপনার একটি ছবি যোগ করুন।",
+    nickname: "ডাকনাম",
+    contactEmail: "ইমেইল",
+    contactEmailHint: "শুধু যোগাযোগের জন্য।",
+    designation: "পেশা বা পদবি",
+    designationHint: "যেমন শিক্ষক, প্রকৌশলী বা শিক্ষার্থী।",
+    workplace: "কর্মস্থল",
+    institute: "যে প্রতিষ্ঠান থেকে গ্র্যাজুয়েশন করেছেন",
+    fieldInvalid: "অনুগ্রহ করে এই তথ্যটি সঠিকভাবে লিখুন।",
+  },
+  requestedDetails: {
+    title: "নিবন্ধনে যা জানতে চান",
+    introduction: "শুধু যিনি নিবন্ধন করছেন তাঁর কাছে। নাম ও মোবাইল নম্বর সবসময় নেওয়া হয়।",
+    details: {
+      photo: "ছবি",
+      nickname: "ডাকনাম",
+      email: "ইমেইল",
+      profession: "পেশা ও কর্মস্থল",
+      institute: "গ্র্যাজুয়েশনের প্রতিষ্ঠান",
+    } satisfies Record<RequestedDetail, string>,
+    levels: {
+      hidden: "দরকার নেই",
+      optional: "ঐচ্ছিক",
+      required: "আবশ্যক",
+    } satisfies Record<RequestLevel, string>,
   },
   dateTime: {
     choose: "তারিখ ও সময় বেছে নিন",

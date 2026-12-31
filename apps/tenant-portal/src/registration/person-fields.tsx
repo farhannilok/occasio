@@ -19,6 +19,7 @@ import {
   TextField,
 } from "@occasio/ui";
 import { X } from "lucide-react";
+import type { ReactNode } from "react";
 import { chooseText } from "@/locale/choose-text";
 import { useLocale } from "@/locale/locale-provider";
 import { SizeField } from "./size-field";
@@ -35,6 +36,8 @@ const { ticketTypeId: typeSchema, attendeeName: nameSchema } =
 
 interface PersonFieldsProps {
   person: Person;
+  /** True when this is the logged-in guest, and false for someone they bring along. */
+  isGuest: boolean;
   /** 1 for the first person in the form. */
   number: number;
   ticketTypes: OfferedTicketType[];
@@ -42,20 +45,26 @@ interface PersonFieldsProps {
   onChange: (changed: Partial<Person>) => void;
   /** Missing when this is the only person. */
   onRemove?: () => void;
+  /** More questions about this person. */
+  children?: ReactNode;
 }
 
 /** The name and ticket of one person attending. */
 export function PersonFields({
   person,
+  isGuest,
   number,
   ticketTypes,
   showsErrors,
   onChange,
   onRemove,
+  children,
 }: PersonFieldsProps) {
   const { locale, messages } = useLocale();
   const texts = messages.registration;
-  const title = fillMessage(texts.person, { number: toLocaleDigits(String(number), locale) });
+  const title = isGuest
+    ? texts.you
+    : fillMessage(texts.person, { number: toLocaleDigits(String(number), locale) });
   const chosen = ticketTypes.find(({ id }) => id === person.ticketTypeId);
   const isNameMissing = showsErrors && !nameSchema.safeParse(person.attendeeName).success;
   const sizedGoody = chosen?.goodies.find((goody) => goody.needsSize);
@@ -94,7 +103,7 @@ export function PersonFields({
           error={isNameMissing ? texts.attendeeNameInvalid : undefined}
           value={person.attendeeName}
           onChange={(event) => onChange({ attendeeName: event.target.value })}
-          autoComplete={number === 1 ? "name" : "off"}
+          autoComplete={isGuest ? "name" : "off"}
         />
         <Field
           label={texts.ticketType}
@@ -137,6 +146,7 @@ export function PersonFields({
             onChange={(size) => onChange({ size })}
           />
         )}
+        {children}
       </fieldset>
     </Card>
   );

@@ -16,8 +16,10 @@ export default async function RegisterPage({ params }: PageProps<"/events/[slug]
   if (readEventStage(event, new Date(event.serverNow)) !== "registrationOpen") {
     redirect(`/events/${slug}`);
   }
-  const unpaid = (await readRegistrations()).find(
-    (own) => own.event.slug === slug && own.status === "pending",
+  const own = (await readRegistrations()).filter((one) => one.event.slug === slug);
+  const unpaid = own.find((one) => one.status === "pending");
+  const isGuestComing = !own.some(
+    (one) => one.status === "confirmed" && one.tickets.some((ticket) => ticket.isForGuest),
   );
   const available = event.ticketTypes.filter((ticketType) => !ticketType.isSoldOut);
   // With only one kind of ticket there is nothing to choose.
@@ -26,7 +28,7 @@ export default async function RegisterPage({ params }: PageProps<"/events/[slug]
     attendeeName,
     size: size ?? undefined,
     ticketTypeId: ticketType.id,
-  })) ?? [{ attendeeName: guest.name ?? "", ticketTypeId: defaultTypeId }];
+  })) ?? [{ attendeeName: (isGuestComing && guest.name) || "", ticketTypeId: defaultTypeId }];
 
   const locale = await readLocale();
   return (
@@ -37,7 +39,12 @@ export default async function RegisterPage({ params }: PageProps<"/events/[slug]
           {chooseText(locale, event.titleBn, event.titleEn)}
         </h1>
       </header>
-      <RegistrationForm event={event} initialTickets={initialTickets} />
+      <RegistrationForm
+        event={event}
+        initialTickets={initialTickets}
+        guest={guest}
+        isGuestComing={isGuestComing}
+      />
     </div>
   );
 }

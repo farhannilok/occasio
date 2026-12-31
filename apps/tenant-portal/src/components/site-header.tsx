@@ -1,11 +1,10 @@
 import type { GuestProfile, Organization } from "@occasio/contracts";
-import { getMessages, type Locale, toLocaleDigits } from "@occasio/i18n";
+import { getMessages, type Locale } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
-import { Ticket } from "lucide-react";
 import Link from "next/link";
 import { chooseText } from "@/locale/choose-text";
+import { AccountMenu } from "./account-menu";
 import { LanguageSwitch } from "./language-switch";
-import { LogOutButton } from "./log-out-button";
 import { ModeToggle } from "./mode-toggle";
 import { OrganizationLogo } from "./organization-logo";
 
@@ -28,20 +27,7 @@ export function SiteHeader({ organization, guest, locale }: SiteHeaderProps) {
         <LanguageSwitch />
         <ModeToggle />
         {guest ? (
-          <>
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              {guest.name ?? toLocaleDigits(guest.phone, locale)}
-            </span>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/registrations">
-                <Ticket aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">
-                  {getMessages(locale).registration.myTickets}
-                </span>
-              </Link>
-            </Button>
-            <LogOutButton />
-          </>
+          <AccountMenu guest={guest} />
         ) : (
           <Button asChild size="sm">
             <Link href="/login">{getMessages(locale).common.logIn}</Link>

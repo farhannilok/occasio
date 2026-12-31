@@ -3,6 +3,7 @@ import { formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n"
 import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { QrCode } from "@/components/qr-code";
+import { GuestPhoto } from "@/guest/guest-photo";
 import { chooseText } from "@/locale/choose-text";
 import { describeGoodies } from "./describe-goodies";
 
@@ -11,12 +12,21 @@ interface EntryTicketProps {
   ticket: Ticket;
   /** The ticket's code, which exists once it is paid for. */
   code: string;
+  /** Only for the guest's own ticket, and only when they have a photo. */
+  photoImageId: string | null;
   organization: Organization;
   locale: Locale;
 }
 
 /** The ticket of one person on the screen. PrintedTickets is its version for paper. */
-export function EntryTicket({ event, ticket, code, organization, locale }: EntryTicketProps) {
+export function EntryTicket({
+  event,
+  ticket,
+  code,
+  photoImageId,
+  organization,
+  locale,
+}: EntryTicketProps) {
   const texts = getMessages(locale).ticket;
   const { ticketType, attendeeName } = ticket;
   const startsAt = new Date(event.startsAt);
@@ -46,11 +56,19 @@ export function EntryTicket({ event, ticket, code, organization, locale }: Entry
             {chooseText(locale, organization.nameBn, organization.nameEn)}
           </p>
         </div>
-        <div>
-          <p className="font-medium text-highlight">{texts.title}</p>
-          <h1 className="text-3xl font-bold text-balance sm:text-4xl">
-            {chooseText(locale, event.titleBn, event.titleEn)}
-          </h1>
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="font-medium text-highlight">{texts.title}</p>
+            <h1 className="text-3xl font-bold text-balance sm:text-4xl">
+              {chooseText(locale, event.titleBn, event.titleEn)}
+            </h1>
+          </div>
+          {photoImageId && (
+            <GuestPhoto
+              photoImageId={photoImageId}
+              className="w-20 rounded-xl border-2 border-card"
+            />
+          )}
         </div>
         <dl className="grid gap-4 sm:grid-cols-2">
           {facts.map(

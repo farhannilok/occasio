@@ -16,7 +16,7 @@ export default async function RegistrationPage({
   params,
 }: PageProps<"/registrations/[registrationId]">) {
   const { registrationId } = await params;
-  await requireGuest(`/registrations/${registrationId}`);
+  const { photoImageId } = await requireGuest(`/registrations/${registrationId}`);
   const registration = await readRegistration(registrationId);
   const organization = await readOrganization();
   if (!registration || !organization) notFound();
@@ -41,6 +41,7 @@ export default async function RegistrationPage({
                   event={event}
                   ticket={ticket}
                   code={ticket.code}
+                  photoImageId={ticket.isForGuest ? photoImageId : null}
                   organization={organization}
                   locale={locale}
                 />
@@ -50,7 +51,12 @@ export default async function RegistrationPage({
             <PrintButton />
           </div>
         </div>
-        <PrintedTickets registration={registration} organization={organization} locale={locale} />
+        <PrintedTickets
+          registration={registration}
+          photoImageId={photoImageId}
+          organization={organization}
+          locale={locale}
+        />
       </>
     );
   }

@@ -102,6 +102,26 @@ describe("events", () => {
     expect(staffPage.ticketTypes).toHaveLength(2);
   });
 
+  it("shows visitors the next event first, and past ones last", async () => {
+    const publishInYear = async (year: number) => {
+      const day = `${year}-01-01T`;
+      const event = await asOwner("POST", "", {
+        ...newEvent(`year-${year}`),
+        startsAt: `${day}10:00:00+06:00`,
+        endsAt: `${day}18:00:00+06:00`,
+        registrationClosesAt: `${day}09:00:00+06:00`,
+      });
+      const { id } = (await event.json()) as Event;
+      await asOwner("POST", `/${id}/ticket-types`, newTicketType);
+      expect((await asOwner("PUT", `/${id}/status`, { status: "published" })).status).toBe(204);
+    };
+    for (const year of [2001, 2098, 2002, 2097]) await publishInYear(year);
+
+    const events = (await (await visit("")).json()) as Event[];
+    const slugs = events.map((event) => event.slug).filter((slug) => slug.startsWith("year-"));
+    expect(slugs).toEqual(["year-2097", "year-2098", "year-2002", "year-2001"]);
+  });
+
   it("gives each event its own address, but lets organizations share a name", async () => {
     await createEvent("same-name");
     expect(await (await asOwner("POST", "", newEvent("same-name"))).json()).toEqual({

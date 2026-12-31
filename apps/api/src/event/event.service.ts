@@ -10,7 +10,7 @@ import type {
   TicketType,
   TicketTypeDetails,
 } from "@occasio/contracts";
-import { and, asc, eq, type SQL } from "drizzle-orm";
+import { and, asc, eq, type SQL, sql } from "drizzle-orm";
 import { type Actor, recordActivity } from "@/activity/activity-log.js";
 import { Database, type Transaction } from "@/database/database.js";
 import { isCheckViolation, isUniqueViolation } from "@/database/database-errors.js";
@@ -22,11 +22,14 @@ import { countPlacesTaken } from "@/registration/count-places-taken.js";
 export class EventService {
   constructor(@Inject(Database) private readonly database: Database) {}
 
-  /** For visitors: drafts stay hidden, and so do tickets that are switched off. */
+  /** For visitors: drafts stay hidden. The next event comes first, and past ones come last. */
   async listPublished(organizationId: string): Promise<Event[]> {
-    return this.list(organizationId, eq(events.status, "published"));
+    const isOver = sql`${events.endsAt} < now()`;
+    const timeFromNow = sql`abs(extract(epoch from ${events.startsAt} - now()))`;
+    return this.list(organizationId, [isOver, timeFromNow], eq(events.status, "published"));
   }
 
+  /** For visitors: drafts stay hidden, and so do tickets that are switched off. */
   async findPublished(organizationId: string, slug: string): Promise<EventWithTickets> {
     return this.findOne(
       organizationId,
@@ -37,7 +40,7 @@ export class EventService {
 
   /** For staff: everything, including drafts. */
   async listAll(organizationId: string): Promise<Event[]> {
-    return this.list(organizationId);
+    return this.list(organizationId, [asc(events.startsAt)]);
   }
 
   async findById(organizationId: string, eventId: string): Promise<EventWithTickets> {
@@ -176,9 +179,13 @@ export class EventService {
     });
   }
 
-  private async list(organizationId: string, condition?: SQL): Promise<Event[]> {
+  private async list(organizationId: string, order: SQL[], condition?: SQL): Promise<Event[]> {
     const rows = await this.database.forOrganization(organizationId, (transaction) =>
-      transaction.select().from(events).where(condition).orderBy(asc(events.startsAt)),
+      transaction
+        .select()
+        .from(events)
+        .where(condition)
+        .orderBy(...order),
     );
     return rows.map(toEvent);
   }

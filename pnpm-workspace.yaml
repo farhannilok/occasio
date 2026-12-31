@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Only these packages may run install scripts. Everything else is blocked, which
+# closes the most common way a hijacked dependency attacks a developer machine.
+allowBuilds:
+  sharp: true
+  esbuild: true
+  "@nestjs/core": false
+  unrs-resolver: false

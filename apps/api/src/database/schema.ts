@@ -176,6 +176,8 @@ export const events = pgTable(
       .$type<RequestedDetails>()
       .notNull()
       .default(NOTHING_REQUESTED),
+    bannerImageId: uuid("banner_image_id"),
+    posterImageId: uuid("poster_image_id"),
     createdAt,
   },
   (table) => [

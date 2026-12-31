@@ -71,8 +71,14 @@ export type TicketType = z.infer<typeof ticketTypeSchema>;
 export const offeredTicketTypeSchema = ticketTypeSchema.extend({ isSoldOut: z.boolean() });
 export type OfferedTicketType = z.infer<typeof offeredTicketTypeSchema>;
 
+/** The banner is wide, for the event's page and cards. The poster is for sharing. */
+export const eventImageKindSchema = z.enum(["banner", "poster"]);
+export type EventImageKind = z.infer<typeof eventImageKindSchema>;
+
 export const eventSchema = createEventSchema.extend({
   id: z.uuid(),
+  bannerImageId: z.uuid().nullable(),
+  posterImageId: z.uuid().nullable(),
   status: eventStatusSchema,
   requestedDetails: requestedDetailsSchema,
 });

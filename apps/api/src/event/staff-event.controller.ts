@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -8,6 +9,7 @@ import {
   Param,
   Post,
   Put,
+  Req,
   UseGuards,
 } from "@nestjs/common";
 import {
@@ -15,8 +17,10 @@ import {
   createEventSchema,
   type Event,
   type EventDetails,
+  type EventImageKind,
   type EventWithTickets,
   eventDetailsSchema,
+  eventImageKindSchema,
   type RequestedDetails,
   requestedDetailsSchema,
   type SetEventStatus,
@@ -27,20 +31,27 @@ import {
   type TicketTypeDetails,
   ticketTypeDetailsSchema,
 } from "@occasio/contracts";
+import type { Request } from "express";
 import { z } from "zod";
 import type { Actor } from "@/activity/activity-log.js";
 import { ZodPipe } from "@/http/zod-pipe.js";
+import { readImageBody } from "@/image/read-image-body.js";
 import { OrganizationGuard, OrganizationId } from "@/organization/organization.guard.js";
 import { CurrentActor, RequirePermission, StaffGuard } from "@/staff/staff.guard.js";
 import { EventService } from "./event.service.js";
+import { EventImageService } from "./event-image.service.js";
 
 const ID = new ZodPipe(z.uuid());
+const IMAGE_KIND = new ZodPipe(eventImageKindSchema);
 
 /** Any staff member may look. Changing something needs the permission named above it. */
 @Controller("staff/events")
 @UseGuards(OrganizationGuard, StaffGuard)
 export class StaffEventController {
-  constructor(@Inject(EventService) private readonly eventService: EventService) {}
+  constructor(
+    @Inject(EventService) private readonly eventService: EventService,
+    @Inject(EventImageService) private readonly eventImageService: EventImageService,
+  ) {}
 
   @Get()
   list(@OrganizationId() organizationId: string): Promise<Event[]> {
@@ -105,6 +116,30 @@ export class StaffEventController {
     @Body(new ZodPipe(requestedDetailsSchema)) input: RequestedDetails,
   ): Promise<void> {
     return this.eventService.setRequestedDetails(actor, eventId, input);
+  }
+
+  /** The request body is the picture itself. */
+  @Put(":eventId/images/:kind")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission("events.manage")
+  async setImage(
+    @CurrentActor() actor: Actor,
+    @Param("eventId", ID) eventId: string,
+    @Param("kind", IMAGE_KIND) kind: EventImageKind,
+    @Req() request: Request,
+  ): Promise<void> {
+    await this.eventImageService.set(actor, eventId, kind, await readImageBody(request));
+  }
+
+  @Delete(":eventId/images/:kind")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission("events.manage")
+  removeImage(
+    @CurrentActor() actor: Actor,
+    @Param("eventId", ID) eventId: string,
+    @Param("kind", IMAGE_KIND) kind: EventImageKind,
+  ): Promise<void> {
+    return this.eventImageService.remove(actor, eventId, kind);
   }
 
   @Post(":eventId/ticket-types")

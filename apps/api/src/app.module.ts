@@ -5,6 +5,7 @@ import { Database } from "@/database/database.js";
 import { ApiExceptionFilter } from "@/errors/api-exception.filter.js";
 import { EventController } from "@/event/event.controller.js";
 import { EventService } from "@/event/event.service.js";
+import { EventImageService } from "@/event/event-image.service.js";
 import { StaffEventController } from "@/event/staff-event.controller.js";
 import { GateController } from "@/gate/gate.controller.js";
 import { GateService } from "@/gate/gate.service.js";
@@ -68,6 +69,7 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     GuestService,
     GuestPhotoService,
     EventService,
+    EventImageService,
     RegistrationService,
     GuestListService,
     StatisticsService,

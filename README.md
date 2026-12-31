@@ -1,0 +1,63 @@
+# Occasio
+
+Occasio is an event registration platform for Bangladesh. Schools, clubs and other
+organizations run their events on it: guests register online, pay, and receive a
+ticket that is scanned at the gate.
+
+Each organization gets its own private address, such as `adsn.occasio.io`, and can
+never see another organization's data.
+
+> **Status: early development (`0.1.0`).** Only the parts marked "Ready" below exist.
+
+## Who uses it
+
+| Who                | Where                   | What they do                              |
+| ------------------ | ----------------------- | ----------------------------------------- |
+| Guests             | `adsn.occasio.io`       | Register, pay, download tickets           |
+| Organization staff | `adsn.occasio.io/admin` | Manage events, guests, payments and entry |
+| Occasio team       | `admin.occasio.io`      | Manage all organizations                  |
+| Visitors           | `occasio.io`            | Learn about the service                   |
+
+## Progress
+
+| Part                              | Location             | Status  |
+| --------------------------------- | -------------------- | ------- |
+| Project tooling and commit checks | root                 | Ready   |
+| Shared validation rules           | `packages/contracts` | Ready   |
+| Bangla and English text           | `packages/i18n`      | Next    |
+| API and database                  | `apps/api`           | Planned |
+| Shared screen components          | `packages/shared-ui` | Planned |
+| Guest and organization screens    | `apps/tenant-portal` | Planned |
+| Occasio team screens              | `apps/master-admin`  | Planned |
+| Public website                    | `apps/marketing`     | Planned |
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 24 or newer and [pnpm](https://pnpm.io) 12.
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+```
+
+| Command          | What it does                          |
+| ---------------- | ------------------------------------- |
+| `pnpm build`     | Builds every package                  |
+| `pnpm test`      | Runs all tests                        |
+| `pnpm typecheck` | Checks types                          |
+| `pnpm check`     | Checks formatting, linting and naming |
+| `pnpm check:fix` | Fixes what it safely can              |
+
+## Rules the project keeps
+
+- **Bangla first.** Bangla is the default language, and English is one tap away.
+- **Paid means paid.** Registering only holds a seat. A ticket exists only after the
+  server confirms payment.
+- **Private by default.** The database itself keeps organizations apart, as well as
+  the code.
+
+## More
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): naming, TypeScript, commit and version rules
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version

@@ -22,7 +22,7 @@ export default async function ManageEventPage({ params }: PageProps<"/admin/even
   const canManageDeadline = staff.permissions.includes("countdown.manage");
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <BackToEvents locale={locale} />
       <header className="grid gap-1">
         <div className="flex flex-wrap items-center gap-3">
@@ -35,13 +35,13 @@ export default async function ManageEventPage({ params }: PageProps<"/admin/even
           {formatDate(startsAt, locale)}, {formatTime(startsAt, locale)}
         </p>
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
-        <div className="grid gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-6">
           {canManageEvent && <PublishPanel event={event} />}
           {canManageDeadline && <DeadlinePanel event={event} />}
         </div>
         {canManageEvent && (
-          <div className="grid gap-6">
+          <div className="grid grid-cols-1 gap-6">
             <TicketTypesPanel event={event} locale={locale} />
             <EventForm event={event} />
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { fillMessage, formatDuration, toLocaleDigits } from "@occasio/i18n";
-import { Button, CodeField } from "@occasio/ui";
+import { Button, CodeField, Spinner } from "@occasio/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendToApi } from "@/api/browser";
@@ -24,27 +24,30 @@ export function CodeStep({ sentCode, onSentAgain, onChangeIdentifier }: CodeStep
   const router = useRouter();
   const { locale, messages } = useLocale();
   const { identifier, challenge } = sentCode;
-  const [isBusy, startWork] = useTransition();
+  const [isChecking, startChecking] = useTransition();
+  const [isSending, startSending] = useTransition();
   const [attempts, setAttempts] = useState(0);
   const { secondsLeft } = useCountdown(SECONDS_BEFORE_SENDING_AGAIN);
   const apiError = useApiError();
 
   function logIn(code: string) {
-    if (isBusy) return;
-    startWork(async () => {
+    if (isChecking) return;
+    startChecking(async () => {
       const result = await sendToApi("/guest/login", { challengeId: challenge.challengeId, code });
       if (result.error) {
         apiError.show(result.error);
         setAttempts((count) => count + 1);
         return;
       }
-      router.replace("/");
-      router.refresh();
+      startChecking(() => {
+        router.replace("/");
+        router.refresh();
+      });
     });
   }
 
   const sendAgain = () =>
-    startWork(async () => {
+    startSending(async () => {
       const result = await requestLoginCode(identifier);
       if (result.error) apiError.show(result.error);
       else onSentAgain(result.sentCode);
@@ -80,16 +83,26 @@ export function CodeStep({ sentCode, onSentAgain, onChangeIdentifier }: CodeStep
       />
 
       <div className="grid justify-items-center gap-2 text-sm">
+        {isChecking && (
+          <span role="status" className="flex items-center gap-2">
+            <Spinner /> {messages.login.checking}
+          </span>
+        )}
         {secondsLeft > 0 ? (
           <span className="text-muted-foreground">
             {fillMessage(messages.login.sendAgainIn, { time: formatDuration(secondsLeft, locale) })}
           </span>
         ) : (
-          <Button variant="outline" size="sm" onClick={sendAgain} disabled={isBusy}>
+          <Button variant="outline" size="sm" onClick={sendAgain} isLoading={isSending}>
             {messages.login.sendAgain}
           </Button>
         )}
-        <Button variant="link" size="sm" onClick={onChangeIdentifier} disabled={isBusy}>
+        <Button
+          variant="link"
+          size="sm"
+          onClick={onChangeIdentifier}
+          disabled={isChecking || isSending}
+        >
           {messages.login.changeIdentifier}
         </Button>
       </div>

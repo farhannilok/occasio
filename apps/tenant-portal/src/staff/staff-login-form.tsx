@@ -31,8 +31,11 @@ export function StaffLoginForm() {
         apiError.show(result.error);
         return;
       }
-      router.replace("/admin");
-      router.refresh();
+      // Keeps the button loading until the next page is on the screen.
+      startSending(() => {
+        router.replace("/admin");
+        router.refresh();
+      });
     });
   }
 
@@ -61,8 +64,8 @@ export function StaffLoginForm() {
             invalidFields.includes("password") ? messages.staff.passwordMissing : apiError.message
           }
         />
-        <Button type="submit" disabled={isSending || apiError.isWaiting}>
-          {isSending ? messages.common.loading : messages.common.logIn}
+        <Button type="submit" isLoading={isSending} disabled={apiError.isWaiting}>
+          {messages.common.logIn}
         </Button>
       </form>
     </Card>

@@ -43,8 +43,8 @@ export function IdentifierStep({ onSent }: { onSent: (sentCode: SentCode) => voi
         placeholder="01XXXXXXXXX"
         autoComplete="username"
       />
-      <Button type="submit" disabled={isSending || apiError.isWaiting}>
-        {isSending ? messages.common.loading : messages.login.sendCode}
+      <Button type="submit" isLoading={isSending} disabled={apiError.isWaiting}>
+        {messages.login.sendCode}
       </Button>
     </form>
   );

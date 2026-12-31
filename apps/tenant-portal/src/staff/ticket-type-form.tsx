@@ -51,8 +51,8 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <TextField {...describe("nameBn", texts.ticketNameBn)} defaultValue={ticketType?.nameBn} />
         <TextField {...describe("nameEn", texts.ticketNameEn)} defaultValue={ticketType?.nameEn} />
         <TextField
@@ -86,7 +86,7 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
         defaultChecked={ticketType?.isActive ?? true}
       />
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" isLoading={isSaving}>
           {ticketType ? messages.common.save : texts.addTicket}
         </Button>
         <SaveResult isSaved={isSaved} errorMessage={errorMessage} />

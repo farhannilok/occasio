@@ -30,7 +30,7 @@ export function PublishPanel({ event }: { event: EventWithTickets }) {
         <Button
           variant={isPublished ? "outline" : "default"}
           onClick={switchStatus}
-          disabled={isSaving}
+          isLoading={isSaving}
         >
           {isPublished ? texts.unpublish : texts.publish}
         </Button>

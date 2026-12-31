@@ -2,6 +2,7 @@ import { getMessages } from "@occasio/i18n";
 import { CalendarDays } from "lucide-react";
 import { notFound } from "next/navigation";
 import { readEvents, readOrganization } from "@/api/server";
+import { OrganizationLogo } from "@/components/organization-logo";
 import { EventCard } from "@/event/event-card";
 import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
@@ -18,6 +19,10 @@ export default async function HomePage() {
     <div className="grid gap-12">
       <section className="relative animate-in overflow-hidden rounded-3xl bg-primary px-8 py-14 text-primary-foreground duration-500 fade-in slide-in-from-bottom-2 sm:px-16 sm:py-20">
         <TicketNotches />
+        <OrganizationLogo
+          organization={organization}
+          className="mb-6 size-20 rounded-2xl bg-card p-2"
+        />
         <p className="font-medium text-highlight">{messages.welcome}</p>
         <h1 className="mt-2 text-4xl font-bold text-balance sm:text-5xl">
           {chooseText(locale, organization.nameBn, organization.nameEn)}

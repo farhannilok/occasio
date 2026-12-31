@@ -27,3 +27,6 @@ follow [Semantic Versioning](https://semver.org).
 - Form components, a confirmation dialog and date boxes that always use Dhaka time.
 - Staff area at /admin: login, events, tickets, publishing and control of the countdown.
 - Organization settings: full and short names, contact details and a logo.
+- Collapsible sidebar and a settings page in the staff area.
+- Spinners on buttons that send something, and skeletons while pages load.
+- Dates are chosen from a calendar, with Bangla names and digits.

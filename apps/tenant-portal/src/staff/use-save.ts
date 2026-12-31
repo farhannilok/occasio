@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@occasio/contracts";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { type ApiMethod, sendToApi } from "@/api/browser";
@@ -13,7 +14,7 @@ export function useSave() {
   function save(
     method: ApiMethod,
     path: string,
-    body: object,
+    body: object = {},
     onSaved: (data: unknown) => void = () => router.refresh(),
   ) {
     apiError.show(null);
@@ -24,10 +25,19 @@ export function useSave() {
         apiError.show(result.error);
         return;
       }
-      setIsSaved(true);
-      onSaved(result.data);
+      // Keeps the button loading until the new data or page is on the screen.
+      startSaving(() => {
+        setIsSaved(true);
+        onSaved(result.data);
+      });
     });
   }
 
-  return { save, isSaving, isSaved, errorMessage: apiError.message };
+  /** For a problem the browser already noticed by itself. */
+  function showError(code: ErrorCode) {
+    setIsSaved(false);
+    apiError.show({ code });
+  }
+
+  return { save, showError, isSaving, isSaved, errorMessage: apiError.message };
 }

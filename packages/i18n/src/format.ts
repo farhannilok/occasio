@@ -42,6 +42,16 @@ export function formatDate(date: Date, locale: Locale): string {
   }).format(date);
 }
 
+/** The same without the weekday, for places with little room. */
+export function formatShortDate(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(DATE_FORMAT[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: EVENT_TIME_ZONE,
+  }).format(date);
+}
+
 /**
  * Bangla puts the part of the day first: "সন্ধ্যা ৭:০০". The built-in formatter
  * gives "৭:০০ PM" instead, so the time is put together here.
@@ -59,6 +69,13 @@ export function formatTime(date: Date, locale: Locale): string {
 
   if (locale === "en") return `${clock} ${hour < 12 ? "AM" : "PM"}`;
   return `${banglaPartOfDay(hour)} ${toLocaleDigits(clock, locale)}`;
+}
+
+/** A full hour for a list to choose from: "বিকাল ৫টা" or "5 PM". */
+export function formatHour(hour: number, locale: Locale): string {
+  const clock = String(hour % 12 || 12);
+  if (locale === "en") return `${clock} ${hour < 12 ? "AM" : "PM"}`;
+  return `${banglaPartOfDay(hour)} ${toLocaleDigits(clock, locale)}টা`;
 }
 
 function banglaPartOfDay(hour: number): string {

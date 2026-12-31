@@ -11,6 +11,7 @@ import { fromDateTimeInput, toDateTimeInput } from "@occasio/i18n";
 import { Button, Card, TextAreaField, TextField } from "@occasio/ui";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { DateTimeField } from "@/components/date-time-field";
 import { useLocale } from "@/locale/locale-provider";
 import { findInvalidFields } from "./find-invalid-fields";
 import { SaveResult } from "./save-result";
@@ -65,15 +66,14 @@ export function EventForm({ event }: { event?: EventWithTickets }) {
   });
   const describeMoment = (name: "startsAt" | "endsAt", label: string, error?: string) => ({
     ...describe(name, label, error),
-    type: "datetime-local",
     defaultValue: event && toDateTimeInput(new Date(event[name])),
   });
 
   return (
     <Card>
-      <form onSubmit={submit} noValidate className="grid gap-5">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-5">
         <h2 className="text-lg font-semibold">{texts.details}</h2>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <TextField {...describe("titleBn", texts.titleBn)} />
           <TextField {...describe("titleEn", texts.titleEn)} />
           <TextField {...describe("taglineBn", texts.taglineBn)} />
@@ -82,15 +82,14 @@ export function EventForm({ event }: { event?: EventWithTickets }) {
           <TextAreaField {...describe("descriptionEn", texts.descriptionEn)} />
           <TextField {...describe("venueBn", texts.venueBn)} />
           <TextField {...describe("venueEn", texts.venueEn)} />
-          <TextField {...describeMoment("startsAt", texts.startsAt)} hint={texts.dhakaTime} />
-          <TextField
+          <DateTimeField {...describeMoment("startsAt", texts.startsAt)} hint={texts.dhakaTime} />
+          <DateTimeField
             {...describeMoment("endsAt", texts.endsAt, texts.endsAtInvalid)}
             hint={texts.dhakaTime}
           />
           {!event && (
-            <TextField
+            <DateTimeField
               name="registrationClosesAt"
-              type="datetime-local"
               label={messages.event.lastMoment}
               hint={texts.dhakaTime}
               error={
@@ -106,7 +105,7 @@ export function EventForm({ event }: { event?: EventWithTickets }) {
           />
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={isSaving}>
+          <Button type="submit" isLoading={isSaving}>
             {event ? messages.common.save : texts.createEvent}
           </Button>
           <SaveResult isSaved={isSaved} errorMessage={errorMessage} />

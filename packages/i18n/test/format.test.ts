@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDuration,
+  formatHour,
   formatNumber,
   formatTaka,
   formatTime,
@@ -78,5 +79,17 @@ describe("date and time boxes", () => {
   it("reads back the same moment", () => {
     const moment = new Date("2027-01-20T11:30:00Z");
     expect(new Date(fromDateTimeInput(toDateTimeInput(moment)))).toEqual(moment);
+  });
+});
+
+describe("formatHour", () => {
+  it.each([
+    [0, "12 AM", "রাত ১২টা"],
+    [10, "10 AM", "সকাল ১০টা"],
+    [12, "12 PM", "দুপুর ১২টা"],
+    [23, "11 PM", "রাত ১১টা"],
+  ])("writes hour %i as %s", (hour, english, bangla) => {
+    expect(formatHour(hour, "en")).toBe(english);
+    expect(formatHour(hour, "bn")).toBe(bangla);
   });
 });

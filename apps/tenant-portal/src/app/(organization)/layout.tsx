@@ -21,11 +21,7 @@ export default async function OrganizationLayout({ children }: { children: React
   const locale = await readLocale();
   return (
     <div className="flex min-h-dvh flex-col">
-      <SiteHeader
-        organizationName={chooseText(locale, organization.nameBn, organization.nameEn)}
-        guest={await readGuest()}
-        locale={locale}
-      />
+      <SiteHeader organization={organization} guest={await readGuest()} locale={locale} />
       <main className="mx-auto w-full max-w-5xl grow px-4 py-8 sm:px-6 sm:py-12">{children}</main>
       <SiteFooter organization={organization} locale={locale} />
     </div>

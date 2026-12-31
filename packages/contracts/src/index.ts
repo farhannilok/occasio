@@ -10,3 +10,4 @@ export * from "./password.js";
 export * from "./permissions.js";
 export * from "./registration.js";
 export * from "./staff.js";
+export * from "./statistics.js";

@@ -22,7 +22,7 @@ export default async function OrganizationLayout({ children }: { children: React
   return (
     <div className="flex min-h-dvh flex-col print:block print:min-h-0">
       <SiteHeader organization={organization} guest={await readGuest()} locale={locale} />
-      <main className="mx-auto w-full max-w-5xl grow px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-5xl grow px-4 py-8 sm:px-6 sm:py-12 has-data-centered:grid has-data-centered:place-items-center print:max-w-none print:p-0">
         {children}
       </main>
       <SiteFooter organization={organization} locale={locale} />

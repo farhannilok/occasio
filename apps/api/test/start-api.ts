@@ -4,7 +4,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { TEST_DATABASE, TEST_REDIS_URL, TEST_STORAGE } from "./test-services.js";
 
 export const TEST_ROOT_DOMAIN = "occasio.test";
-const START_TIMEOUT_MS = 10_000;
+/** Normally about a second, but far longer on a busy computer. */
+const START_TIMEOUT_MS = 30_000;
 
 /** What a browser would send along with a request. */
 export interface Visit {

@@ -63,6 +63,15 @@ root `package.json`, in `CHANGELOG.md`, and as a git tag such as `v0.1.0`.
 - **Minor** (`0.2.0`): new features. Before `1.0.0`, also breaking changes.
 - **Major** (`1.0.0`): the first production launch, then every breaking change.
 
+## Screens
+
+- Use the components in `@occasio/ui` before writing a new one.
+- Use colours by their job, such as `bg-primary` or `text-muted-foreground`, never a
+  colour code. The same component then suits every portal.
+- `highlight` is for the one most important action on a screen.
+- `font-mono` is for ticket codes. Money and Bangla numbers look better without it.
+- Keep movement short, and only where it helps someone understand what happened.
+
 ## Database
 
 - Reach the database only through `Database`: `forOrganization(id, …)` for guests and

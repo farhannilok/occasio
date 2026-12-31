@@ -30,8 +30,8 @@ never see another organization's data.
 | Organization tables and isolation | `apps/api`              | Ready   |
 | Staff login                       | `apps/api`              | Ready   |
 | Guest login                       | `apps/api`              | Ready   |
-| Shared screen components          | `packages/shared-ui`    | Next    |
-| Guest and organization screens    | `apps/tenant-portal`    | Planned |
+| Shared screen components          | `packages/shared-ui`    | Ready   |
+| Guest and organization screens    | `apps/tenant-portal`    | Next    |
 | Occasio team screens              | `apps/master-admin`     | Planned |
 | Public website                    | `apps/marketing`        | Planned |
 

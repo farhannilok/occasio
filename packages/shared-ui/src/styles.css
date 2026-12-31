@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tailwind looks for class names in each app by itself, but not in this package. */
+@source "./";
+
+/*
+ * Each portal sets data-theme on <html>, and every component follows it. The names are
+ * the ones shadcn/ui uses, so its components can be added without changes. "highlight"
+ * is our own: the one colour that should catch the eye.
+ *
+ * test/contrast.test.ts fails when text on any of these colours becomes hard to read.
+ */
+
+/* Guests: deep green and marigold, like the flowers at a celebration. */
+[data-theme="guest"] {
+  --background: #fbfdfb;
+  --foreground: #12261f;
+  --card: #ffffff;
+  --card-foreground: #12261f;
+  --muted: #edf4f0;
+  --muted-foreground: #4d6259;
+  --primary: #0f5c46;
+  --primary-foreground: #ffffff;
+  --highlight: #f6ab1c;
+  --highlight-foreground: #2a1c00;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #d5e2db;
+  --input: #80968c;
+  --ring: #0f5c46;
+}
+
+/* Organization staff: calm teal on white, for long working hours. */
+[data-theme="staff"] {
+  --background: #f7f9fa;
+  --foreground: #16232b;
+  --card: #ffffff;
+  --card-foreground: #16232b;
+  --muted: #ecf1f3;
+  --muted-foreground: #52636d;
+  --primary: #0b6e75;
+  --primary-foreground: #ffffff;
+  --highlight: #ffd166;
+  --highlight-foreground: #2b2000;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #d9e2e6;
+  --input: #83949d;
+  --ring: #0b6e75;
+}
+
+/* The Occasio team: dark ink and violet, so nobody mistakes it for another portal. */
+[data-theme="platform"] {
+  color-scheme: dark;
+  --background: #12101c;
+  --foreground: #eeebf8;
+  --card: #1c192b;
+  --card-foreground: #eeebf8;
+  --muted: #27233a;
+  --muted-foreground: #aca5c6;
+  --primary: #a996ff;
+  --primary-foreground: #171029;
+  --highlight: #5eead4;
+  --highlight-foreground: #06231f;
+  --destructive: #ff8f87;
+  --destructive-foreground: #2d0704;
+  --border: #342f4b;
+  --input: #746c94;
+  --ring: #a996ff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Geist has no Bangla letters, so the browser takes those from Hind Siliguri. */
+  --font-sans: var(--font-geist), var(--font-hind-siliguri), sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-hind-siliguri), monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  /* Bangla letters reach higher and lower than English ones, and need room for it. */
+  :lang(bn) :is(h1, h2, h3) {
+    line-height: 1.4;
+  }
+
+  /* Some people feel ill from movement and say so in their device settings. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore-start lint/complexity/noImportantStyles: this must beat every component */
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      /* biome-ignore-end lint/complexity/noImportantStyles: this must beat every component */
+    }
+  }
+}

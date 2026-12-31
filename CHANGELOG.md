@@ -19,3 +19,4 @@ follow [Semantic Versioning](https://semver.org).
 - Passwords that are easy to guess are refused.
 - Staff login with phone or email, secure sessions, and sample accounts for development.
 - Guest login with a one-time code. The first login creates the account.
+- Shared design system: three colour themes, fonts, a first logo and basic components.

@@ -20,34 +20,39 @@ never see another organization's data.
 
 ## Progress
 
-| Part                              | Location             | Status  |
-| --------------------------------- | -------------------- | ------- |
-| Project tooling and commit checks | root                 | Ready   |
-| Shared validation rules           | `packages/contracts` | Ready   |
-| Bangla and English text           | `packages/i18n`      | Ready   |
-| API and database                  | `apps/api`           | Next    |
-| Shared screen components          | `packages/shared-ui` | Planned |
-| Guest and organization screens    | `apps/tenant-portal` | Planned |
-| Occasio team screens              | `apps/master-admin`  | Planned |
-| Public website                    | `apps/marketing`     | Planned |
+| Part                              | Location                | Status  |
+| --------------------------------- | ----------------------- | ------- |
+| Project tooling and commit checks | root                    | Ready   |
+| Shared validation rules           | `packages/contracts`    | Ready   |
+| Bangla and English text           | `packages/i18n`         | Ready   |
+| Local database, Redis and storage | `infrastructure/docker` | Ready   |
+| API and database                  | `apps/api`              | Next    |
+| Shared screen components          | `packages/shared-ui`    | Planned |
+| Guest and organization screens    | `apps/tenant-portal`    | Planned |
+| Occasio team screens              | `apps/master-admin`     | Planned |
+| Public website                    | `apps/marketing`        | Planned |
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 24 or newer and [pnpm](https://pnpm.io) 12.
+You need [Node.js](https://nodejs.org) 24 or newer, [pnpm](https://pnpm.io) 12 and
+[Docker](https://docs.docker.com/get-docker/).
 
 ```bash
 pnpm install
+pnpm services:up
 pnpm build
 pnpm test
 ```
 
-| Command          | What it does                          |
-| ---------------- | ------------------------------------- |
-| `pnpm build`     | Builds every package                  |
-| `pnpm test`      | Runs all tests                        |
-| `pnpm typecheck` | Checks types                          |
-| `pnpm check`     | Checks formatting, linting and naming |
-| `pnpm check:fix` | Fixes what it safely can              |
+| Command              | What it does                                      |
+| -------------------- | ------------------------------------------------- |
+| `pnpm build`         | Builds every package                              |
+| `pnpm test`          | Runs all tests                                    |
+| `pnpm typecheck`     | Checks types                                      |
+| `pnpm services:up`   | Starts the local database, Redis and file storage |
+| `pnpm services:down` | Stops them and keeps their data                   |
+| `pnpm check`         | Checks formatting, linting and naming             |
+| `pnpm check:fix`     | Fixes what it safely can                          |
 
 ## Rules the project keeps
 

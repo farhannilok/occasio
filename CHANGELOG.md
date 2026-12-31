@@ -11,3 +11,4 @@ follow [Semantic Versioning](https://semver.org).
 - Git hooks that check code style and commit messages before each commit.
 - Shared validation rules for phone numbers, email, login, staff permissions and API errors.
 - Bangla and English text, with Bangla digits, lakh grouping, taka amounts and Dhaka time.
+- Local Postgres, Redis and file storage, with separate database accounts for each job.

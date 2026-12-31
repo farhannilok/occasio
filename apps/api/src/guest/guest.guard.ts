@@ -9,6 +9,7 @@ import type { GuestProfile } from "@occasio/contracts";
 import { ApiException } from "@/errors/api-exception.js";
 import { Sessions } from "@/login/sessions.js";
 import type { OrganizationRequest } from "@/organization/organization.guard.js";
+import type { GuestActor } from "@/registration/registration.service.js";
 import { GuestService } from "./guest.service.js";
 
 type GuestRequest = OrganizationRequest & { guest: GuestProfile };
@@ -36,4 +37,12 @@ export class GuestGuard implements CanActivate {
 export const CurrentGuest = createParamDecorator(
   (_data: unknown, context: ExecutionContext): GuestProfile =>
     context.switchToHttp().getRequest<GuestRequest>().guest,
+);
+
+/** Gives a controller what it needs to act for the logged-in guest. */
+export const CurrentGuestActor = createParamDecorator(
+  (_data: unknown, context: ExecutionContext) => {
+    const { organizationId, guest } = context.switchToHttp().getRequest<GuestRequest>();
+    return { organizationId, guestId: guest.id } satisfies GuestActor;
+  },
 );

@@ -1,4 +1,10 @@
-import { eventStatusSchema, type Permission, staffRoleSchema } from "@occasio/contracts";
+import {
+  eventStatusSchema,
+  type Permission,
+  paymentMethodSchema,
+  registrationStatusSchema,
+  staffRoleSchema,
+} from "@occasio/contracts";
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
@@ -14,6 +20,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -87,6 +94,8 @@ export const guests = pgTable(
     // One person has a separate account in each organization.
     unique().on(table.organizationId, table.phone),
     unique().on(table.organizationId, table.email),
+    // Lets a registration point at a guest together with their organization.
+    unique().on(table.organizationId, table.id),
     ...isolationPolicies(sql`organization_id`),
   ],
 );
@@ -177,8 +186,83 @@ export const ticketTypes = pgTable(
       foreignColumns: [events.organizationId, events.id],
     }),
     index().on(table.eventId),
+    // Lets a registration prove that its ticket belongs to its event.
+    unique().on(table.organizationId, table.eventId, table.id),
     check("price_is_not_negative", sql`price_paisa >= 0`),
     check("capacity_is_positive", sql`capacity > 0`),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+export const registrationStatus = pgEnum("registration_status", registrationStatusSchema.enum);
+
+export const registrations = pgTable(
+  "registrations",
+  {
+    id,
+    organizationId: uuid("organization_id").notNull(),
+    eventId: uuid("event_id").notNull(),
+    ticketTypeId: uuid("ticket_type_id").notNull(),
+    guestId: uuid("guest_id").notNull(),
+    attendeeName: text("attendee_name").notNull(),
+    /** The price at the moment of registering. A later change does not touch it. */
+    amountPaisa: integer("amount_paisa").notNull(),
+    status: registrationStatus("status").notNull(),
+    reservedUntil: moment("reserved_until").notNull(),
+    ticketCode: text("ticket_code"),
+    confirmedAt: moment("confirmed_at"),
+    createdAt,
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId, table.eventId, table.ticketTypeId],
+      foreignColumns: [ticketTypes.organizationId, ticketTypes.eventId, ticketTypes.id],
+    }),
+    foreignKey({
+      columns: [table.organizationId, table.guestId],
+      foreignColumns: [guests.organizationId, guests.id],
+    }),
+    // One guest has one place at an event, however fast they press the button.
+    unique().on(table.eventId, table.guestId),
+    unique().on(table.organizationId, table.ticketCode),
+    unique().on(table.organizationId, table.id),
+    index().on(table.ticketTypeId),
+    index().on(table.guestId),
+    check(
+      "ticket_exists_only_when_confirmed",
+      sql`(status = 'confirmed') = (ticket_code is not null)`,
+    ),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+export const paymentMethod = pgEnum("payment_method", paymentMethodSchema.enum);
+export const paymentStatus = pgEnum("payment_status", ["started", "succeeded", "failed"]);
+
+/** Every attempt to pay, including the failed ones. */
+export const payments = pgTable(
+  "payments",
+  {
+    id,
+    organizationId: uuid("organization_id").notNull(),
+    registrationId: uuid("registration_id").notNull(),
+    method: paymentMethod("method").notNull(),
+    amountPaisa: integer("amount_paisa").notNull(),
+    status: paymentStatus("status").notNull().default("started"),
+    isDemo: boolean("is_demo").notNull(),
+    createdAt,
+    finishedAt: moment("finished_at"),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId, table.registrationId],
+      foreignColumns: [registrations.organizationId, registrations.id],
+    }),
+    index().on(table.registrationId),
+    // Nobody can pay twice for the same place.
+    uniqueIndex("one_success_per_registration")
+      .on(table.registrationId)
+      .where(sql`status = 'succeeded'`),
     ...isolationPolicies(sql`organization_id`),
   ],
 );

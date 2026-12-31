@@ -53,11 +53,15 @@ export type TicketTypeDetails = z.infer<typeof ticketTypeDetailsSchema>;
 export const ticketTypeSchema = ticketTypeDetailsSchema.extend({ id: z.uuid() });
 export type TicketType = z.infer<typeof ticketTypeSchema>;
 
+/** A ticket on an event's page. How many are left stays private to the organization. */
+export const offeredTicketTypeSchema = ticketTypeSchema.extend({ isSoldOut: z.boolean() });
+export type OfferedTicketType = z.infer<typeof offeredTicketTypeSchema>;
+
 export const eventSchema = createEventSchema.extend({ id: z.uuid(), status: eventStatusSchema });
 export type Event = z.infer<typeof eventSchema>;
 
 export const eventWithTicketsSchema = eventSchema.extend({
-  ticketTypes: z.array(ticketTypeSchema),
+  ticketTypes: z.array(offeredTicketTypeSchema),
   /** The countdown runs from this, never from the clock on the visitor's device. */
   serverNow: momentSchema,
 });

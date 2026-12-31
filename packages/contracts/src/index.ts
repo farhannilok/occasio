@@ -7,4 +7,5 @@ export * from "./image.js";
 export * from "./organization.js";
 export * from "./password.js";
 export * from "./permissions.js";
+export * from "./registration.js";
 export * from "./staff.js";

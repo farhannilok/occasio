@@ -1,4 +1,4 @@
-import type { ErrorCode, StaffRole } from "@occasio/contracts";
+import type { ErrorCode, PaymentMethod, StaffRole } from "@occasio/contracts";
 
 /**
  * Bangla is the source language. Its shape becomes the Messages type, so a text
@@ -37,6 +37,57 @@ export const bn = {
     about: "বিস্তারিত",
     tickets: "টিকিট",
     free: "বিনামূল্যে",
+  },
+  registration: {
+    register: "নিবন্ধন করুন",
+    title: "নিবন্ধন",
+    chooseTicket: "টিকিট বেছে নিন",
+    soldOut: "আসন শেষ",
+    allSoldOut: "দুঃখিত, সব টিকিটের আসন শেষ হয়ে গেছে।",
+    attendeeName: "অংশগ্রহণকারীর নাম",
+    attendeeNameHint: "টিকিটে এই নামটি থাকবে।",
+    attendeeNameInvalid: "অনুগ্রহ করে অংশগ্রহণকারীর নাম লিখুন।",
+    ticketMissing: "অনুগ্রহ করে একটি টিকিট বেছে নিন।",
+    placeKept: "পরের ধাপে পেমেন্টের জন্য আপনার আসনটি ১৫ মিনিট রাখা হবে।",
+    myTickets: "আমার টিকিট",
+    noTickets: "আপনি এখনো কোনো আয়োজনে নিবন্ধন করেননি।",
+    viewTicket: "টিকিট দেখুন",
+    completePayment: "পেমেন্ট সম্পন্ন করুন",
+    waitingForPayment: "পেমেন্ট বাকি",
+    confirmed: "নিশ্চিত হয়েছে",
+    expired: "সময় শেষ",
+    registerAgain: "আবার নিবন্ধন করুন",
+  },
+  payment: {
+    title: "পেমেন্ট",
+    timeLeft: "আসনটি আপনার জন্য আরও {time} রাখা আছে।",
+    chooseMethod: "যেভাবে পরিশোধ করবেন",
+    methods: {
+      bkash: "বিকাশ",
+      nagad: "নগদ",
+      rocket: "রকেট",
+      card: "ডেবিট বা ক্রেডিট কার্ড",
+      bank: "ব্যাংক",
+    } satisfies Record<PaymentMethod, string>,
+    pay: "{amount} পরিশোধ করুন",
+    total: "মোট",
+    demoTitle: "ডেমো পেমেন্ট",
+    demoExplanation:
+      "এটি শুধু দেখানোর জন্য। কোনো আসল টাকা কাটা হবে না, এবং কোনো পিন বা কার্ডের তথ্য দিতে হবে না।",
+    demoSucceed: "সফল পেমেন্ট",
+    demoFail: "ব্যর্থ পেমেন্ট",
+  },
+  ticket: {
+    title: "প্রবেশপত্র",
+    ready: "আপনার নিবন্ধন সম্পন্ন হয়েছে!",
+    instructions: "প্রবেশের সময় এই QR কোডটি দেখান। কোডটি অন্য কাউকে দেবেন না।",
+    attendee: "অংশগ্রহণকারী",
+    type: "টিকিট",
+    date: "তারিখ ও সময়",
+    venue: "স্থান",
+    code: "টিকিট নম্বর",
+    qrLabel: "টিকিটের QR কোড",
+    print: "প্রিন্ট বা PDF সংরক্ষণ করুন",
   },
   login: {
     title: "লগ ইন করুন",
@@ -148,6 +199,7 @@ export const bn = {
   errors: {
     ACCOUNT_LOCKED:
       "একাধিকবার ভুল চেষ্টা করার কারণে আপনার অ্যাকাউন্ট সাময়িকভাবে লক করা হয়েছে। {time} পরে আবার চেষ্টা করুন।",
+    ALREADY_REGISTERED: "আপনি এই আয়োজনে ইতোমধ্যে নিবন্ধন করেছেন।",
     CODE_INCORRECT: "কোডটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
     CREDENTIALS_INCORRECT: "মোবাইল নম্বর/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
     EVENT_NEEDS_TICKET: "প্রকাশ করার আগে অনুগ্রহ করে অন্তত একটি সক্রিয় টিকিট যোগ করুন।",
@@ -157,7 +209,11 @@ export const bn = {
     INTERNAL_ERROR: "দুঃখিত, আমাদের সিস্টেমে একটি সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
     NOT_FOUND: "আপনার খোঁজা তথ্যটি পাওয়া যায়নি।",
     ORGANIZATION_UNAVAILABLE: "এই ঠিকানায় কোনো আয়োজন পাওয়া যায়নি। অনুগ্রহ করে ঠিকানাটি যাচাই করুন।",
+    PAYMENT_UNAVAILABLE: "এই মুহূর্তে পেমেন্ট করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    REGISTRATION_CLOSED: "দুঃখিত, এই আয়োজনের নিবন্ধন বন্ধ হয়ে গেছে।",
+    RESERVATION_EXPIRED: "আপনার জন্য রাখা আসনের সময় শেষ হয়ে গেছে। অনুগ্রহ করে আবার নিবন্ধন করুন।",
     SLUG_TAKEN: "এই ঠিকানাটি ইতোমধ্যে ব্যবহৃত হচ্ছে। অনুগ্রহ করে অন্য একটি ঠিকানা দিন।",
+    SOLD_OUT: "দুঃখিত, এই টিকিটের সব আসন শেষ হয়ে গেছে।",
     TOO_MANY_REQUESTS: "অল্প সময়ের মধ্যে অনেকবার চেষ্টা করা হয়েছে। {time} পরে আবার চেষ্টা করুন।",
     UNAUTHENTICATED: "চালিয়ে যেতে অনুগ্রহ করে প্রথমে লগ ইন করুন।",
     VALIDATION_FAILED: "প্রদত্ত কিছু তথ্য সঠিক নয়। অনুগ্রহ করে তথ্যগুলো যাচাই করে আবার চেষ্টা করুন।",

@@ -3,6 +3,7 @@ import { z } from "zod";
 /** The API sends a code, never a sentence, so each screen can show it in Bangla or English. */
 export const errorCodeSchema = z.enum([
   "ACCOUNT_LOCKED",
+  "ALREADY_REGISTERED",
   "CODE_INCORRECT",
   "CREDENTIALS_INCORRECT",
   "EVENT_NEEDS_TICKET",
@@ -12,7 +13,11 @@ export const errorCodeSchema = z.enum([
   "INTERNAL_ERROR",
   "NOT_FOUND",
   "ORGANIZATION_UNAVAILABLE",
+  "PAYMENT_UNAVAILABLE",
+  "REGISTRATION_CLOSED",
+  "RESERVATION_EXPIRED",
   "SLUG_TAKEN",
+  "SOLD_OUT",
   "TOO_MANY_REQUESTS",
   "UNAUTHENTICATED",
   "VALIDATION_FAILED",

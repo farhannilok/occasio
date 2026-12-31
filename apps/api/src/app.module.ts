@@ -19,7 +19,11 @@ import { Sessions } from "@/login/sessions.js";
 import { OrganizationController } from "@/organization/organization.controller.js";
 import { OrganizationService } from "@/organization/organization.service.js";
 import { StaffOrganizationController } from "@/organization/staff-organization.controller.js";
+import { DemoPaymentController } from "@/payment/demo-payment.controller.js";
+import { PaymentService } from "@/payment/payment.service.js";
 import { RedisConnection } from "@/redis/redis-connection.js";
+import { RegistrationController } from "@/registration/registration.controller.js";
+import { RegistrationService } from "@/registration/registration.service.js";
 import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
 
@@ -33,6 +37,8 @@ import { StaffService } from "@/staff/staff.service.js";
     GuestController,
     EventController,
     StaffEventController,
+    RegistrationController,
+    DemoPaymentController,
   ],
   providers: [
     { provide: ENV, useFactory: () => readEnv(process.env) },
@@ -47,6 +53,8 @@ import { StaffService } from "@/staff/staff.service.js";
     LoginCodes,
     GuestService,
     EventService,
+    RegistrationService,
+    PaymentService,
     ImageStorage,
     OrganizationService,
   ],

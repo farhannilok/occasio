@@ -43,6 +43,9 @@ never see another organization's data.
 | Event banners and posters         | `apps/api`, `apps/tenant-portal` | Ready  |
 | Master admin                      | `apps/api`, `apps/master-admin`  | Ready  |
 | Public website                    | `apps/marketing`                 | Ready  |
+| Sample data for a demo            | `apps/api`                       | Ready  |
+| Files to run it on a server       | `infrastructure/docker`          | Ready  |
+| Automatic checks on GitHub        | `.github/workflows`              | Ready  |
 
 ## Getting started
 
@@ -99,5 +102,8 @@ The public website is at <http://localhost:3300>. Set `CONTACT_EMAIL` or `CONTAC
 
 ## More
 
+- [docs/demo.md](docs/demo.md): a ten-minute walk through everything
+- [docs/decisions.md](docs/decisions.md): why it is built this way
+- [docs/deployment.md](docs/deployment.md): putting the demo online
 - [CONTRIBUTING.md](CONTRIBUTING.md): naming, TypeScript, commit and version rules
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version

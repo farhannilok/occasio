@@ -52,3 +52,7 @@ follow [Semantic Versioning](https://semver.org).
 - Each event chooses which details it asks: photo, nickname, email, profession and institute.
 - Entry ticket with a QR code, and a version for paper with three to a page, and a list of a guest's tickets.
 - A star on the label of every required field.
+- Sample events with banners, guests, payments and entries, for development and the demo.
+- Files to run everything on one server, with automatic certificates, and a guide for it.
+- Automatic checks on GitHub for every change.
+- Documents: why it is built this way, and how to show the demo.

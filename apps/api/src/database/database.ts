@@ -4,7 +4,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { ENV, type Env } from "@/config/env.js";
 
-type Transaction = Parameters<Parameters<NodePgDatabase["transaction"]>[0]>[0];
+export type Transaction = Parameters<Parameters<NodePgDatabase["transaction"]>[0]>[0];
 type Work<Result> = (transaction: Transaction) => Promise<Result>;
 
 /**

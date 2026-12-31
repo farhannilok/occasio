@@ -1,7 +1,12 @@
-import { type Permission, staffRoleSchema } from "@occasio/contracts";
+import { eventStatusSchema, type Permission, staffRoleSchema } from "@occasio/contracts";
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
   pgEnum,
   pgPolicy,
   pgRole,
@@ -104,6 +109,94 @@ export const staffMembers = pgTable(
     // The same person may work for two organizations, but only once in each.
     unique().on(table.organizationId, table.phone),
     unique().on(table.organizationId, table.email),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+const moment = (name: string) => timestamp(name, { withTimezone: true });
+
+export const eventStatus = pgEnum("event_status", eventStatusSchema.enum);
+
+export const events = pgTable(
+  "events",
+  {
+    id,
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    slug: text("slug").notNull(),
+    titleBn: text("title_bn").notNull(),
+    titleEn: text("title_en").notNull(),
+    taglineBn: text("tagline_bn").notNull(),
+    taglineEn: text("tagline_en").notNull(),
+    descriptionBn: text("description_bn").notNull(),
+    descriptionEn: text("description_en").notNull(),
+    venueBn: text("venue_bn").notNull(),
+    venueEn: text("venue_en").notNull(),
+    startsAt: moment("starts_at").notNull(),
+    endsAt: moment("ends_at").notNull(),
+    /** The only source of the countdown. Registration checks it again on the server. */
+    registrationClosesAt: moment("registration_closes_at").notNull(),
+    status: eventStatus("status").notNull().default("draft"),
+    createdAt,
+  },
+  (table) => [
+    unique().on(table.organizationId, table.slug),
+    // Lets other tables point at an event together with its organization.
+    unique().on(table.organizationId, table.id),
+    check("event_ends_after_it_starts", sql`ends_at > starts_at`),
+    check("registration_closes_before_the_end", sql`registration_closes_at <= ends_at`),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+export const ticketTypes = pgTable(
+  "ticket_types",
+  {
+    id,
+    organizationId: uuid("organization_id").notNull(),
+    eventId: uuid("event_id").notNull(),
+    nameBn: text("name_bn").notNull(),
+    nameEn: text("name_en").notNull(),
+    descriptionBn: text("description_bn").notNull(),
+    descriptionEn: text("description_en").notNull(),
+    pricePaisa: integer("price_paisa").notNull(),
+    capacity: integer("capacity").notNull(),
+    isActive: boolean("is_active").notNull(),
+    createdAt,
+  },
+  (table) => [
+    // Row-level security does not check links between tables. Including the organization
+    // makes it impossible to attach a ticket to another organization's event.
+    foreignKey({
+      columns: [table.organizationId, table.eventId],
+      foreignColumns: [events.organizationId, events.id],
+    }),
+    index().on(table.eventId),
+    check("price_is_not_negative", sql`price_paisa >= 0`),
+    check("capacity_is_positive", sql`capacity > 0`),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+/** Who changed what, and when. The app may add to it but never edit or delete. */
+export const activityLog = pgTable(
+  "activity_log",
+  {
+    id,
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staffMembers.id),
+    action: text("action").notNull(),
+    subjectId: uuid("subject_id").notNull(),
+    details: jsonb("details").notNull(),
+    createdAt,
+  },
+  (table) => [
+    index().on(table.organizationId, table.createdAt),
     ...isolationPolicies(sql`organization_id`),
   ],
 );

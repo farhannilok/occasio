@@ -3,6 +3,9 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ENV, readEnv } from "@/config/env.js";
 import { Database } from "@/database/database.js";
 import { ApiExceptionFilter } from "@/errors/api-exception.filter.js";
+import { EventController } from "@/event/event.controller.js";
+import { EventService } from "@/event/event.service.js";
+import { StaffEventController } from "@/event/staff-event.controller.js";
 import { GuestController } from "@/guest/guest.controller.js";
 import { GuestService } from "@/guest/guest.service.js";
 import { HealthController } from "@/health/health.controller.js";
@@ -17,7 +20,14 @@ import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
 
 @Module({
-  controllers: [HealthController, OrganizationController, StaffController, GuestController],
+  controllers: [
+    HealthController,
+    OrganizationController,
+    StaffController,
+    GuestController,
+    EventController,
+    StaffEventController,
+  ],
   providers: [
     { provide: ENV, useFactory: () => readEnv(process.env) },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
@@ -30,6 +40,7 @@ import { StaffService } from "@/staff/staff.service.js";
     RateLimit,
     LoginCodes,
     GuestService,
+    EventService,
   ],
 })
 export class AppModule {}

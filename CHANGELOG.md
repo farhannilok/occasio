@@ -22,3 +22,4 @@ follow [Semantic Versioning](https://semver.org).
 - Shared design system: three colour themes, fonts, a first logo and basic components.
 - One-time code field with a box for each digit.
 - Organization home page and guest login, in Bangla and English.
+- Events with ticket types, a registration deadline set by staff, and a log of changes.

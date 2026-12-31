@@ -13,3 +13,4 @@ follow [Semantic Versioning](https://semver.org).
 - Bangla and English text, with Bangla digits, lakh grouping, taka amounts and Dhaka time.
 - Local Postgres, Redis and file storage, with separate database accounts for each job.
 - API skeleton that refuses to start in production while demo shortcuts are on.
+- Organization and staff tables, kept apart by row-level security in the database.

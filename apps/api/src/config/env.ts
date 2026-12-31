@@ -7,6 +7,8 @@ const envSchema = z
     APP_ENV: z.enum(["development", "demo", "production"]),
     HOST: z.string().default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    DATABASE_APP_URL: z.url(),
+    DATABASE_PLATFORM_URL: z.url(),
     DEMO_PAYMENTS: z.stringbool().default(false),
     SHOW_LOGIN_CODES: z.stringbool().default(false),
   })
@@ -20,6 +22,9 @@ const envSchema = z
   });
 
 export type Env = z.infer<typeof envSchema>;
+
+/** Other classes receive the settings with @Inject(ENV). */
+export const ENV = Symbol("ENV");
 
 /** Throws a readable list of problems. It names each setting but never prints its value. */
 export function readEnv(variables: NodeJS.ProcessEnv): Env {

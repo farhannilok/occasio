@@ -62,3 +62,12 @@ root `package.json`, in `CHANGELOG.md`, and as a git tag such as `v0.1.0`.
 - **Patch** (`0.1.1`): fixes only.
 - **Minor** (`0.2.0`): new features. Before `1.0.0`, also breaking changes.
 - **Major** (`1.0.0`): the first production launch, then every breaking change.
+
+## Database
+
+- Reach the database only through `Database`: `forOrganization(id, …)` for guests and
+  staff, `forPlatform(…)` for the master admin.
+- Every new table needs `isolationPolicies(…)` and its own grants. A test fails if a
+  table has no row-level security.
+- After changing `schema.ts`, run `pnpm --filter @occasio/api db:generate --name <change>`.
+  Never edit a migration that has been committed; add a new one.

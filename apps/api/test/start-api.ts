@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
+import { TEST_DATABASE } from "./test-database.js";
 
 const START_TIMEOUT_MS = 10_000;
 
@@ -12,7 +13,12 @@ interface RunningApi {
 /** Runs the built API as its own process, exactly as a server would. */
 export function spawnApi(settings: Record<string, string>): ChildProcess {
   return spawn("node", ["dist/main.js"], {
-    env: { PATH: process.env.PATH, ...settings },
+    env: {
+      PATH: process.env.PATH,
+      DATABASE_APP_URL: TEST_DATABASE.appUrl,
+      DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
+      ...settings,
+    },
     stdio: ["ignore", "ignore", "pipe"],
   });
 }

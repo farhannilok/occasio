@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { identifierSchema, toLatinDigits } from "./contact.js";
-
-export const PASSWORD_MIN_LENGTH = 8;
-/** Hashing a huge password is slow on purpose, so an unlimited length could overload the server. */
-export const PASSWORD_MAX_LENGTH = 128;
-
-export const newPasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH);
+import { PASSWORD_MAX_LENGTH } from "./password.js";
 
 /** Staff login. An existing password is not length-checked, so nothing hints at why it failed. */
 export const passwordLoginSchema = z.object({

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_PERMISSIONS,
-  newPasswordSchema,
-  passwordLoginSchema,
-  verifyLoginCodeSchema,
-} from "../src/index.js";
+import { DEFAULT_PERMISSIONS, passwordLoginSchema, verifyLoginCodeSchema } from "../src/index.js";
 
 const CHALLENGE_ID = "3f0f3c1e-6f0e-4c55-9a53-0d6f7c1d2b3a";
 
@@ -22,11 +17,6 @@ describe("verifyLoginCodeSchema", () => {
 });
 
 describe("passwords", () => {
-  it("refuses new passwords that are too short or too long", () => {
-    expect(newPasswordSchema.safeParse("short").success).toBe(false);
-    expect(newPasswordSchema.safeParse("x".repeat(129)).success).toBe(false);
-  });
-
   it("does not reveal the length rule at login", () => {
     const login = { identifier: "01711223344", password: "short" };
     expect(passwordLoginSchema.safeParse(login).success).toBe(true);

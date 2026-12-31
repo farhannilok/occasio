@@ -196,43 +196,79 @@ export const ticketTypes = pgTable(
 
 export const registrationStatus = pgEnum("registration_status", registrationStatusSchema.enum);
 
+/** One or more tickets for an event that are paid for together. */
 export const registrations = pgTable(
   "registrations",
   {
     id,
     organizationId: uuid("organization_id").notNull(),
     eventId: uuid("event_id").notNull(),
-    ticketTypeId: uuid("ticket_type_id").notNull(),
     guestId: uuid("guest_id").notNull(),
-    attendeeName: text("attendee_name").notNull(),
-    /** The price at the moment of registering. A later change does not touch it. */
     amountPaisa: integer("amount_paisa").notNull(),
     status: registrationStatus("status").notNull(),
     reservedUntil: moment("reserved_until").notNull(),
-    ticketCode: text("ticket_code"),
     confirmedAt: moment("confirmed_at"),
     createdAt,
   },
   (table) => [
     foreignKey({
-      columns: [table.organizationId, table.eventId, table.ticketTypeId],
-      foreignColumns: [ticketTypes.organizationId, ticketTypes.eventId, ticketTypes.id],
+      columns: [table.organizationId, table.eventId],
+      foreignColumns: [events.organizationId, events.id],
     }),
     foreignKey({
       columns: [table.organizationId, table.guestId],
       foreignColumns: [guests.organizationId, guests.id],
     }),
-    // One guest has one place at an event, however fast they press the button.
-    unique().on(table.eventId, table.guestId),
-    unique().on(table.organizationId, table.ticketCode),
     unique().on(table.organizationId, table.id),
-    index().on(table.ticketTypeId),
+    // Lets a ticket prove that its registration is for the same event.
+    unique().on(table.organizationId, table.eventId, table.id),
+    // A guest pays for one choice at a time.
+    uniqueIndex("one_unpaid_per_guest")
+      .on(table.eventId, table.guestId)
+      .where(sql`status = 'pending'`),
     index().on(table.guestId),
-    check(
-      "ticket_exists_only_when_confirmed",
-      sql`(status = 'confirmed') = (ticket_code is not null)`,
-    ),
     ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
+/** The entry of one person. */
+export const tickets = pgTable(
+  "tickets",
+  {
+    id,
+    organizationId: uuid("organization_id").notNull(),
+    eventId: uuid("event_id").notNull(),
+    registrationId: uuid("registration_id").notNull(),
+    ticketTypeId: uuid("ticket_type_id").notNull(),
+    /** Keeps the order in which the guest entered the names. */
+    position: integer("position").notNull(),
+    attendeeName: text("attendee_name").notNull(),
+    /** The price at the moment of registering. A later change does not touch it. */
+    pricePaisa: integer("price_paisa").notNull(),
+    /** Empty until the registration is paid for. */
+    code: text("code"),
+    createdAt,
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.organizationId, table.eventId, table.registrationId],
+      foreignColumns: [registrations.organizationId, registrations.eventId, registrations.id],
+    }),
+    foreignKey({
+      columns: [table.organizationId, table.eventId, table.ticketTypeId],
+      foreignColumns: [ticketTypes.organizationId, ticketTypes.eventId, ticketTypes.id],
+    }),
+    unique().on(table.organizationId, table.code),
+    index().on(table.registrationId),
+    index().on(table.ticketTypeId),
+    ...isolationPolicies(sql`organization_id`),
+    // An unpaid choice can be replaced. A ticket that was paid for can never be deleted.
+    pgPolicy("only_unpaid_tickets_can_be_deleted", {
+      as: "restrictive",
+      for: "delete",
+      to: appRole,
+      using: sql`code is null`,
+    }),
   ],
 );
 

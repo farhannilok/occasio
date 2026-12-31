@@ -13,9 +13,9 @@ import { and, asc, eq, type SQL } from "drizzle-orm";
 import { type Actor, recordActivity } from "@/activity/activity-log.js";
 import { Database, type Transaction } from "@/database/database.js";
 import { isCheckViolation, isUniqueViolation } from "@/database/database-errors.js";
-import { events, registrations, ticketTypes } from "@/database/schema.js";
+import { events, ticketTypes } from "@/database/schema.js";
 import { ApiException } from "@/errors/api-exception.js";
-import { holdsPlace } from "@/registration/holds-place.js";
+import { countPlacesTaken } from "@/registration/count-places-taken.js";
 
 @Injectable()
 export class EventService {
@@ -169,10 +169,7 @@ export class EventService {
       if (!event) throw new ApiException("NOT_FOUND");
 
       const now = new Date();
-      const placesTaken = transaction.$count(
-        registrations,
-        and(eq(registrations.ticketTypeId, ticketTypes.id), holdsPlace(now)),
-      );
+      const placesTaken = countPlacesTaken(transaction, { ticketTypeId: ticketTypes.id, now });
       const tickets = await transaction
         .select({ ticketType: ticketTypes, placesTaken })
         .from(ticketTypes)

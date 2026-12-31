@@ -22,21 +22,28 @@ export default async function RegistrationPage({
 
   const locale = await readLocale();
   const messages = getMessages(locale);
-  const { event, ticketType, ticketCode } = registration;
+  const { event, tickets } = registration;
 
-  if (ticketCode) {
+  if (registration.status === "confirmed") {
     return (
       <div className="mx-auto grid max-w-3xl grid-cols-1 gap-6">
         <div className="text-center print:hidden">
           <p className="text-2xl font-semibold text-primary">{messages.ticket.ready}</p>
           <p className="text-muted-foreground">{messages.ticket.instructions}</p>
         </div>
-        <EntryTicket
-          registration={registration}
-          ticketCode={ticketCode}
-          organization={organization}
-          locale={locale}
-        />
+        {tickets.map(
+          (ticket) =>
+            ticket.code && (
+              <EntryTicket
+                key={ticket.id}
+                event={event}
+                ticket={ticket}
+                code={ticket.code}
+                organization={organization}
+                locale={locale}
+              />
+            ),
+        )}
         <div className="justify-self-center print:hidden">
           <PrintButton />
         </div>
@@ -49,16 +56,30 @@ export default async function RegistrationPage({
       <h1 className="text-2xl font-semibold">{messages.payment.title}</h1>
       <Card className="grid gap-1">
         <p className="text-lg font-semibold">{chooseText(locale, event.titleBn, event.titleEn)}</p>
-        <p className="text-muted-foreground">
-          {chooseText(locale, ticketType.nameBn, ticketType.nameEn)} · {registration.attendeeName}
-        </p>
+        <ul className="grid gap-1 text-muted-foreground">
+          {tickets.map(({ id, attendeeName, ticketType, pricePaisa }) => (
+            <li key={id} className="flex justify-between gap-3">
+              <span className="min-w-0 break-words">
+                {attendeeName} · {chooseText(locale, ticketType.nameBn, ticketType.nameEn)}
+              </span>
+              <span className="shrink-0">{formatTaka(pricePaisa, locale)}</span>
+            </li>
+          ))}
+        </ul>
         <p className="mt-3 flex justify-between border-t pt-3 font-semibold">
           <span>{messages.payment.total}</span>
           <span>{formatTaka(registration.amountPaisa, locale)}</span>
         </p>
       </Card>
       {readRegistrationStage(registration) === "waitingForPayment" ? (
-        <PaymentForm registration={registration} />
+        <>
+          <PaymentForm registration={registration} />
+          <Button asChild variant="ghost" className="justify-self-center">
+            <Link href={`/events/${event.slug}/register`}>
+              {messages.registration.changeTickets}
+            </Link>
+          </Button>
+        </>
       ) : (
         <Card className="grid justify-items-center gap-4 text-center">
           <p>{messages.errors.RESERVATION_EXPIRED}</p>

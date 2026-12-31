@@ -2,7 +2,7 @@ import type { EventWithTickets, Registration, StartedPayment } from "@occasio/co
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Database } from "@/database/database.js";
-import { events, payments, registrations, ticketTypes } from "@/database/schema.js";
+import { events, payments, registrations, tickets, ticketTypes } from "@/database/schema.js";
 import { startApi } from "./start-api.js";
 import { logInNewGuest } from "./test-guest.js";
 import { createOrganization } from "./test-organization.js";
@@ -75,14 +75,36 @@ describe("registering and paying", () => {
   }
   type TestEvent = Awaited<ReturnType<typeof createEvent>>;
 
+  /** Adds a copy of the event's ticket type at another price, and returns its id. */
+  async function addTicketType(event: TestEvent, pricePaisa: number): Promise<string> {
+    return database.forOrganization(organizationId, async (transaction) => {
+      const [original] = await transaction
+        .select()
+        .from(ticketTypes)
+        .where(eq(ticketTypes.id, event.ticketTypeId));
+      if (!original) throw new Error("The ticket type is missing");
+      const { id: _id, ...details } = original;
+      const [created] = await transaction
+        .insert(ticketTypes)
+        .values({ ...details, pricePaisa })
+        .returning();
+      if (!created) throw new Error("The ticket type was not saved");
+      return created.id;
+    });
+  }
+
   const newGuest = () => logInNewGuest(api, SITE);
   const send = (method: string, path: string, cookie: string, body?: object, site = SITE) =>
     api.send(method, path, { site, cookie, body });
   const register = (event: TestEvent, cookie: string, change = {}) =>
+    registerAll(event, cookie, [{ ticketTypeId: event.ticketTypeId, ...change }]);
+  const registerAll = (event: TestEvent, cookie: string, people: object[]) =>
     send("POST", `/events/${event.slug}/registration`, cookie, {
-      ticketTypeId: event.ticketTypeId,
-      attendeeName: "Rahim",
-      ...change,
+      tickets: people.map((person) => ({
+        ticketTypeId: event.ticketTypeId,
+        attendeeName: "Rahim",
+        ...person,
+      })),
     });
   const readJson = async <Body>(response: Promise<Response>) =>
     (await (await response).json()) as Body;
@@ -113,29 +135,29 @@ describe("registering and paying", () => {
     const registration = await readJson<Registration>(register(event, guest));
     expect(registration).toMatchObject({
       status: "pending",
-      ticketCode: null,
       amountPaisa: 50_000,
+      tickets: [{ attendeeName: "Rahim", code: null }],
     });
 
     const failing = await startPayment(registration.id, guest);
     expect((await finish(failing, guest, false)).status).toBe(204);
     expect(await read(registration.id, guest)).toMatchObject({
       status: "pending",
-      ticketCode: null,
+      tickets: [{ code: null }],
     });
 
     const paying = await startPayment(registration.id, guest);
     expect((await finish(paying, guest)).status).toBe(204);
     const paid = await read(registration.id, guest);
     expect(paid.status).toBe("confirmed");
-    expect(paid.ticketCode).toMatch(TICKET_CODE);
+    expect(paid.tickets[0]?.code).toMatch(TICKET_CODE);
   });
 
   it("confirms a free ticket without a payment", async () => {
     const event = await createEvent("free", { pricePaisa: 0 });
     const registration = await readJson<Registration>(register(event, await newGuest()));
     expect(registration.status).toBe("confirmed");
-    expect(registration.ticketCode).toMatch(TICKET_CODE);
+    expect(registration.tickets[0]?.code).toMatch(TICKET_CODE);
   });
 
   it("never gives away more places than there are, even all at the same moment", async () => {
@@ -166,7 +188,88 @@ describe("registering and paying", () => {
     expect((await read(registration.id, slow)).status).toBe("pending");
   });
 
-  it("keeps one place per guest, however fast they press the button", async () => {
+  it("sells tickets for a whole family in one payment", async () => {
+    const event = await createEvent("family", { capacity: 4 });
+    const guest = await newGuest();
+    const names = ["Rahim", "Karima", "Little Rafi"].map((attendeeName) => ({ attendeeName }));
+    const registration = await readJson<Registration>(registerAll(event, guest, names));
+    expect(registration.amountPaisa).toBe(150_000);
+
+    // Two more do not fit, and nobody gets half of what they asked for.
+    const other = await newGuest();
+    expect(await readJson(registerAll(event, other, [{}, {}]))).toEqual({ code: "SOLD_OUT" });
+    expect(await readJson(send("GET", "/registrations", other))).toEqual([]);
+
+    await finish(await startPayment(registration.id, guest), guest);
+    const { tickets } = await read(registration.id, guest);
+    expect(tickets.map((ticket) => ticket.attendeeName)).toEqual([
+      "Rahim",
+      "Karima",
+      "Little Rafi",
+    ]);
+    expect(new Set(tickets.map((ticket) => ticket.code)).size).toBe(3);
+    for (const { code } of tickets) expect(code).toMatch(TICKET_CODE);
+  });
+
+  it("replaces an unpaid choice, but adds to one that is paid", async () => {
+    const event = await createEvent("changing", { capacity: 3 });
+    const guest = await newGuest();
+    const first = await readJson<Registration>(registerAll(event, guest, [{}, {}, {}]));
+    const changed = await readJson<Registration>(registerAll(event, guest, [{}, {}]));
+    expect(changed).toMatchObject({ id: first.id, amountPaisa: 100_000 });
+    await finish(await startPayment(changed.id, guest), guest);
+
+    const added = await readJson<Registration>(register(event, guest));
+    expect(added.id).not.toBe(first.id);
+    expect(added.amountPaisa).toBe(50_000);
+    expect((await read(first.id, guest)).tickets).toHaveLength(2);
+    expect((await register(event, await newGuest())).status).toBe(409);
+  });
+
+  it("limits how many tickets one guest can have", async () => {
+    const event = await createEvent("limited", { pricePaisa: 0, capacity: 50 });
+    const guest = await newGuest();
+    const people = (count: number) => Array.from({ length: count }, () => ({}));
+    expect((await registerAll(event, guest, people(11))).status).toBe(400);
+    expect((await registerAll(event, guest, [])).status).toBe(400);
+    expect((await registerAll(event, guest, people(6))).status).toBe(201);
+    const refused = { code: "TICKET_LIMIT_REACHED" };
+    expect(await readJson(registerAll(event, guest, people(5)))).toEqual(refused);
+
+    // Four more are allowed, but not to several requests at the same moment.
+    const rush = await Promise.all([1, 2, 3].map(() => registerAll(event, guest, people(4))));
+    expect(rush.filter((response) => response.ok)).toHaveLength(1);
+  });
+
+  it("never waits forever when guests choose the same tickets in a different order", async () => {
+    const event = await createEvent("crossing", { capacity: 50 });
+    const [first, second] = [event.ticketTypeId, await addTicketType(event, 70_000)];
+    const guests = await Promise.all(Array.from({ length: 10 }, newGuest));
+    const responses = await Promise.all(
+      guests.map((guest, index) => {
+        const order = index % 2 ? [first, second] : [second, first];
+        return registerAll(
+          event,
+          guest,
+          order.map((ticketTypeId) => ({ ticketTypeId })),
+        );
+      }),
+    );
+    for (const response of responses) {
+      expect(await response.json()).toMatchObject({ amountPaisa: 120_000 });
+    }
+  });
+
+  it("can never delete a ticket that was paid for", async () => {
+    const event = await createEvent("kept", { pricePaisa: 0 });
+    const { id } = await readJson<Registration>(register(event, await newGuest()));
+    const deleted = await database.forOrganization(organizationId, (transaction) =>
+      transaction.delete(tickets).where(eq(tickets.registrationId, id)).returning(),
+    );
+    expect(deleted).toEqual([]);
+  });
+
+  it("keeps one unpaid choice per guest, however fast they press the button", async () => {
     const event = await createEvent("impatient");
     const guest = await newGuest();
     const replies = await Promise.all(
@@ -176,12 +279,11 @@ describe("registering and paying", () => {
 
     const registrationId = replies[0]?.id ?? "";
     await finish(await startPayment(registrationId, guest), guest);
-    expect(await readJson(register(event, guest))).toEqual({ code: "ALREADY_REGISTERED" });
     expect(
       await readJson(
         send("POST", `/registrations/${registrationId}/payments`, guest, { method: "card" }),
       ),
-    ).toEqual({ code: "ALREADY_REGISTERED" });
+    ).toEqual({ code: "ALREADY_PAID" });
   });
 
   it("counts one payment once, even if the answer arrives several times", async () => {
@@ -200,25 +302,12 @@ describe("registering and paying", () => {
 
   it("cannot use a payment for a cheap ticket to get an expensive one", async () => {
     const event = await createEvent("switching", { pricePaisa: 100 });
-    const expensive = await database.forOrganization(organizationId, async (transaction) => {
-      const [cheap] = await transaction
-        .select()
-        .from(ticketTypes)
-        .where(eq(ticketTypes.id, event.ticketTypeId));
-      if (!cheap) throw new Error("The ticket type is missing");
-      const { id: _id, ...details } = cheap;
-      const [created] = await transaction
-        .insert(ticketTypes)
-        .values({ ...details, pricePaisa: 900_000 })
-        .returning();
-      return created;
-    });
-
+    const expensive = await addTicketType(event, 900_000);
     const guest = await newGuest();
     const { id } = await readJson<Registration>(register(event, guest));
     const cheapPayment = await startPayment(id, guest);
     const switched = await readJson<Registration>(
-      register(event, guest, { ticketTypeId: expensive?.id }),
+      register(event, guest, { ticketTypeId: expensive }),
     );
     expect(switched).toMatchObject({ id, amountPaisa: 900_000 });
     expect((await finish(cheapPayment, guest)).status).toBe(404);

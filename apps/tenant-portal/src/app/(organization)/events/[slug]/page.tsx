@@ -123,29 +123,39 @@ interface RegistrationLinkProps {
   locale: Locale;
 }
 
-/** The next step for this visitor: register, finish paying, or see their ticket. */
+/** The next step for this visitor: register, finish paying, see their tickets or get more. */
 async function RegistrationLink({ event, isOpen, locale }: RegistrationLinkProps) {
   const texts = getMessages(locale).registration;
-  const registration = (await readRegistrations()).find((own) => own.event.slug === event.slug);
-  const stage = registration && readRegistrationStage(registration);
+  const own = (await readRegistrations()).filter(({ event: { slug } }) => slug === event.slug);
+  const unpaid = own.find((one) => readRegistrationStage(one) === "waitingForPayment");
+  const [latest, ...earlier] = own.filter((one) => one.status === "confirmed");
+  const isSoldOut = event.ticketTypes.every((ticketType) => ticketType.isSoldOut);
 
-  if (registration && stage !== "expired") {
-    return (
-      <Button asChild size="lg" variant={stage === "confirmed" ? "default" : "highlight"}>
-        <Link href={`/registrations/${registration.id}`}>
-          {stage === "confirmed" ? texts.viewTicket : texts.completePayment}
-        </Link>
-      </Button>
-    );
-  }
-  if (!isOpen) return null;
-  if (event.ticketTypes.every((ticketType) => ticketType.isSoldOut)) {
-    return <p className="font-medium">{texts.allSoldOut}</p>;
-  }
   return (
-    <Button asChild size="lg" variant="highlight">
-      <Link href={`/events/${event.slug}/register`}>{texts.register}</Link>
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      {latest && (
+        <Button asChild size="lg">
+          <Link href={earlier.length > 0 ? "/registrations" : `/registrations/${latest.id}`}>
+            {texts.viewTicket}
+          </Link>
+        </Button>
+      )}
+      {unpaid && (
+        <Button asChild size="lg" variant="highlight">
+          <Link href={`/registrations/${unpaid.id}`}>{texts.completePayment}</Link>
+        </Button>
+      )}
+      {isOpen && !unpaid && !isSoldOut && (
+        <Button asChild size="lg" variant={latest ? "outline" : "highlight"}>
+          <Link href={`/events/${event.slug}/register`}>
+            {latest ? texts.getMore : texts.register}
+          </Link>
+        </Button>
+      )}
+      {isOpen && !unpaid && !latest && isSoldOut && (
+        <p className="font-medium">{texts.allSoldOut}</p>
+      )}
+    </div>
   );
 }
 

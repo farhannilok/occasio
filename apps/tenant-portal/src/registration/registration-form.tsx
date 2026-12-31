@@ -2,38 +2,58 @@
 
 import {
   type EventWithTickets,
-  type GuestProfile,
+  MAX_TICKETS_PER_GUEST,
+  type Register,
   registerSchema,
   registrationSchema,
 } from "@occasio/contracts";
-import { formatTaka } from "@occasio/i18n";
-import { Button, Card, RadioCard, RadioGroup, TextField } from "@occasio/ui";
+import { fillMessage, formatTaka, toLocaleDigits } from "@occasio/i18n";
+import { Button, Card } from "@occasio/ui";
+import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { findInvalidFields } from "@/form/find-invalid-fields";
 import { SaveResult } from "@/form/save-result";
 import { useSave } from "@/form/use-save";
-import { chooseText } from "@/locale/choose-text";
 import { useLocale } from "@/locale/locale-provider";
+import { type Person, PersonFields } from "./person-fields";
 
 interface RegistrationFormProps {
   event: EventWithTickets;
-  guest: GuestProfile;
+  /** What the guest chose earlier but did not pay for, or one empty person. */
+  initialTickets: Register["tickets"];
 }
 
-export function RegistrationForm({ event, guest }: RegistrationFormProps) {
+export function RegistrationForm({ event, initialTickets }: RegistrationFormProps) {
   const router = useRouter();
   const { locale, messages } = useLocale();
   const texts = messages.registration;
-  const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const { save, isSaving, errorMessage } = useSave();
-  const available = event.ticketTypes.filter((ticketType) => !ticketType.isSoldOut);
+  // The keys let React follow each person when someone above them is removed.
+  const [people, setPeople] = useState<Person[]>(() =>
+    initialTickets.map((ticket, index) => ({ ...ticket, key: index })),
+  );
+  const [showsErrors, setShowsErrors] = useState(false);
+
+  const priceOf = (person: Person) =>
+    event.ticketTypes.find(({ id }) => id === person.ticketTypeId)?.pricePaisa ?? 0;
+  const total = people.reduce((sum, person) => sum + priceOf(person), 0);
+
+  function change(key: number, changed: Partial<Person>) {
+    setPeople(people.map((person) => (person.key === key ? { ...person, ...changed } : person)));
+  }
+
+  function addPerson() {
+    const last = people.at(-1);
+    // A family usually takes the same ticket.
+    const ticketTypeId = last?.ticketTypeId ?? "";
+    setPeople([...people, { key: (last?.key ?? 0) + 1, ticketTypeId, attendeeName: "" }]);
+    setShowsErrors(false);
+  }
 
   function submit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
-    const form = new FormData(submitEvent.currentTarget);
-    const input = registerSchema.safeParse(Object.fromEntries(form));
-    setInvalidFields(findInvalidFields(input));
+    const input = registerSchema.safeParse({ tickets: people });
+    setShowsErrors(!input.success);
     if (!input.success) return;
     save("POST", `/events/${event.slug}/registration`, input.data, (registration) =>
       router.push(`/registrations/${registrationSchema.parse(registration).id}`),
@@ -41,65 +61,44 @@ export function RegistrationForm({ event, guest }: RegistrationFormProps) {
   }
 
   return (
-    <Card>
-      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-6">
-        <fieldset className="grid grid-cols-1 gap-3">
-          <legend className="mb-3 font-medium">
-            {texts.chooseTicket}
-            <span aria-hidden="true" className="text-destructive">
-              {" *"}
-            </span>
-          </legend>
-          <RadioGroup
-            name="ticketTypeId"
-            // With only one ticket there is nothing to choose.
-            defaultValue={available.length === 1 ? available[0]?.id : undefined}
-            aria-label={texts.chooseTicket}
-          >
-            {event.ticketTypes.map((ticketType) => (
-              <RadioCard key={ticketType.id} value={ticketType.id} disabled={ticketType.isSoldOut}>
-                <span className="mr-auto min-w-0">
-                  <span className="block font-medium">
-                    {chooseText(locale, ticketType.nameBn, ticketType.nameEn)}
-                  </span>
-                  <span className="block text-sm text-muted-foreground">
-                    {chooseText(locale, ticketType.descriptionBn, ticketType.descriptionEn)}
-                  </span>
-                </span>
-                <span className="shrink-0 font-semibold text-primary">
-                  {ticketType.isSoldOut && texts.soldOut}
-                  {!ticketType.isSoldOut &&
-                    (ticketType.pricePaisa === 0
-                      ? messages.event.free
-                      : formatTaka(ticketType.pricePaisa, locale))}
-                </span>
-              </RadioCard>
-            ))}
-          </RadioGroup>
-          {invalidFields.includes("ticketTypeId") && (
-            <p role="alert" className="text-sm text-destructive">
-              {texts.ticketMissing}
-            </p>
-          )}
-        </fieldset>
-
-        <TextField
-          name="attendeeName"
-          required
-          label={texts.attendeeName}
-          hint={texts.attendeeNameHint}
-          error={invalidFields.includes("attendeeName") ? texts.attendeeNameInvalid : undefined}
-          defaultValue={guest.name ?? ""}
-          autoComplete="name"
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4">
+      {people.map((person, index) => (
+        <PersonFields
+          key={person.key}
+          person={person}
+          number={index + 1}
+          ticketTypes={event.ticketTypes}
+          showsErrors={showsErrors}
+          onChange={(changed) => change(person.key, changed)}
+          onRemove={
+            people.length > 1
+              ? () => setPeople(people.filter(({ key }) => key !== person.key))
+              : undefined
+          }
         />
-        <div className="grid gap-3">
-          <Button type="submit" variant="highlight" size="lg" isLoading={isSaving}>
-            {messages.common.continue}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">{texts.placeKept}</p>
-          <SaveResult isSaved={false} errorMessage={errorMessage} />
-        </div>
-      </form>
-    </Card>
+      ))}
+      {people.length < MAX_TICKETS_PER_GUEST && (
+        <Button type="button" variant="outline" onClick={addPerson} disabled={isSaving}>
+          <UserPlus aria-hidden="true" />
+          {texts.addPerson}
+        </Button>
+      )}
+
+      <Card className="grid gap-3">
+        <p className="flex justify-between gap-3 text-lg font-semibold" aria-live="polite">
+          <span>
+            {fillMessage(texts.ticketCount, {
+              count: toLocaleDigits(String(people.length), locale),
+            })}
+          </span>
+          <span>{formatTaka(total, locale)}</span>
+        </p>
+        <Button type="submit" variant="highlight" size="lg" isLoading={isSaving}>
+          {messages.common.continue}
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">{texts.placeKept}</p>
+        <SaveResult isSaved={false} errorMessage={errorMessage} />
+      </Card>
+    </form>
   );
 }

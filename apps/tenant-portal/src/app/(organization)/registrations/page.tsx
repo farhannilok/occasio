@@ -1,4 +1,4 @@
-import { formatDate, getMessages } from "@occasio/i18n";
+import { fillMessage, formatDate, getMessages, toLocaleDigits } from "@occasio/i18n";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { readRegistrations, requireGuest } from "@/api/server";
@@ -41,6 +41,11 @@ export default async function MyTicketsPage() {
                   </span>
                   <span className="block text-sm text-muted-foreground">
                     {formatDate(new Date(registration.event.startsAt), locale)}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    {fillMessage(texts.ticketCount, {
+                      count: toLocaleDigits(String(registration.tickets.length), locale),
+                    })}
                   </span>
                 </span>
                 <span

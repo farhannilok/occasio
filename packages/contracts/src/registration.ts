@@ -1,27 +1,47 @@
 import { z } from "zod";
 import { eventSchema, ticketTypeSchema } from "./event.js";
 
+/** Enough for a family. It also stops one person from taking all the places. */
+export const MAX_TICKETS_PER_GUEST = 10;
+
 export const registerSchema = z.object({
-  ticketTypeId: z.uuid(),
-  /** Printed on the ticket, so the gate can compare it with the person. */
-  attendeeName: z.string().trim().min(2).max(80),
+  /** One for each person attending. */
+  tickets: z
+    .array(
+      z.object({
+        ticketTypeId: z.uuid(),
+        /** Printed on the ticket, so the gate can compare it with the person. */
+        attendeeName: z.string().trim().min(2).max(80),
+      }),
+    )
+    .min(1)
+    .max(MAX_TICKETS_PER_GUEST),
 });
 export type Register = z.infer<typeof registerSchema>;
 
 /** Pending means registered but not paid: no ticket, no goodies and no entry. */
 export const registrationStatusSchema = z.enum(["pending", "confirmed"]);
 
-/** A registration as its own guest sees it. */
+/** The entry of one person. */
+export const ticketSchema = z.object({
+  id: z.uuid(),
+  attendeeName: z.string(),
+  /** The price at the moment of registering. */
+  pricePaisa: z.number().int(),
+  /** Exists only after payment. The QR code on the ticket contains exactly this. */
+  code: z.string().nullable(),
+  ticketType: ticketTypeSchema.pick({ id: true, nameBn: true, nameEn: true }),
+});
+export type Ticket = z.infer<typeof ticketSchema>;
+
+/** One or more tickets that are paid for together, as their own guest sees them. */
 export const registrationSchema = z.object({
   id: z.uuid(),
   status: registrationStatusSchema,
-  attendeeName: z.string(),
   amountPaisa: z.number().int(),
-  /** Until this moment the place is kept for the guest to pay. */
+  /** Until this moment the places are kept for the guest to pay. */
   reservedUntil: z.iso.datetime(),
   serverNow: z.iso.datetime(),
-  /** Exists only after payment. The QR code on the ticket contains exactly this. */
-  ticketCode: z.string().nullable(),
   event: eventSchema.pick({
     slug: true,
     titleBn: true,
@@ -30,12 +50,7 @@ export const registrationSchema = z.object({
     venueEn: true,
     startsAt: true,
   }),
-  ticketType: ticketTypeSchema.pick({
-    nameBn: true,
-    nameEn: true,
-    descriptionBn: true,
-    descriptionEn: true,
-  }),
+  tickets: z.array(ticketSchema),
 });
 export type Registration = z.infer<typeof registrationSchema>;
 

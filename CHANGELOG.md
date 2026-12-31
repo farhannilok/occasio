@@ -12,3 +12,4 @@ follow [Semantic Versioning](https://semver.org).
 - Shared validation rules for phone numbers, email, login, staff permissions and API errors.
 - Bangla and English text, with Bangla digits, lakh grouping, taka amounts and Dhaka time.
 - Local Postgres, Redis and file storage, with separate database accounts for each job.
+- API skeleton that refuses to start in production while demo shortcuts are on.

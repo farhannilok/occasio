@@ -1,0 +1,22 @@
+import { HttpException, HttpStatus } from "@nestjs/common";
+import type { ApiError, ErrorCode } from "@occasio/contracts";
+
+const STATUS_BY_CODE: Record<ErrorCode, HttpStatus> = {
+  ACCOUNT_LOCKED: HttpStatus.TOO_MANY_REQUESTS,
+  CODE_INCORRECT: HttpStatus.UNAUTHORIZED,
+  CREDENTIALS_INCORRECT: HttpStatus.UNAUTHORIZED,
+  FORBIDDEN: HttpStatus.FORBIDDEN,
+  INTERNAL_ERROR: HttpStatus.INTERNAL_SERVER_ERROR,
+  NOT_FOUND: HttpStatus.NOT_FOUND,
+  TOO_MANY_REQUESTS: HttpStatus.TOO_MANY_REQUESTS,
+  UNAUTHENTICATED: HttpStatus.UNAUTHORIZED,
+  VALIDATION_FAILED: HttpStatus.BAD_REQUEST,
+};
+
+/** The one way our own code reports a problem: throw new ApiException("NOT_FOUND"). */
+export class ApiException extends HttpException {
+  constructor(code: ErrorCode, retryAfterSeconds?: number) {
+    const body: ApiError = { code, retryAfterSeconds };
+    super(body, STATUS_BY_CODE[code]);
+  }
+}

@@ -26,7 +26,8 @@ never see another organization's data.
 | Shared validation rules           | `packages/contracts`    | Ready   |
 | Bangla and English text           | `packages/i18n`         | Ready   |
 | Local database, Redis and storage | `infrastructure/docker` | Ready   |
-| API and database                  | `apps/api`              | Next    |
+| API skeleton                      | `apps/api`              | Ready   |
+| Database tables and isolation     | `apps/api`              | Next    |
 | Shared screen components          | `packages/shared-ui`    | Planned |
 | Guest and organization screens    | `apps/tenant-portal`    | Planned |
 | Occasio team screens              | `apps/master-admin`     | Planned |
@@ -39,20 +40,23 @@ You need [Node.js](https://nodejs.org) 24 or newer, [pnpm](https://pnpm.io) 12 a
 
 ```bash
 pnpm install
+cp apps/api/.env.example apps/api/.env
 pnpm services:up
-pnpm build
-pnpm test
+pnpm dev
 ```
 
-| Command              | What it does                                      |
-| -------------------- | ------------------------------------------------- |
-| `pnpm build`         | Builds every package                              |
-| `pnpm test`          | Runs all tests                                    |
-| `pnpm typecheck`     | Checks types                                      |
-| `pnpm services:up`   | Starts the local database, Redis and file storage |
-| `pnpm services:down` | Stops them and keeps their data                   |
-| `pnpm check`         | Checks formatting, linting and naming             |
-| `pnpm check:fix`     | Fixes what it safely can                          |
+The API then answers at <http://localhost:4000/api/health>.
+
+| Command              | What it does                                        |
+| -------------------- | --------------------------------------------------- |
+| `pnpm dev`           | Runs everything and restarts it when a file changes |
+| `pnpm build`         | Builds every package                                |
+| `pnpm test`          | Runs all tests                                      |
+| `pnpm typecheck`     | Checks types                                        |
+| `pnpm services:up`   | Starts the local database, Redis and file storage   |
+| `pnpm services:down` | Stops them and keeps their data                     |
+| `pnpm check`         | Checks formatting, linting and naming               |
+| `pnpm check:fix`     | Fixes what it safely can                            |
 
 ## Rules the project keeps
 

@@ -1,0 +1,12 @@
+{
+  "extends": "@occasio/config/tsconfig/library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "test"]
+}

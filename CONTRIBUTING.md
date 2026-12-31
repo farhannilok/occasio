@@ -18,6 +18,15 @@
 `pnpm check` enforces formatting and the file, function and type naming.
 `pnpm check:fix` repairs what it safely can.
 
+## TypeScript
+
+- Write config files in TypeScript wherever the tool supports it.
+- Validate all outside data with Zod, and get its type from the schema with
+  `z.infer`. Never write the same shape twice.
+- Before adding a type, look for one to reuse. Prefer `Pick`, `Omit` or extending
+  an existing type over a near-copy.
+- Keep types plain. If a type needs a comment to be understood, simplify it.
+
 ## Commits
 
 One commit does one thing and leaves the project working. Messages follow
@@ -27,7 +36,12 @@ One commit does one thing and leaves the project working. Messages follow
 feat(api): lock login after five wrong attempts
 ```
 
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `chore`.
+Allowed types and scopes are listed in `commitlint.config.ts`. The scope is optional.
+
+Git hooks run on every commit, installed automatically by `pnpm install`:
+
+- `pre-commit` rejects staged files that break the Biome rules.
+- `commit-msg` rejects messages that break the format above.
 
 ## Versions
 

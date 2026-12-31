@@ -8,3 +8,4 @@ follow [Semantic Versioning](https://semver.org).
 ### Added
 
 - Monorepo tooling: pnpm workspaces, Turborepo, TypeScript and Biome.
+- Git hooks that check code style and commit messages before each commit.

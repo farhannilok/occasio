@@ -2,7 +2,10 @@
   "$schema": "https://turbo.build/schema.json",
   "globalPassThroughEnv": ["*"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"] },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
+    },
     "typecheck": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["build"], "cache": false },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }

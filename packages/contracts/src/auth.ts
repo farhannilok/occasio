@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { identifierSchema, toLatinDigits } from "./contact.js";
 
-export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 8;
 /** Hashing a huge password is slow on purpose, so an unlimited length could overload the server. */
 export const PASSWORD_MAX_LENGTH = 128;
 

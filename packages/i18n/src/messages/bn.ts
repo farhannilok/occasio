@@ -25,7 +25,7 @@ export const bn = {
     seconds: "সেকেন্ড",
   },
   roles: {
-    owner: "মালিক",
+    owner: "প্রধান অ্যাডমিন",
     admin: "অ্যাডমিন",
     moderator: "মডারেটর",
     gate: "গেট কর্মী",

@@ -200,6 +200,19 @@ export const en: Messages = {
     contactEmail: "Contact email",
     contactHint: "Optional, visible to everyone at the bottom of the page",
   },
+  eventImages: {
+    title: "Banner and poster",
+    banner: "Banner",
+    bannerHint:
+      "Shown on the event page and in lists. Use a wide picture, such as 1600×800. What does not fit is cut off. At most 5 MB.",
+    poster: "Poster",
+    posterHint: "Shown in full on the event page. At most 5 MB.",
+    posterOf: "Poster of {title}",
+    openPoster: "View larger",
+    share: "Share",
+    linkCopied: "Link copied",
+    shareFailed: "Could not share. Please copy the address from the top of your browser.",
+  },
   image: {
     add: "Add a picture",
     change: "Change",

@@ -7,6 +7,7 @@ import { readLocale } from "@/locale/read-locale";
 import { BackToEvents } from "@/staff/back-to-events";
 import { DeadlinePanel } from "@/staff/deadline-panel";
 import { EventForm } from "@/staff/event-form";
+import { EventImagesPanel } from "@/staff/event-images-panel";
 import { PublishPanel } from "@/staff/publish-panel";
 import { RequestedDetailsPanel } from "@/staff/requested-details-panel";
 import { TicketTypesPanel } from "@/staff/ticket-types-panel";
@@ -45,6 +46,7 @@ export default async function ManageEventPage({ params }: PageProps<"/admin/even
         {canManageEvent && (
           <div className="grid grid-cols-1 gap-6">
             <TicketTypesPanel event={event} locale={locale} />
+            <EventImagesPanel event={event} locale={locale} />
             <EventForm event={event} />
           </div>
         )}

@@ -40,8 +40,8 @@ never see another organization's data.
 | Staff dashboard with charts       | `apps/api`, `apps/tenant-portal` | Ready   |
 | Entry check at the gate           | `apps/api`, `apps/tenant-portal` | Ready   |
 | Staff accounts and permissions    | `apps/api`, `apps/tenant-portal` | Ready   |
-| Event banners and posters         | `apps/api`, `apps/tenant-portal` | Next    |
-| Occasio team screens              | `apps/master-admin`              | Planned |
+| Event banners and posters         | `apps/api`, `apps/tenant-portal` | Ready   |
+| Occasio team screens              | `apps/master-admin`              | Next    |
 | Public website                    | `apps/marketing`                 | Planned |
 
 ## Getting started

@@ -37,6 +37,7 @@ follow [Semantic Versioning](https://semver.org).
 - The staff's events as a list or a grid. Each device remembers the choice.
 - Dark mode for guests and staff. It follows the device until someone chooses.
 - Dashboard for each event: income, people per day, places taken, payment methods and goodies to order.
+- Banner and poster for each event, a share button, and a picture when a link is shared on social media.
 - Staff accounts: add people, choose what each may do, unlock a login, give a new password or switch an account off.
 - Staff change their own password. A password chosen by someone else must be replaced at the first login.
 - Entry check at the gate: scan or type a ticket, see the photo, let the person in once and hand out goodies.

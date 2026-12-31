@@ -94,3 +94,10 @@ export async function readRegistration(registrationId: string): Promise<Registra
   if (!response.ok) throw new Error(`Could not read the registration: ${response.status}`);
   return registrationSchema.parse(await response.json());
 }
+
+/** The organization's own web address, for links that are opened from elsewhere. */
+export async function readSiteAddress(): Promise<URL> {
+  const visitor = await headers();
+  const protocol = visitor.get("x-forwarded-proto")?.split(",")[0] ?? "http";
+  return new URL(`${protocol}://${visitor.get("host")}`);
+}

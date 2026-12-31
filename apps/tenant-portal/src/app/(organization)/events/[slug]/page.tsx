@@ -5,11 +5,14 @@ import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { readEvent, readRegistrations } from "@/api/server";
+import { readEvent, readRegistrations, readSiteAddress } from "@/api/server";
 import { BRAND_COLOURS } from "@/components/brand-colours";
+import { EventBanner } from "@/event/event-banner";
+import { EventPoster } from "@/event/event-poster";
 import { readEventStage } from "@/event/event-stage";
 import { GoodiesList } from "@/event/goodies-list";
 import { RegistrationCountdown } from "@/event/registration-countdown";
+import { ShareButton } from "@/event/share-button";
 import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
 import { readRegistrationStage } from "@/registration/registration-stage";
@@ -18,9 +21,20 @@ export async function generateMetadata({ params }: PageProps<"/events/[slug]">):
   const event = await readEvent((await params).slug);
   if (!event) return {};
   const locale = await readLocale();
+  const title = chooseText(locale, event.titleBn, event.titleEn);
+  const description = chooseText(locale, event.taglineBn, event.taglineEn);
+  const imageId = event.bannerImageId ?? event.posterImageId;
   return {
-    title: chooseText(locale, event.titleBn, event.titleEn),
-    description: chooseText(locale, event.taglineBn, event.taglineEn),
+    title,
+    description,
+    metadataBase: await readSiteAddress(),
+    // What Facebook, WhatsApp and Messenger show when someone shares the link.
+    openGraph: {
+      title,
+      description,
+      url: `/events/${event.slug}`,
+      images: imageId ? [`/api/images/${imageId}`] : [],
+    },
   };
 }
 
@@ -30,23 +44,25 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
 
   const locale = await readLocale();
   const messages = getMessages(locale).event;
+  const title = chooseText(locale, event.titleBn, event.titleEn);
   const description = chooseText(locale, event.descriptionBn, event.descriptionEn);
 
   return (
     <article className="grid gap-10">
       <header
         {...BRAND_COLOURS}
-        className="grid gap-5 rounded-3xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14"
+        className="overflow-hidden rounded-3xl bg-primary text-primary-foreground"
       >
-        <div className="grid gap-2">
-          <h1 className="text-3xl font-bold text-balance sm:text-5xl">
-            {chooseText(locale, event.titleBn, event.titleEn)}
-          </h1>
-          <p className="text-lg text-pretty">
-            {chooseText(locale, event.taglineBn, event.taglineEn)}
-          </p>
+        {event.bannerImageId && <EventBanner event={event} locale={locale} />}
+        <div className="grid gap-5 px-6 py-10 sm:px-12 sm:py-14">
+          <div className="grid gap-2">
+            <h1 className="text-3xl font-bold text-balance sm:text-5xl">{title}</h1>
+            <p className="text-lg text-pretty">
+              {chooseText(locale, event.taglineBn, event.taglineEn)}
+            </p>
+          </div>
+          <EventFacts event={event} locale={locale} />
         </div>
-        <EventFacts event={event} locale={locale} />
       </header>
 
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
@@ -66,6 +82,9 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
               ))}
             </ul>
           </section>
+          {event.posterImageId && (
+            <EventPoster posterImageId={event.posterImageId} title={title} locale={locale} />
+          )}
         </div>
         <RegistrationPanel event={event} locale={locale} />
       </div>
@@ -118,6 +137,9 @@ function RegistrationPanel({ event, locale }: { event: EventWithTickets; locale:
         </>
       )}
       <RegistrationLink event={event} isOpen={stage === "registrationOpen"} locale={locale} />
+      <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+        <ShareButton title={chooseText(locale, event.titleBn, event.titleEn)} />
+      </div>
     </Card>
   );
 }

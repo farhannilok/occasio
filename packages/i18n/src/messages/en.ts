@@ -357,6 +357,157 @@ export const en: Messages = {
     minutes: "minutes",
     seconds: "seconds",
   },
+  marketing: {
+    pageTitle: "Events and online registration",
+    headline: "From registration to the gate, your whole event in one place",
+    introduction:
+      "Online registration, tickets and entry checks for the events of schools, clubs and other organizations. All of it in Bangla and English.",
+    skipToContent: "Skip to the content",
+    menu: "Parts of the page",
+    seeHow: "See how it works",
+    contactUs: "Contact us",
+    sampleEvent: "Grand Reunion",
+    sampleName: "Your name",
+    sampleType: "General",
+    sampleVenue: "School field, Dhaka",
+    sampleEntered: "Entered",
+    sampleCaption: "A sample ticket",
+    howItWorks: "How it works",
+    forOrganizers: "For organizers",
+    organizerSteps: [
+      {
+        title: "Create a page for your event",
+        text: "Write the date, place and details, and add a banner and a poster.",
+      },
+      {
+        title: "Set up tickets and publish",
+        text: "Choose the price, the number of places and the goodies for each ticket.",
+      },
+      {
+        title: "Follow the registrations",
+        text: "The dashboard shows who has registered and how many places are left.",
+      },
+      {
+        title: "Check tickets at the gate",
+        text: "Scan the QR code with a phone camera. The same ticket cannot be used to enter twice.",
+      },
+    ],
+    forGuests: "For guests",
+    guestSteps: [
+      {
+        title: "Open the event page",
+        text: "Follow the link from the organizer to see the details and the time left to register.",
+      },
+      {
+        title: "Register",
+        text: "Log in with your mobile number, and choose tickets for yourself and your family.",
+      },
+      {
+        title: "Get your ticket",
+        text: "It is ready as soon as the payment is confirmed. Keep it on your phone or print it.",
+      },
+      {
+        title: "Show it at the gate",
+        text: "Show the QR code when you arrive, and collect any goodies that come with it.",
+      },
+    ],
+    features: "What you get",
+    featuresIntroduction: "What it takes to run an event, all from the same place.",
+    featureList: {
+      address: {
+        title: "An address of your own",
+        text: "Each organization has its own web address and logo, and cannot see the data of any other.",
+      },
+      group: {
+        title: "Tickets for a whole group",
+        text: "A guest can take up to 10 tickets at once, each in a different name.",
+      },
+      deadline: {
+        title: "You control the deadline",
+        text: "The page counts down to it. Give people more time, or close registration at once.",
+      },
+      gate: {
+        title: "A phone is enough at the gate",
+        text: "Scan QR codes without special equipment, or type in the ticket number.",
+      },
+      goodies: {
+        title: "Goodies under control",
+        text: "See how many of each to order, T-shirt sizes included, and who has received theirs.",
+      },
+      dashboard: {
+        title: "The full picture",
+        text: "Charts show registrations per day, total income and places taken.",
+      },
+      staff: {
+        title: "The right access for each person",
+        text: "Decide who sees the money and who only works at the gate.",
+      },
+      languages: {
+        title: "Bangla and English",
+        text: "Bangla comes first, and English is one tap away. There is a dark mode too.",
+      },
+    },
+    prices: "Prices",
+    pricesIntroduction:
+      "You pay once for each event, with no monthly fee. Choose a package by the number of guests.",
+    packageList: {
+      small: { name: "Small event", text: "For a class reunion, a workshop or a club evening." },
+      medium: { name: "Medium event", text: "For a school reunion or a yearly celebration." },
+      large: { name: "Large event", text: "For more than a thousand guests, or several gates." },
+    },
+    guestsUpTo: "Up to {count} guests",
+    guestsWithoutLimit: "Even more guests",
+    priceOnRequest: "Contact us for the price",
+    priceComing: "The price will be announced soon",
+    everyPackage: "Included in every package",
+    everyPackageList: [
+      "Your own web address and logo",
+      "Online registration, and tickets with a QR code",
+      "Ticket checks at the gate with a phone",
+      "Dashboard, guest list and goodies to order",
+      "As many staff as you need, each with their own permissions",
+      "Everything in Bangla and English",
+    ],
+    loginTitle: "Log in",
+    loginIntroduction:
+      "Each organization has its own address. Enter yours, and we will take you there.",
+    organizationAddress: "Address of the organization",
+    organizationAddressHint: "Such as adsn or {address}. It is in the link the organizer gave you.",
+    organizationAddressInvalid: "Please enter the correct address of the organization.",
+    guestLogin: "Guest login",
+    staffLogin: "Admin login",
+    questions: "Common questions",
+    questionList: [
+      {
+        question: "Who is Occasio for?",
+        answer:
+          "Schools, clubs and other organizations whose events need guests to register. One organization can run several events.",
+      },
+      {
+        question: "Do guests have to install an app?",
+        answer: "No. Everything works in any modern browser, on a phone or a computer.",
+      },
+      {
+        question: "Can guests pay online?",
+        answer:
+          "Not yet. No online payment service is connected so far. The payment steps can only be tried as a demo, and no real money moves.",
+      },
+      {
+        question: "Does registering give me a ticket?",
+        answer:
+          "No. Registering holds your place for a short time. The ticket is made only after the payment is confirmed.",
+      },
+      {
+        question: "I am a guest. Where do I register?",
+        answer:
+          "Each organization has its own web address. Please open the link that the organizer gave you, and register there.",
+      },
+    ],
+    closingTitle: "Make your next event an easy one",
+    closingText: "Take a look at each step, from the event page to the last guest at the gate.",
+    closingContact: "Tell us about your organization's event, and we will show you around.",
+    footer: "Made for events in Bangladesh",
+  },
   members: {
     title: "Staff",
     introduction: "Decide here who may do what.",
@@ -440,6 +591,22 @@ export const en: Messages = {
     create: "Create organization",
     created: "The organization is ready",
     createdHint: "The site is open now. The main admin logs in at this address:",
+    activeOrganizations: "Active organizations",
+    activeOfAll: "{active} / {total}",
+    recentRegistrations: "Registrations in the last 30 days",
+    ownerChangeHint: "After a new phone number or email, the main admin logs in with the new one.",
+    ownerLogin: "Login of the main admin",
+    ownerLocked:
+      "Login is locked for now after too many wrong passwords. A new password also opens the lock.",
+    ownerWaiting: "Has a temporary password, but has not chosen their own yet.",
+    site: "Site",
+    suspend: "Suspend",
+    suspendHint: "Neither guests nor staff can open the site of a suspended organization.",
+    suspendTitle: "Suspend this organization?",
+    suspendDescription:
+      "The site closes at once, including running registrations and ticket checks at the gate. Nothing is deleted, and you can open it again later.",
+    reactivate: "Reactivate",
+    reactivateHint: "The site is closed now. Once reactivated, everything works as before.",
   },
   permissions: {
     "events.manage": "Create and change events and tickets",

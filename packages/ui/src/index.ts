@@ -10,6 +10,7 @@ export * from "./components/input-otp";
 export * from "./components/logo";
 export * from "./components/password-field";
 export * from "./components/popover";
+export * from "./components/radio-group";
 export * from "./components/select";
 export * from "./components/sidebar";
 export * from "./components/skeleton";

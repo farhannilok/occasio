@@ -17,6 +17,7 @@ type PasswordFieldProps = Omit<ComponentProps<"input">, "type"> &
 /** A labelled password box with an eye button, to check what was typed. */
 export function PasswordField({
   label,
+  required,
   hint,
   error,
   showLabel,
@@ -28,11 +29,12 @@ export function PasswordField({
   const Icon = isVisible ? EyeOff : Eye;
 
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} required={required} hint={hint} error={error}>
       {(control) => (
         <div className="relative">
           <input
             {...control}
+            required={required}
             type={isVisible ? "text" : "password"}
             className={classNames(INPUT_CLASSES, "pr-10", className)}
             {...props}

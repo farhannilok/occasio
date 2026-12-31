@@ -9,13 +9,14 @@ export const INPUT_CLASSES =
 /** A labelled text box, in the size of the shadcn/ui input. */
 export function TextField({
   label,
+  required,
   hint,
   error,
   className,
   ...props
 }: ComponentProps<"input"> & FieldTexts) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} required={required} hint={hint} error={error}>
       {(control) => (
         <input {...control} className={classNames(INPUT_CLASSES, className)} {...props} />
       )}

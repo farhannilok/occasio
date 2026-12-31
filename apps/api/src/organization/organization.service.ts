@@ -54,7 +54,7 @@ export class OrganizationService {
     const logo = await prepareImage(file, LOGO_MAX_SIDE_PIXELS);
     const imageId = randomUUID();
     // Stored first, so the organization never points at a picture that is not there.
-    await this.imageStorage.save(actor.organizationId, imageId, logo);
+    await this.imageStorage.save(actor.organizationId, "public", imageId, logo);
     await this.replaceLogo(actor, imageId);
   }
 
@@ -82,7 +82,7 @@ export class OrganizationService {
 
     if (!previousId) return;
     try {
-      await this.imageStorage.delete(organizationId, previousId);
+      await this.imageStorage.delete(organizationId, "public", previousId);
     } catch (error) {
       // The new logo is already in place. A leftover file only costs a little space.
       this.logger.warn(`Could not delete the old logo ${previousId}: ${error}`);

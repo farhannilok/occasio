@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requestedDetailsSchema } from "./guest.js";
 import { slugSchema } from "./organization.js";
 
 const titleSchema = z.string().trim().min(2).max(160);
@@ -70,7 +71,11 @@ export type TicketType = z.infer<typeof ticketTypeSchema>;
 export const offeredTicketTypeSchema = ticketTypeSchema.extend({ isSoldOut: z.boolean() });
 export type OfferedTicketType = z.infer<typeof offeredTicketTypeSchema>;
 
-export const eventSchema = createEventSchema.extend({ id: z.uuid(), status: eventStatusSchema });
+export const eventSchema = createEventSchema.extend({
+  id: z.uuid(),
+  status: eventStatusSchema,
+  requestedDetails: requestedDetailsSchema,
+});
 export type Event = z.infer<typeof eventSchema>;
 
 export const eventWithTicketsSchema = eventSchema.extend({

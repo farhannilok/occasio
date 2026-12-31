@@ -144,6 +144,17 @@ describe("events", () => {
       ["POST", "", newEvent("by-gate")],
       ["PUT", `/${event.id}/registration-deadline`, { closesAt: null }],
       ["POST", `/${event.id}/ticket-types`, newTicketType],
+      [
+        "PUT",
+        `/${event.id}/requested-details`,
+        {
+          photo: "hidden",
+          nickname: "hidden",
+          email: "hidden",
+          profession: "hidden",
+          institute: "hidden",
+        },
+      ],
     ] as const) {
       const response = await api.send(method, `/staff/events${path}`, { ...visitAsGate, body });
       expect(response.status).toBe(403);

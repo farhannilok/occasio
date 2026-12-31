@@ -225,6 +225,7 @@ export const en: Messages = {
     ALREADY_PAID: "This registration has already been paid for.",
     CODE_INCORRECT: "That code is wrong or has expired. Check it and try again.",
     CREDENTIALS_INCORRECT: "The login details or password are not correct.",
+    DETAILS_MISSING: "Please give all the required details about yourself.",
     EVENT_NEEDS_TICKET: "Please add at least one active ticket before publishing.",
     FORBIDDEN: "You do not have permission to do this.",
     IMAGE_INVALID: "This image cannot be used. Please choose a PNG, JPG or WebP image.",

@@ -6,6 +6,7 @@ type Action =
   | "event.updated"
   | "event.status_changed"
   | "event.deadline_changed"
+  | "event.requested_details_changed"
   | "organization.updated"
   | "organization.logo_changed"
   | "ticket_type.created"

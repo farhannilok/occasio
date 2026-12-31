@@ -4,6 +4,7 @@ import {
   type Goody,
   type Permission,
   paymentMethodSchema,
+  type RequestedDetails,
   registrationStatusSchema,
   staffRoleSchema,
 } from "@occasio/contracts";
@@ -90,6 +91,13 @@ export const guests = pgTable(
     /** Saved only after the guest proves it is theirs, because it can be used to log in. */
     email: text("email"),
     name: text("name"),
+    nickname: text("nickname"),
+    /** Unlike the email above, nobody proved that this one is theirs. */
+    contactEmail: text("contact_email"),
+    designation: text("designation"),
+    workplace: text("workplace"),
+    institute: text("institute"),
+    photoImageId: uuid("photo_image_id"),
     createdAt,
   },
   (table) => [
@@ -132,6 +140,14 @@ const moment = (name: string) => timestamp(name, { withTimezone: true });
 
 export const eventStatus = pgEnum("event_status", eventStatusSchema.enum);
 
+const NOTHING_REQUESTED: RequestedDetails = {
+  photo: "hidden",
+  nickname: "hidden",
+  email: "hidden",
+  profession: "hidden",
+  institute: "hidden",
+};
+
 export const events = pgTable(
   "events",
   {
@@ -153,6 +169,10 @@ export const events = pgTable(
     /** The only source of the countdown. Registration checks it again on the server. */
     registrationClosesAt: moment("registration_closes_at").notNull(),
     status: eventStatus("status").notNull().default("draft"),
+    requestedDetails: jsonb("requested_details")
+      .$type<RequestedDetails>()
+      .notNull()
+      .default(NOTHING_REQUESTED),
     createdAt,
   },
   (table) => [
@@ -248,6 +268,8 @@ export const tickets = pgTable(
     /** Keeps the order in which the guest entered the names. */
     position: integer("position").notNull(),
     attendeeName: text("attendee_name").notNull(),
+    /** True for the guest's own ticket, which can carry their photo. */
+    isForGuest: boolean("is_for_guest").notNull().default(false),
     /** The price at the moment of registering. A later change does not touch it. */
     pricePaisa: integer("price_paisa").notNull(),
     /** Copied from the ticket type, so a later change never breaks a promise. */

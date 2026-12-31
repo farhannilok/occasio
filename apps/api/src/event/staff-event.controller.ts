@@ -17,6 +17,8 @@ import {
   type EventDetails,
   type EventWithTickets,
   eventDetailsSchema,
+  type RequestedDetails,
+  requestedDetailsSchema,
   type SetEventStatus,
   type SetRegistrationDeadline,
   setEventStatusSchema,
@@ -92,6 +94,17 @@ export class StaffEventController {
     @Body(new ZodPipe(setRegistrationDeadlineSchema)) input: SetRegistrationDeadline,
   ): Promise<void> {
     return this.eventService.setRegistrationDeadline(actor, eventId, input);
+  }
+
+  @Put(":eventId/requested-details")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission("events.manage")
+  setRequestedDetails(
+    @CurrentActor() actor: Actor,
+    @Param("eventId", ID) eventId: string,
+    @Body(new ZodPipe(requestedDetailsSchema)) input: RequestedDetails,
+  ): Promise<void> {
+    return this.eventService.setRequestedDetails(actor, eventId, input);
   }
 
   @Post(":eventId/ticket-types")

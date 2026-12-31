@@ -11,7 +11,7 @@ export async function logInNewGuest(
   lastGuest += 1;
   const phone = `0161${String(process.pid % 1000).padStart(3, "0")}${String(lastGuest).padStart(4, "0")}`;
   // Each guest has their own address, because the login limits count those.
-  const ip = `192.0.2.${lastGuest}`;
+  const ip = `10.0.${process.pid % 250}.${lastGuest}`;
   const sent = await api.send("POST", "/guest/login-code", {
     site,
     ip,

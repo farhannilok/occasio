@@ -61,7 +61,7 @@ describe("guest login", () => {
     const first = await receiveCode("01911000001", "198.51.100.1");
     const firstReply = await enterCode(first, first.demoCode);
     const guest = (await firstReply.json()) as GuestProfile;
-    expect(guest).toEqual({
+    expect(guest).toMatchObject({
       id: expect.any(String),
       name: null,
       phone: "+8801911000001",

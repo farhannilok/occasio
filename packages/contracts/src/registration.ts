@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { eventSchema, type Goody, goodySchema, ticketTypeSchema } from "./event.js";
+import { guestDetailsSchema } from "./guest.js";
 
 /** Enough for a family. It also stops one person from taking all the places. */
 export const MAX_TICKETS_PER_GUEST = 10;
@@ -37,6 +38,8 @@ export const registerSchema = z.object({
     )
     .min(1)
     .max(MAX_TICKETS_PER_GUEST),
+  /** What the event asks from the guest. Saved to their profile for the next time. */
+  guestDetails: guestDetailsSchema.partial().optional(),
 });
 export type Register = z.infer<typeof registerSchema>;
 
@@ -47,6 +50,8 @@ export const registrationStatusSchema = z.enum(["pending", "confirmed"]);
 export const ticketSchema = z.object({
   id: z.uuid(),
   attendeeName: z.string(),
+  /** True for the guest's own ticket, and false for everyone they bring along. */
+  isForGuest: z.boolean(),
   /** The price at the moment of registering. */
   pricePaisa: z.number().int(),
   /** What this person receives, as promised when they registered. */

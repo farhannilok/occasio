@@ -8,6 +8,7 @@ import { EventService } from "@/event/event.service.js";
 import { StaffEventController } from "@/event/staff-event.controller.js";
 import { GuestController } from "@/guest/guest.controller.js";
 import { GuestService } from "@/guest/guest.service.js";
+import { GuestPhotoService } from "@/guest/guest-photo.service.js";
 import { HealthController } from "@/health/health.controller.js";
 import { SameOriginGuard } from "@/http/same-origin.guard.js";
 import { ImageController } from "@/image/image.controller.js";
@@ -52,6 +53,7 @@ import { StaffService } from "@/staff/staff.service.js";
     RateLimit,
     LoginCodes,
     GuestService,
+    GuestPhotoService,
     EventService,
     RegistrationService,
     PaymentService,

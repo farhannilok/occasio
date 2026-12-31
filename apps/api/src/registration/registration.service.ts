@@ -1,12 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   asksForSize,
+  findMissingDetails,
   MAX_TICKETS_PER_GUEST,
   type Register,
   type Registration,
   type Ticket,
 } from "@occasio/contracts";
-import { and, asc, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { Database, type Transaction } from "@/database/database.js";
 import {
   events,
@@ -44,7 +45,12 @@ export class RegistrationService {
       organizationId,
       async (transaction) => {
         // One request at a time per guest, however fast they press the button.
-        await transaction.select().from(guests).where(eq(guests.id, guestId)).for("update");
+        const [guest] = await transaction
+          .select()
+          .from(guests)
+          .where(eq(guests.id, guestId))
+          .for("update");
+        if (!guest) throw new ApiException("UNAUTHENTICATED");
 
         const [event] = await transaction
           .select()
@@ -64,6 +70,8 @@ export class RegistrationService {
           .where(and(isOwn, eq(registrations.status, "pending")))
           .for("update");
 
+        const isGuestComing = !(await hasOwnTicket(transaction, isOwn));
+        if (isGuestComing) await saveGuestDetails(transaction, guest, event, input);
         await refuseTooManyTickets(transaction, isOwn, input.tickets.length);
         for (const ticketType of chosenTypes.values()) {
           const wanted = input.tickets.filter((ticket) => ticket.ticketTypeId === ticketType.id);
@@ -76,9 +84,11 @@ export class RegistrationService {
         }
 
         if (unpaid) await discardChoice(transaction, unpaid.id, now);
-        const newTickets = input.tickets.map((ticket, position) =>
-          prepareTicket(ticket, position, chosenTypes),
-        );
+        const newTickets = input.tickets.map((ticket, position) => ({
+          ...prepareTicket(ticket, position, chosenTypes),
+          // The first person is the guest, unless they already have a ticket.
+          isForGuest: isGuestComing && position === 0,
+        }));
         const amountPaisa = newTickets.reduce((total, ticket) => total + ticket.pricePaisa, 0);
         const values = {
           organizationId,
@@ -110,11 +120,6 @@ export class RegistrationService {
         );
         if (amountPaisa === 0) await confirmRegistration(transaction, registration.id);
 
-        // The first name a guest gives becomes the name on their profile.
-        await transaction
-          .update(guests)
-          .set({ name: input.tickets[0]?.attendeeName })
-          .where(and(eq(guests.id, guestId), isNull(guests.name)));
         return registration.id;
       },
     );
@@ -221,6 +226,37 @@ function prepareTicket(
   };
 }
 
+/** Whether the guest already has a paid ticket for themselves. */
+async function hasOwnTicket(transaction: Transaction, isOwn: SQL | undefined): Promise<boolean> {
+  const confirmed = transaction
+    .select({ id: registrations.id })
+    .from(registrations)
+    .where(and(isOwn, eq(registrations.status, "confirmed")));
+  const found = await transaction.$count(
+    tickets,
+    and(eq(tickets.isForGuest, true), inArray(tickets.registrationId, confirmed)),
+  );
+  return found > 0;
+}
+
+/** Remembers what the guest wrote, and refuses when something the event needs is missing. */
+async function saveGuestDetails(
+  transaction: Transaction,
+  guest: typeof guests.$inferSelect,
+  event: typeof events.$inferSelect,
+  input: Register,
+): Promise<void> {
+  const details = {
+    ...input.guestDetails,
+    // The first name a guest gives becomes the name on their profile.
+    name: guest.name ?? input.tickets[0]?.attendeeName,
+  };
+  if (findMissingDetails(event.requestedDetails, { ...guest, ...details }).length > 0) {
+    throw new ApiException("DETAILS_MISSING");
+  }
+  await transaction.update(guests).set(details).where(eq(guests.id, guest.id));
+}
+
 /** Counts the tickets the guest already has for this event. */
 async function refuseTooManyTickets(
   transaction: Transaction,
@@ -258,6 +294,7 @@ async function readTickets(
       ticket: {
         id: tickets.id,
         attendeeName: tickets.attendeeName,
+        isForGuest: tickets.isForGuest,
         pricePaisa: tickets.pricePaisa,
         goodies: tickets.goodies,
         size: tickets.size,

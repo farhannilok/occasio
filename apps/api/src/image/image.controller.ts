@@ -18,7 +18,7 @@ export class ImageController {
     @OrganizationId() organizationId: string,
     @Param("imageId", new ZodPipe(z.uuid())) imageId: string,
   ): Promise<StreamableFile> {
-    const image = await this.imageStorage.read(organizationId, imageId);
+    const image = await this.imageStorage.read(organizationId, "public", imageId);
     if (!image) throw new ApiException("NOT_FOUND");
     return new StreamableFile(image, { type: "image/webp" });
   }

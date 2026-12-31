@@ -4,6 +4,7 @@ import type {
   Event,
   EventDetails,
   EventWithTickets,
+  RequestedDetails,
   SetEventStatus,
   SetRegistrationDeadline,
   TicketType,
@@ -109,6 +110,29 @@ export class EventService {
         from: event.registrationClosesAt,
         to: registrationClosesAt,
       });
+    });
+  }
+
+  /** What guests are asked about themselves when they register. */
+  async setRequestedDetails(
+    actor: Actor,
+    eventId: string,
+    requestedDetails: RequestedDetails,
+  ): Promise<void> {
+    await this.database.forOrganization(actor.organizationId, async (transaction) => {
+      const changed = await transaction
+        .update(events)
+        .set({ requestedDetails })
+        .where(eq(events.id, eventId))
+        .returning({ id: events.id });
+      if (changed.length === 0) throw new ApiException("NOT_FOUND");
+      await recordActivity(
+        transaction,
+        actor,
+        "event.requested_details_changed",
+        eventId,
+        requestedDetails,
+      );
     });
   }
 

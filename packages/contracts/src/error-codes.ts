@@ -6,6 +6,7 @@ export const errorCodeSchema = z.enum([
   "ALREADY_PAID",
   "CODE_INCORRECT",
   "CREDENTIALS_INCORRECT",
+  "DETAILS_MISSING",
   "EVENT_NEEDS_TICKET",
   "FORBIDDEN",
   "IMAGE_INVALID",

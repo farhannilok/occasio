@@ -8,6 +8,9 @@ import {
 import { Inject, Injectable } from "@nestjs/common";
 import { ENV, type Env } from "@/config/env.js";
 
+/** Public images are for everyone. Private ones are only read by code that checks who asks. */
+export type ImageAccess = "public" | "private";
+
 /**
  * Keeps each organization's images in a folder of its own. The organization always comes
  * from the web address, so one can never open another's images, even with the right id.
@@ -31,10 +34,15 @@ export class ImageStorage {
     });
   }
 
-  async save(organizationId: string, imageId: string, image: Buffer): Promise<void> {
+  async save(
+    organizationId: string,
+    access: ImageAccess,
+    imageId: string,
+    image: Buffer,
+  ): Promise<void> {
     const upload = () =>
       this.client.send(
-        new PutObjectCommand({ ...this.locate(organizationId, imageId), Body: image }),
+        new PutObjectCommand({ ...this.locate(organizationId, access, imageId), Body: image }),
       );
     try {
       await upload();
@@ -47,10 +55,14 @@ export class ImageStorage {
   }
 
   /** Null when there is no such image. */
-  async read(organizationId: string, imageId: string): Promise<Uint8Array | null> {
+  async read(
+    organizationId: string,
+    access: ImageAccess,
+    imageId: string,
+  ): Promise<Uint8Array | null> {
     try {
       const { Body } = await this.client.send(
-        new GetObjectCommand(this.locate(organizationId, imageId)),
+        new GetObjectCommand(this.locate(organizationId, access, imageId)),
       );
       return Body ? await Body.transformToByteArray() : null;
     } catch (error) {
@@ -59,12 +71,13 @@ export class ImageStorage {
     }
   }
 
-  async delete(organizationId: string, imageId: string): Promise<void> {
-    await this.client.send(new DeleteObjectCommand(this.locate(organizationId, imageId)));
+  async delete(organizationId: string, access: ImageAccess, imageId: string): Promise<void> {
+    await this.client.send(new DeleteObjectCommand(this.locate(organizationId, access, imageId)));
   }
 
-  private locate(organizationId: string, imageId: string) {
-    return { Bucket: this.bucket, Key: `${organizationId}/${imageId}.webp` };
+  private locate(organizationId: string, access: ImageAccess, imageId: string) {
+    const folder = access === "private" ? `${organizationId}/private` : organizationId;
+    return { Bucket: this.bucket, Key: `${folder}/${imageId}.webp` };
   }
 }
 

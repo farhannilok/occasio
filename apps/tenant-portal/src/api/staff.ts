@@ -4,12 +4,18 @@ import {
   type EventWithTickets,
   eventSchema,
   eventWithTicketsSchema,
+  type GuestList,
+  type GuestListQuery,
+  guestListSchema,
   type StaffProfile,
+  type StaffRegistration,
   staffProfileSchema,
+  staffRegistrationSchema,
 } from "@occasio/contracts";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import { toSearchParams } from "@/staff/guest-list-path";
 import { readFromApi } from "./server";
 
 /** Null when no staff member is logged in. */
@@ -39,4 +45,21 @@ export async function readStaffEvent(eventId: string): Promise<EventWithTickets 
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Could not read the event: ${response.status}`);
   return eventWithTicketsSchema.parse(await response.json());
+}
+
+export async function readGuestList(query: GuestListQuery): Promise<GuestList> {
+  const response = await readFromApi(`/staff/registrations?${toSearchParams(query)}`);
+  if (!response.ok) throw new Error(`Could not read the guest list: ${response.status}`);
+  return guestListSchema.parse(await response.json());
+}
+
+/** Null when this organization has no such registration. */
+export async function readStaffRegistration(
+  registrationId: string,
+): Promise<StaffRegistration | null> {
+  if (!z.uuid().safeParse(registrationId).success) return null;
+  const response = await readFromApi(`/staff/registrations/${registrationId}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not read the registration: ${response.status}`);
+  return staffRegistrationSchema.parse(await response.json());
 }

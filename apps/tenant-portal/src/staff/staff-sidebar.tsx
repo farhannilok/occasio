@@ -11,13 +11,14 @@ import {
   Spinner,
   useSidebar,
 } from "@occasio/ui";
-import { CalendarDays, LogOut, type LucideIcon, Settings } from "lucide-react";
+import { CalendarDays, LogOut, type LucideIcon, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { useLogOut } from "@/components/use-log-out";
 import { chooseText } from "@/locale/choose-text";
 import { useLocale } from "@/locale/locale-provider";
+import { GUEST_LIST_PATH } from "./guest-list-path";
 
 interface StaffSidebarProps {
   organization: Organization;
@@ -34,15 +35,21 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
   const links: { href: string; label: string; icon: LucideIcon; needs?: Permission }[] = [
     { href: "/admin", label: messages.home.events, icon: CalendarDays },
     {
+      href: GUEST_LIST_PATH,
+      label: messages.guestList.title,
+      icon: Users,
+      needs: "registrations.view",
+    },
+    {
       href: "/admin/settings",
       label: messages.settings.title,
       icon: Settings,
       needs: "organization.manage",
     },
   ];
-  // An event's own pages belong to the list of events.
+  /** The page of one event or guest belongs to the list it was opened from. */
   const isActive = (href: string) =>
-    pathname === href || (href === "/admin" && pathname.startsWith("/admin/events"));
+    pathname === href || pathname.startsWith(href === "/admin" ? "/admin/events/" : `${href}/`);
 
   return (
     <Sidebar title={messages.staff.area}>

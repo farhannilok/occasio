@@ -16,6 +16,7 @@ export * from "./components/select";
 export * from "./components/sidebar";
 export * from "./components/skeleton";
 export * from "./components/spinner";
+export * from "./components/table";
 export * from "./components/text-area-field";
 export * from "./components/text-field";
 export * from "./components/toggle-group";

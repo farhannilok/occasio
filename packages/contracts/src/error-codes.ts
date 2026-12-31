@@ -1,0 +1,22 @@
+import { z } from "zod";
+
+/** The API sends a code, never a sentence, so each screen can show it in Bangla or English. */
+export const errorCodeSchema = z.enum([
+  "ACCOUNT_LOCKED",
+  "CODE_INCORRECT",
+  "CREDENTIALS_INCORRECT",
+  "FORBIDDEN",
+  "INTERNAL_ERROR",
+  "NOT_FOUND",
+  "TOO_MANY_REQUESTS",
+  "UNAUTHENTICATED",
+  "VALIDATION_FAILED",
+]);
+export type ErrorCode = z.infer<typeof errorCodeSchema>;
+
+export const apiErrorSchema = z.object({
+  code: errorCodeSchema,
+  /** Drives the visible timer on a locked login button. */
+  retryAfterSeconds: z.number().int().positive().optional(),
+});
+export type ApiError = z.infer<typeof apiErrorSchema>;

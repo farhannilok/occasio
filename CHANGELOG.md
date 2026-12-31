@@ -9,3 +9,4 @@ follow [Semantic Versioning](https://semver.org).
 
 - Monorepo tooling: pnpm workspaces, Turborepo, TypeScript and Biome.
 - Git hooks that check code style and commit messages before each commit.
+- Shared validation rules for phone numbers, email, login, staff permissions and API errors.

@@ -11,7 +11,14 @@ import {
   Spinner,
   useSidebar,
 } from "@occasio/ui";
-import { CalendarDays, LogOut, type LucideIcon, Settings, Users } from "lucide-react";
+import {
+  CalendarDays,
+  LayoutDashboard,
+  LogOut,
+  type LucideIcon,
+  Settings,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OrganizationLogo } from "@/components/organization-logo";
@@ -33,7 +40,13 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
   const shortName = chooseText(locale, organization.shortNameBn, organization.shortNameEn);
 
   const links: { href: string; label: string; icon: LucideIcon; needs?: Permission }[] = [
-    { href: "/admin", label: messages.home.events, icon: CalendarDays },
+    {
+      href: "/admin",
+      label: messages.dashboard.title,
+      icon: LayoutDashboard,
+      needs: "registrations.view",
+    },
+    { href: "/admin/events", label: messages.home.events, icon: CalendarDays },
     {
       href: GUEST_LIST_PATH,
       label: messages.guestList.title,
@@ -49,7 +62,7 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
   ];
   /** The page of one event or guest belongs to the list it was opened from. */
   const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(href === "/admin" ? "/admin/events/" : `${href}/`);
+    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
 
   return (
     <Sidebar title={messages.staff.area}>

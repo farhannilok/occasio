@@ -52,6 +52,15 @@ export function formatShortDate(date: Date, locale: Locale): string {
   }).format(date);
 }
 
+/** Only the day and a short month, for the axis of a chart: "20 Jan". */
+export function formatDayAndMonth(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(DATE_FORMAT[locale], {
+    day: "numeric",
+    month: "short",
+    timeZone: EVENT_TIME_ZONE,
+  }).format(date);
+}
+
 /**
  * Bangla puts the part of the day first: "সন্ধ্যা ৭:০০". The built-in formatter
  * gives "৭:০০ PM" instead, so the time is put together here.

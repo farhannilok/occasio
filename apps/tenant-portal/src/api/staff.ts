@@ -1,8 +1,10 @@
 import "server-only";
 import {
   type Event,
+  type EventStatistics,
   type EventWithTickets,
   eventSchema,
+  eventStatisticsSchema,
   eventWithTicketsSchema,
   type GuestList,
   type GuestListQuery,
@@ -45,6 +47,12 @@ export async function readStaffEvent(eventId: string): Promise<EventWithTickets 
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Could not read the event: ${response.status}`);
   return eventWithTicketsSchema.parse(await response.json());
+}
+
+export async function readEventStatistics(eventId: string): Promise<EventStatistics> {
+  const response = await readFromApi(`/staff/events/${eventId}/statistics`);
+  if (!response.ok) throw new Error(`Could not read the statistics: ${response.status}`);
+  return eventStatisticsSchema.parse(await response.json());
 }
 
 export async function readGuestList(query: GuestListQuery): Promise<GuestList> {

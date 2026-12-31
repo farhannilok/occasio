@@ -1,92 +1,139 @@
-import { formatDate, getMessages } from "@occasio/i18n";
-import { Button } from "@occasio/ui";
-import { ChevronRight, Plus } from "lucide-react";
-import { cookies } from "next/headers";
-import Link from "next/link";
-import { readStaffEvents, requireStaff } from "@/api/staff";
-import { EventBadge } from "@/event/event-badge";
-import { EventCard } from "@/event/event-card";
+import { fillMessage, formatNumber, formatTaka, getMessages } from "@occasio/i18n";
+import { ChartColumn, CircleCheck, Clock, Users, Wallet } from "lucide-react";
+import { redirect } from "next/navigation";
+import { readEventStatistics, readStaffEvents, requireStaff } from "@/api/staff";
+import { BarList } from "@/dashboard/bar-list";
+import { chooseEvent } from "@/dashboard/choose-event";
+import { DailyPanel } from "@/dashboard/daily-panel";
+import { DashboardEventSelect } from "@/dashboard/dashboard-event-select";
+import { Figure } from "@/dashboard/figure";
+import { GoodiesCount } from "@/dashboard/goodies-count";
 import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
-import { EventOverview } from "@/staff/event-overview";
-import { EVENT_VIEW_COOKIE_NAME, eventViewSchema } from "@/staff/event-view";
+import { GUEST_LIST_PATH } from "@/staff/guest-list-path";
 
-export default async function StaffEventsPage() {
+export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
   const staff = await requireStaff();
-  const events = await readStaffEvents();
+  if (!staff.permissions.includes("registrations.view")) redirect("/admin/events");
+
   const locale = await readLocale();
   const messages = getMessages(locale);
-
-  const viewAtFirst = eventViewSchema.parse((await cookies()).get(EVENT_VIEW_COOKIE_NAME)?.value);
-
-  const newEventButton = staff.permissions.includes("events.manage") && (
-    <Button asChild>
-      <Link href="/admin/events/new">
-        <Plus aria-hidden="true" />
-        {messages.staff.newEvent}
-      </Link>
-    </Button>
-  );
-
-  if (events.length === 0) {
+  const texts = messages.dashboard;
+  const events = await readStaffEvents();
+  const event = chooseEvent(events, (await searchParams).eventId, new Date());
+  if (!event) {
     return (
       <div className="grid gap-6">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold">{messages.home.events}</h1>
-          {newEventButton}
+        <h1 className="text-2xl font-semibold">{texts.title}</h1>
+        <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground">
+          <ChartColumn aria-hidden="true" className="mx-auto mb-3 size-10 stroke-1" />
+          {texts.noEvents}
         </div>
-        <p className="rounded-2xl border border-dashed border-input p-12 text-center text-muted-foreground">
-          {messages.home.noEvents}
-        </p>
       </div>
     );
   }
 
+  const statistics = await readEventStatistics(event.id);
+  const { days, incomePaisa, paymentMethods, ticketTypes } = statistics;
+  const listPath = `${GUEST_LIST_PATH}?eventId=${event.id}`;
+  const highestTypeIncome = Math.max(...ticketTypes.map((type) => type.incomePaisa ?? 0), 1);
+  const highestMethodIncome = Math.max(
+    ...(paymentMethods ?? []).map((method) => method.incomePaisa),
+    1,
+  );
+
   return (
-    <EventOverview
-      viewAtFirst={viewAtFirst}
-      title={messages.home.events}
-      action={newEventButton}
-      list={
-        <ul className="grid gap-3">
-          {events.map((event) => (
-            <li key={event.id}>
-              <Link
-                href={`/admin/events/${event.id}`}
-                className="flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent"
-              >
-                <span className="mr-auto min-w-0">
-                  <span className="block font-medium">
-                    {chooseText(locale, event.titleBn, event.titleEn)}
-                  </span>
-                  <span className="block text-sm text-muted-foreground">
-                    {formatDate(new Date(event.startsAt), locale)}
-                  </span>
-                </span>
-                <EventBadge event={event} locale={locale} />
-                <ChevronRight
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      }
-      grid={
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {events.map((event) => (
-            <li key={event.id} className="grid">
-              <EventCard
-                event={event}
-                href={`/admin/events/${event.id}`}
-                headingLevel="h2"
-                locale={locale}
-              />
-            </li>
-          ))}
-        </ul>
-      }
-    />
+    <div className="grid grid-cols-1 gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-2xl font-semibold">{texts.title}</h1>
+        <DashboardEventSelect events={events} eventId={event.id} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+        {incomePaisa !== null && (
+          <Figure
+            label={texts.income}
+            value={formatTaka(incomePaisa, locale)}
+            icon={Wallet}
+            href={`${listPath}&status=confirmed&sort=amount`}
+          />
+        )}
+        <Figure
+          label={texts.people}
+          value={formatNumber(statistics.people, locale)}
+          icon={Users}
+          href={`${listPath}&status=confirmed&sort=tickets`}
+        />
+        <Figure
+          label={texts.registrations}
+          value={formatNumber(statistics.registrations, locale)}
+          icon={CircleCheck}
+          href={`${listPath}&status=confirmed`}
+        />
+        <Figure
+          label={texts.unpaid}
+          value={formatNumber(statistics.unpaidRegistrations, locale)}
+          icon={Clock}
+          href={`${listPath}&status=pending`}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[repeat(auto-fit,minmax(24rem,1fr))]">
+        <DailyPanel
+          measure="people"
+          points={days.map(({ day, people }) => ({ day, value: people }))}
+        />
+        {incomePaisa !== null && (
+          <DailyPanel
+            measure="income"
+            points={days.map((day) => ({ day: day.day, value: day.incomePaisa ?? 0 }))}
+          />
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+        <BarList
+          title={texts.placesSold}
+          emptyText={texts.noTickets}
+          items={ticketTypes.map((type) => ({
+            key: type.id,
+            name: chooseText(locale, type.nameBn, type.nameEn),
+            share: type.sold / type.capacity,
+            value: fillMessage(texts.sold, {
+              sold: formatNumber(type.sold, locale),
+              capacity: formatNumber(type.capacity, locale),
+            }),
+          }))}
+        />
+        {incomePaisa !== null && (
+          <BarList
+            title={texts.incomeByTicket}
+            emptyText={texts.noTickets}
+            items={ticketTypes
+              .toSorted((first, second) => (second.incomePaisa ?? 0) - (first.incomePaisa ?? 0))
+              .map((type) => ({
+                key: type.id,
+                name: chooseText(locale, type.nameBn, type.nameEn),
+                share: (type.incomePaisa ?? 0) / highestTypeIncome,
+                value: formatTaka(type.incomePaisa ?? 0, locale),
+              }))}
+          />
+        )}
+        {paymentMethods && (
+          <BarList
+            title={texts.paymentMethods}
+            emptyText={texts.noPayments}
+            items={paymentMethods.map((method) => ({
+              key: method.method,
+              name: messages.payment.methods[method.method],
+              share: method.incomePaisa / highestMethodIncome,
+              value: formatTaka(method.incomePaisa, locale),
+            }))}
+          />
+        )}
+      </div>
+
+      <GoodiesCount goodies={statistics.goodies} locale={locale} />
+    </div>
   );
 }

@@ -1,7 +1,13 @@
 import type { Transaction } from "@/database/database.js";
 import { platformActivityLog } from "@/database/schema.js";
 
-type PlatformAction = "admin.password_changed" | "organization.created";
+type PlatformAction =
+  | "admin.password_changed"
+  | "organization.created"
+  | "organization.reactivated"
+  | "organization.suspended"
+  | "owner.password_reset"
+  | "owner.updated";
 
 interface PlatformActivity {
   adminId: string;

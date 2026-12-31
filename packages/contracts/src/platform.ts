@@ -20,12 +20,20 @@ export const platformAdminSchema = z.object({
 });
 export type PlatformAdmin = z.infer<typeof platformAdminSchema>;
 
+/** The person who runs an organization, as far as the Occasio team may change them. */
+export const ownerDetailsSchema = staffMemberDetailsSchema.pick({
+  name: true,
+  phone: true,
+  email: true,
+});
+export type OwnerDetails = z.infer<typeof ownerDetailsSchema>;
+
 /** The names of the organization, its address, and the person who runs it. */
 export const createOrganizationSchema = organizationDetailsSchema
   .omit({ contactPhone: true, contactEmail: true })
   .extend({
     slug: slugSchema,
-    owner: staffMemberDetailsSchema.pick({ name: true, phone: true, email: true }),
+    owner: ownerDetailsSchema,
   });
 export type CreateOrganization = z.infer<typeof createOrganizationSchema>;
 
@@ -49,6 +57,26 @@ export const listedOrganizationSchema = z.object({
   eventCount: z.number().int(),
   /** Only the confirmed ones. */
   registrationCount: z.number().int(),
+  /** Those of the last 30 days. */
+  recentRegistrationCount: z.number().int(),
   createdAt: z.iso.datetime(),
 });
 export type ListedOrganization = z.infer<typeof listedOrganizationSchema>;
+
+export const changeOrganizationStatusSchema = z.object({ status: organizationStatusSchema });
+export type ChangeOrganizationStatus = z.infer<typeof changeOrganizationStatusSchema>;
+
+/** One organization, with what the Occasio team needs to help it. */
+export const managedOrganizationSchema = listedOrganizationSchema.omit({ ownerName: true }).extend({
+  contactPhone: z.string().nullable(),
+  contactEmail: z.string().nullable(),
+  owner: z.object({
+    name: z.string(),
+    phone: z.string(),
+    email: z.string(),
+    /** True until the first login with a password of their own. */
+    mustChangePassword: z.boolean(),
+    isLoginLocked: z.boolean(),
+  }),
+});
+export type ManagedOrganization = z.infer<typeof managedOrganizationSchema>;

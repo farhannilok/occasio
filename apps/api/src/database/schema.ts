@@ -138,6 +138,14 @@ export const staffMembers = pgTable(
     unique().on(table.organizationId, table.email),
     uniqueIndex("staff_members_one_owner").on(table.organizationId).where(sql`role = 'owner'`),
     ...isolationPolicies(sql`organization_id`),
+    // The Occasio team helps an organization's owner. Other staff are not its business.
+    pgPolicy("platform_changes_only_owners", {
+      as: "restrictive",
+      for: "update",
+      to: platformRole,
+      using: sql`role = 'owner'`,
+      withCheck: sql`role = 'owner'`,
+    }),
   ],
 );
 

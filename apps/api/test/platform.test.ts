@@ -1,5 +1,11 @@
-import type { CreatedOrganization, ListedOrganization, PlatformAdmin } from "@occasio/contracts";
-import { eq } from "drizzle-orm";
+import type {
+  CreatedOrganization,
+  ListedOrganization,
+  ManagedOrganization,
+  PlatformAdmin,
+  TemporaryPassword,
+} from "@occasio/contracts";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Database } from "@/database/database.js";
 import {
@@ -208,6 +214,7 @@ describe("the master admin", () => {
       ownerName: "Head Teacher",
       eventCount: 0,
       registrationCount: 0,
+      recentRegistrationCount: 0,
       createdAt: expect.any(String),
     });
     const [entry] = await database.forPlatform((transaction) =>
@@ -253,6 +260,145 @@ describe("the master admin", () => {
       (await send("POST", "/platform/organizations", undefined, newOrganization())).status,
     ).toBe(401);
   });
+
+  describe("one organization", () => {
+    /** A new organization whose owner has already chosen their own password. */
+    async function createReady() {
+      const details = newOrganization();
+      const response = await send("POST", "/platform/organizations", admin, details);
+      const { organizationId, temporaryPassword } = (await response.json()) as CreatedOrganization;
+      const site = details.slug;
+      const logInOwner = (identifier: string, password: string, ip?: string) =>
+        api.send("POST", "/staff/login", { site, ip, body: { identifier, password } });
+      const early = readCookie(await logInOwner("01811000001", temporaryPassword));
+      const changed = await send(
+        "PUT",
+        "/staff/me/password",
+        early,
+        { currentPassword: temporaryPassword, newPassword: PASSWORD },
+        site,
+      );
+      const path = `/platform/organizations/${organizationId}`;
+      const read = async () =>
+        (await (await send("GET", path, admin)).json()) as ManagedOrganization;
+      return { organizationId, site, path, logInOwner, read, owner: readCookie(changed) };
+    }
+    const readActions = async (organizationId: string) =>
+      (
+        await database.forPlatform((transaction) =>
+          transaction
+            .select()
+            .from(platformActivityLog)
+            .where(eq(platformActivityLog.organizationId, organizationId))
+            .orderBy(platformActivityLog.createdAt),
+        )
+      ).map(({ action }) => action);
+
+    it("closes a suspended site at once for guests and staff, and opens it again", async () => {
+      const { organizationId, site, path, owner, read } = await createReady();
+      const visit = async () => [
+        (await send("GET", "/organization", undefined, undefined, site)).status,
+        (await send("GET", "/staff/me", owner, undefined, site)).status,
+      ];
+      expect(await visit()).toEqual([200, 200]);
+
+      // The second press changes nothing and is not logged again.
+      for (const _press of [1, 2]) {
+        const response = await send("PUT", `${path}/status`, admin, { status: "suspended" });
+        expect(response.status).toBe(204);
+      }
+      expect(await visit()).toEqual([404, 404]);
+      expect((await read()).status).toBe("suspended");
+
+      await send("PUT", `${path}/status`, admin, { status: "active" });
+      expect(await visit()).toEqual([200, 200]);
+      expect(await readActions(organizationId)).toEqual([
+        "organization.created",
+        "organization.suspended",
+        "organization.reactivated",
+      ]);
+    });
+
+    it("gives the owner a new password, which ends old logins and opens the lock", async () => {
+      const { site, path, owner, logInOwner, read } = await createReady();
+      const ip = "203.0.113.72";
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        await logInOwner("01811000001", "wrong-one-1", ip);
+      }
+      expect((await read()).owner).toMatchObject({
+        isLoginLocked: true,
+        mustChangePassword: false,
+      });
+
+      const response = await send("POST", `${path}/owner/password`, admin);
+      expect(response.status).toBe(201);
+      const { temporaryPassword } = (await response.json()) as TemporaryPassword;
+      expect((await send("GET", "/staff/me", owner, undefined, site)).status).toBe(401);
+      expect((await read()).owner).toMatchObject({
+        isLoginLocked: false,
+        mustChangePassword: true,
+      });
+      expect((await logInOwner("01811000001", PASSWORD, ip)).status).toBe(401);
+      expect((await logInOwner("01811000001", temporaryPassword, ip)).status).toBe(200);
+    });
+
+    it("corrects the owner's details, and never copies them into the log", async () => {
+      const { organizationId, path, logInOwner, read } = await createReady();
+      const details = { name: "New Head", phone: "01811000002", email: "Head@School.test" };
+      expect((await send("PUT", `${path}/owner`, admin, details)).status).toBe(204);
+      expect((await read()).owner).toMatchObject({ name: "New Head", phone: "+8801811000002" });
+      expect((await logInOwner("01811000002", PASSWORD)).status).toBe(200);
+      expect((await logInOwner("01811000001", PASSWORD)).status).toBe(401);
+
+      const entries = await database.forPlatform((transaction) =>
+        transaction
+          .select()
+          .from(platformActivityLog)
+          .where(eq(platformActivityLog.organizationId, organizationId)),
+      );
+      const entry = entries.find(({ action }) => action === "owner.updated");
+      expect(entry?.details).toEqual({ changed: ["name", "phone"] });
+    });
+
+    it("refuses a phone number or email that a colleague uses", async () => {
+      const { organizationId, path } = await createReady();
+      await database.forPlatform((transaction) =>
+        transaction.insert(staffMembers).values({
+          organizationId,
+          name: "Colleague",
+          phone: "+8801811000009",
+          email: "colleague@school.test",
+          role: "gate",
+          permissions: [],
+          passwordHash: "not-a-real-hash",
+        }),
+      );
+      const own = { name: "Head", phone: "01811000001", email: "head@school.test" };
+      const change = async (changes: object) =>
+        readCode(await send("PUT", `${path}/owner`, admin, { ...own, ...changes }));
+      expect(await change({ phone: "01811000009" })).toBe("PHONE_TAKEN");
+      expect(await change({ email: "colleague@school.test" })).toBe("EMAIL_TAKEN");
+      expect(await change({ phone: "12" })).toBe("VALIDATION_FAILED");
+    });
+
+    it("answers clearly for an organization that does not exist, and without a login", async () => {
+      const requests = [
+        ["GET", "", undefined],
+        ["PUT", "/status", { status: "suspended" }],
+        ["PUT", "/owner", { name: "A", phone: "01811000001", email: "a@school.test" }],
+        ["POST", "/owner/password", undefined],
+      ] as const;
+      const { path } = await createReady();
+      const unknown = "/platform/organizations/00000000-0000-4000-8000-000000000000";
+      for (const [method, part, body] of requests) {
+        expect((await send(method, unknown + part, admin, body)).status).toBe(404);
+        expect((await send(method, path + part, undefined, body)).status).toBe(401);
+        expect((await send(method, path + part, admin, body, SCHOOL)).status).toBe(404);
+      }
+      expect((await send("GET", "/platform/organizations/not-an-id", admin)).status).toBe(400);
+      expect((await send("PUT", `${path}/status`, admin, { status: "gone" })).status).toBe(400);
+    });
+  });
 });
 
 describe("what each database account can reach", () => {
@@ -289,6 +435,25 @@ describe("what each database account can reach", () => {
     await expect(
       database.forPlatform((transaction) =>
         transaction.update(platformActivityLog).set({ action: "nothing" }),
+      ),
+    ).rejects.toEqual(denied);
+  });
+
+  it("lets the master admin change owners, but no other staff", async () => {
+    const organizationId = await createOrganization(database, "policy-school");
+    const change = (role: "owner" | "admin") =>
+      database.forPlatform((transaction) =>
+        transaction
+          .update(staffMembers)
+          .set({ name: "Changed" })
+          .where(and(eq(staffMembers.organizationId, organizationId), eq(staffMembers.role, role)))
+          .returning({ id: staffMembers.id }),
+      );
+    expect(await change("admin")).toEqual([]);
+    expect(await change("owner")).toHaveLength(1);
+    await expect(
+      database.forPlatform((transaction) =>
+        transaction.update(staffMembers).set({ role: "owner" }),
       ),
     ).rejects.toEqual(denied);
   });

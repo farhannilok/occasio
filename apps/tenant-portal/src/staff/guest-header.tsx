@@ -4,14 +4,16 @@ import { Button } from "@occasio/ui";
 import { Briefcase, GraduationCap, type LucideIcon, Mail, Phone, UserRound } from "lucide-react";
 import { GuestPhoto } from "@/guest/guest-photo";
 import { PaymentBadge } from "./payment-badge";
+import { RemovePhotoButton } from "./remove-photo-button";
 
 interface GuestHeaderProps {
   registration: StaffRegistration;
+  canRemovePhoto: boolean;
   locale: Locale;
 }
 
 /** Who the guest is, and how to reach them. */
-export function GuestHeader({ registration, locale }: GuestHeaderProps) {
+export function GuestHeader({ registration, canRemovePhoto, locale }: GuestHeaderProps) {
   const messages = getMessages(locale);
   const texts = messages.profile;
   const { guest } = registration;
@@ -66,6 +68,9 @@ export function GuestHeader({ registration, locale }: GuestHeaderProps) {
                   <span className="truncate">{guest.contactEmail}</span>
                 </a>
               </Button>
+            )}
+            {canRemovePhoto && guest.photoImageId && (
+              <RemovePhotoButton registrationId={registration.id} />
             )}
           </div>
         </div>

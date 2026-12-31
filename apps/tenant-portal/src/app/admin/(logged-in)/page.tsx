@@ -14,7 +14,10 @@ import { GUEST_LIST_PATH } from "@/staff/guest-list-path";
 
 export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
   const staff = await requireStaff();
-  if (!staff.permissions.includes("registrations.view")) redirect("/admin/events");
+  if (!staff.permissions.includes("registrations.view")) {
+    // Gate staff come here to check tickets.
+    redirect(staff.permissions.includes("tickets.check_in") ? "/admin/gate" : "/admin/events");
+  }
 
   const locale = await readLocale();
   const messages = getMessages(locale);

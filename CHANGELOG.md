@@ -37,6 +37,9 @@ follow [Semantic Versioning](https://semver.org).
 - The staff's events as a list or a grid. Each device remembers the choice.
 - Dark mode for guests and staff. It follows the device until someone chooses.
 - Dashboard for each event: income, people per day, places taken, payment methods and goodies to order.
+- Entry check at the gate: scan or type a ticket, see the photo, let the person in once and hand out goodies.
+- A photo on a paid ticket is locked until the event is over or staff remove it.
+- Clear messages for a lost connection, a slow answer and a camera that does not work.
 - Guest list for staff, with search, sorting, filters for event and payment status, and the details of each guest.
 - Guest profile with a private photo, which also appears on the guest's own ticket.
 - Each event chooses which details it asks: photo, nickname, email, profession and institute.

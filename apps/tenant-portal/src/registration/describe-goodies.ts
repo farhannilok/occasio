@@ -16,6 +16,9 @@ export function describeGoody(
 }
 
 /** "T-shirt (size XL), Mug", or nothing for a ticket without goodies. */
-export function describeGoodies({ goodies, size }: Ticket, locale: Locale): string {
+export function describeGoodies(
+  { goodies, size }: Pick<Ticket, "goodies" | "size">,
+  locale: Locale,
+): string {
   return goodies.map((goody) => describeGoody(goody, size, locale)).join(", ");
 }

@@ -32,6 +32,14 @@ export async function readFromApi(path: string): Promise<Response> {
   });
 }
 
+/**
+ * True for a missing login, and at an address without an organization. Any other failure
+ * is a problem of ours, and must not look as if the visitor was logged out.
+ */
+export function isNotLoggedIn({ status }: Response): boolean {
+  return status === 401 || status === 404;
+}
+
 /** Null when no active organization uses this address. */
 // "cache" shares one answer between all parts of the page being built.
 export const readOrganization = cache(async (): Promise<Organization | null> => {
@@ -46,7 +54,9 @@ export const readOrganization = cache(async (): Promise<Organization | null> => 
 /** Null when nobody is logged in. */
 export const readGuest = cache(async (): Promise<GuestProfile | null> => {
   const response = await readFromApi("/guest/me");
-  return response.ok ? guestProfileSchema.parse(await response.json()) : null;
+  if (isNotLoggedIn(response)) return null;
+  if (!response.ok) throw new Error(`Could not read the guest: ${response.status}`);
+  return guestProfileSchema.parse(await response.json());
 });
 
 export async function readEvents(): Promise<Event[]> {

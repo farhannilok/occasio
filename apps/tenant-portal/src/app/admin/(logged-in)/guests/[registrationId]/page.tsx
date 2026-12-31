@@ -21,7 +21,11 @@ export default async function StaffRegistrationPage({
   return (
     <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6">
       <BackLink href={GUEST_LIST_PATH}>{getMessages(locale).guestList.title}</BackLink>
-      <GuestHeader registration={registration} locale={locale} />
+      <GuestHeader
+        registration={registration}
+        canRemovePhoto={staff.permissions.includes("events.manage")}
+        locale={locale}
+      />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <RegisteredPeople tickets={registration.tickets} locale={locale} />
         <RegistrationSummary registration={registration} locale={locale} />

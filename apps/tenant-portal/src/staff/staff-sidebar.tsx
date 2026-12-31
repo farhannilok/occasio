@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   type LucideIcon,
+  ScanLine,
   Settings,
   Users,
 } from "lucide-react";
@@ -52,6 +53,12 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
       label: messages.guestList.title,
       icon: Users,
       needs: "registrations.view",
+    },
+    {
+      href: "/admin/gate",
+      label: messages.gate.title,
+      icon: ScanLine,
+      needs: "tickets.check_in",
     },
     {
       href: "/admin/settings",

@@ -6,8 +6,10 @@ import {
   eventSchema,
   eventStatisticsSchema,
   eventWithTicketsSchema,
+  type GateCounts,
   type GuestList,
   type GuestListQuery,
+  gateCountsSchema,
   guestListSchema,
   type StaffProfile,
   type StaffRegistration,
@@ -18,12 +20,14 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { toSearchParams } from "@/staff/guest-list-path";
-import { readFromApi } from "./server";
+import { isNotLoggedIn, readFromApi } from "./server";
 
 /** Null when no staff member is logged in. */
 export const readStaff = cache(async (): Promise<StaffProfile | null> => {
   const response = await readFromApi("/staff/me");
-  return response.ok ? staffProfileSchema.parse(await response.json()) : null;
+  if (isNotLoggedIn(response)) return null;
+  if (!response.ok) throw new Error(`Could not read the staff member: ${response.status}`);
+  return staffProfileSchema.parse(await response.json());
 });
 
 /**
@@ -53,6 +57,12 @@ export async function readEventStatistics(eventId: string): Promise<EventStatist
   const response = await readFromApi(`/staff/events/${eventId}/statistics`);
   if (!response.ok) throw new Error(`Could not read the statistics: ${response.status}`);
   return eventStatisticsSchema.parse(await response.json());
+}
+
+export async function readGateCounts(eventId: string): Promise<GateCounts> {
+  const response = await readFromApi(`/staff/gate/events/${eventId}`);
+  if (!response.ok) throw new Error(`Could not read the gate: ${response.status}`);
+  return gateCountsSchema.parse(await response.json());
 }
 
 export async function readGuestList(query: GuestListQuery): Promise<GuestList> {

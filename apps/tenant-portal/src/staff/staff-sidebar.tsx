@@ -13,11 +13,13 @@ import {
 } from "@occasio/ui";
 import {
   CalendarDays,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   type LucideIcon,
   ScanLine,
   Settings,
+  UserCog,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -59,6 +61,12 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
       label: messages.gate.title,
       icon: ScanLine,
       needs: "tickets.check_in",
+    },
+    {
+      href: "/admin/staff",
+      label: messages.members.title,
+      icon: UserCog,
+      needs: "staff.manage",
     },
     {
       href: "/admin/settings",
@@ -118,6 +126,12 @@ export function StaffSidebar({ organization, staff }: StaffSidebarProps) {
           <span className="truncate font-medium">{staff.name}</span>
           <span className="text-xs text-muted-foreground">{messages.roles[staff.role]}</span>
         </div>
+        <SidebarMenuButton asChild tooltip={messages.members.changePassword}>
+          <Link href="/admin/password">
+            <KeyRound aria-hidden="true" />
+            <span>{messages.members.changePassword}</span>
+          </Link>
+        </SidebarMenuButton>
         <SidebarMenuButton tooltip={messages.common.logOut} onClick={logOut} disabled={isLeaving}>
           {isLeaving ? <Spinner /> : <LogOut aria-hidden="true" />}
           <span>{messages.common.logOut}</span>

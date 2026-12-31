@@ -11,8 +11,10 @@ import {
   type GuestListQuery,
   gateCountsSchema,
   guestListSchema,
+  type StaffMember,
   type StaffProfile,
   type StaffRegistration,
+  staffMemberSchema,
   staffProfileSchema,
   staffRegistrationSchema,
 } from "@occasio/contracts";
@@ -21,6 +23,9 @@ import { cache } from "react";
 import { z } from "zod";
 import { toSearchParams } from "@/staff/guest-list-path";
 import { isNotLoggedIn, readFromApi } from "./server";
+
+/** Works before a temporary password was replaced, unlike all other staff pages. */
+export const PASSWORD_PATH = "/admin/password";
 
 /** Null when no staff member is logged in. */
 export const readStaff = cache(async (): Promise<StaffProfile | null> => {
@@ -35,7 +40,9 @@ export const readStaff = cache(async (): Promise<StaffProfile | null> => {
  * checks the login and permissions again on every single request.
  */
 export async function requireStaff(): Promise<StaffProfile> {
-  return (await readStaff()) ?? redirect("/admin/login");
+  const staff = (await readStaff()) ?? redirect("/admin/login");
+  if (staff.mustChangePassword) redirect(PASSWORD_PATH);
+  return staff;
 }
 
 export async function readStaffEvents(): Promise<Event[]> {
@@ -80,4 +87,19 @@ export async function readStaffRegistration(
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Could not read the registration: ${response.status}`);
   return staffRegistrationSchema.parse(await response.json());
+}
+
+export async function readMembers(): Promise<StaffMember[]> {
+  const response = await readFromApi("/staff/members");
+  if (!response.ok) throw new Error(`Could not read the staff: ${response.status}`);
+  return z.array(staffMemberSchema).parse(await response.json());
+}
+
+/** Null when this organization has no such staff member. */
+export async function readMember(memberId: string): Promise<StaffMember | null> {
+  if (!z.uuid().safeParse(memberId).success) return null;
+  const response = await readFromApi(`/staff/members/${memberId}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not read the staff member: ${response.status}`);
+  return staffMemberSchema.parse(await response.json());
 }

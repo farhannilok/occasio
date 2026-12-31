@@ -1,4 +1,9 @@
-import { GUEST_LIST_PAGE_SIZE, type GuestListEntry, type GuestListQuery } from "@occasio/contracts";
+import {
+  GUEST_LIST_PAGE_SIZE,
+  type GuestListEntry,
+  type GuestListQuery,
+  type GuestListSort,
+} from "@occasio/contracts";
 import {
   formatNumber,
   formatShortDate,
@@ -10,10 +15,10 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@occasio/ui";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
+import { SortableHead } from "@/components/sortable-head";
 import { chooseText } from "@/locale/choose-text";
-import { GUEST_LIST_PATH } from "./guest-list-path";
+import { GUEST_LIST_PATH, guestListPathFor } from "./guest-list-path";
 import { PaymentBadge } from "./payment-badge";
-import { SortableHead } from "./sortable-head";
 
 const COLUMN_COUNT = 8;
 
@@ -38,30 +43,31 @@ export function GuestTable({ entries, query, emptyText, showsAmounts, locale }: 
         <TableHeader>
           <TableRow>
             <TableHead className="w-0 text-right">{texts.number}</TableHead>
-            <SortableHead sort="name" label={texts.guest} query={query} />
+            <SortableHead {...describeSort(query, "name")} label={texts.guest} />
             <TableHead className="hidden sm:table-cell">{texts.phone}</TableHead>
             <TableHead className="hidden xl:table-cell">{texts.event}</TableHead>
             <SortableHead
-              sort="tickets"
+              {...describeSort(query, "tickets")}
               label={texts.tickets}
-              query={query}
               className="hidden text-right lg:table-cell"
             />
             {showsAmounts && (
               <SortableHead
-                sort="amount"
+                {...describeSort(query, "amount")}
                 label={texts.amount}
-                query={query}
                 className="hidden text-right lg:table-cell"
               />
             )}
             <SortableHead
-              sort="registeredOn"
+              {...describeSort(query, "registeredOn")}
               label={texts.registeredOn}
-              query={query}
               className="hidden xl:table-cell"
             />
-            <SortableHead sort="status" label={texts.status} query={query} className="text-right" />
+            <SortableHead
+              {...describeSort(query, "status")}
+              label={texts.status}
+              className="text-right"
+            />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -117,4 +123,17 @@ export function GuestTable({ entries, query, emptyText, showsAmounts, locale }: 
       </Table>
     </div>
   );
+}
+
+/** Pressing the chosen column again turns the order around. */
+function describeSort(query: GuestListQuery, sort: GuestListSort) {
+  const isChosen = query.sort === sort;
+  // Names start at the first letter. Numbers and dates start at the largest.
+  const firstDirection = sort === "name" ? "asc" : "desc";
+  const oppositeDirection = query.direction === "asc" ? "desc" : "asc";
+  const direction = isChosen ? oppositeDirection : firstDirection;
+  return {
+    direction: isChosen ? query.direction : undefined,
+    href: guestListPathFor({ ...query, sort, direction, page: 1 }),
+  };
 }

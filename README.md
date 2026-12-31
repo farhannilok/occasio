@@ -39,7 +39,8 @@ never see another organization's data.
 | Staff guest list                  | `apps/api`, `apps/tenant-portal` | Ready   |
 | Staff dashboard with charts       | `apps/api`, `apps/tenant-portal` | Ready   |
 | Entry check at the gate           | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff accounts and permissions    | `apps/api`, `apps/tenant-portal` | Next    |
+| Staff accounts and permissions    | `apps/api`, `apps/tenant-portal` | Ready   |
+| Event banners and posters         | `apps/api`, `apps/tenant-portal` | Next    |
 | Occasio team screens              | `apps/master-admin`              | Planned |
 | Public website                    | `apps/marketing`                 | Planned |
 

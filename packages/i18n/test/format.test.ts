@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatNumber, formatTaka, formatTime, toLocaleDigits } from "../src/index.js";
+import {
+  formatDate,
+  formatDuration,
+  formatNumber,
+  formatTaka,
+  formatTime,
+  toLocaleDigits,
+} from "../src/index.js";
 
 const takaToPaisa = (taka: number) => taka * 100;
 
@@ -26,6 +33,17 @@ describe("numbers and money", () => {
 
   it("changes digits without grouping phone numbers", () => {
     expect(toLocaleDigits("+8801711223344", "bn")).toBe("+৮৮০১৭১১২২৩৩৪৪");
+  });
+});
+
+describe("formatDuration", () => {
+  it.each([
+    [5, "0:05", "০:০৫"],
+    [65, "1:05", "১:০৫"],
+    [86_400, "24:00:00", "২৪:০০:০০"],
+  ])("writes %i seconds as %s", (seconds, english, bangla) => {
+    expect(formatDuration(seconds, "en")).toBe(english);
+    expect(formatDuration(seconds, "bn")).toBe(bangla);
   });
 });
 

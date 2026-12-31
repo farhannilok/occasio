@@ -31,7 +31,8 @@ never see another organization's data.
 | Staff login                       | `apps/api`              | Ready   |
 | Guest login                       | `apps/api`              | Ready   |
 | Shared screen components          | `packages/shared-ui`    | Ready   |
-| Guest and organization screens    | `apps/tenant-portal`    | Next    |
+| Organization home and guest login | `apps/tenant-portal`    | Ready   |
+| Events, tickets and staff screens | `apps/tenant-portal`    | Next    |
 | Occasio team screens              | `apps/master-admin`     | Planned |
 | Public website                    | `apps/marketing`        | Planned |
 
@@ -49,7 +50,8 @@ pnpm db:seed
 pnpm dev
 ```
 
-The API then answers at <http://localhost:4000/api/health>.
+Then open <http://adsn.localhost:3100>. Any number such as `01711223344` can log in, and the
+code appears on the screen.
 
 | Command              | What it does                                            |
 | -------------------- | ------------------------------------------------------- |

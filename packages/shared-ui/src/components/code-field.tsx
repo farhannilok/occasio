@@ -32,7 +32,7 @@ export function CodeField({ label, name, error, disabled, onComplete }: CodeFiel
   );
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid justify-items-center gap-3 text-center">
       <label htmlFor={id} className="font-medium">
         {label}
       </label>
@@ -44,6 +44,8 @@ export function CodeField({ label, name, error, disabled, onComplete }: CodeFiel
         // People copy "123 456" or a whole sentence. Keep only the digits.
         pasteTransformer={(text) => text.replace(NOT_A_DIGIT, "")}
         autoComplete="one-time-code"
+        // The code is always the only next step, so typing can start at once.
+        autoFocus
         disabled={disabled}
         aria-invalid={hasError}
         aria-describedby={hasError ? errorId : undefined}
@@ -54,7 +56,7 @@ export function CodeField({ label, name, error, disabled, onComplete }: CodeFiel
         <InputOTPGroup>{SECOND_GROUP.map(renderSlot)}</InputOTPGroup>
       </InputOTP>
       {hasError && (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
+        <p id={errorId} role="alert" className="text-sm text-balance text-destructive">
           {error}
         </p>
       )}

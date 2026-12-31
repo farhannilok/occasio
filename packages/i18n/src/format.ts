@@ -70,3 +70,13 @@ function banglaPartOfDay(hour: number): string {
   if (hour < 20) return "সন্ধ্যা";
   return "রাত";
 }
+
+/** A short wait, such as "১:০৫". Hours appear only when there are any. */
+export function formatDuration(totalSeconds: number, locale: Locale): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  const text =
+    hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
+  return toLocaleDigits(text, locale);
+}

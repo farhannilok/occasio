@@ -21,3 +21,4 @@ follow [Semantic Versioning](https://semver.org).
 - Guest login with a one-time code. The first login creates the account.
 - Shared design system: three colour themes, fonts, a first logo and basic components.
 - One-time code field with a box for each digit.
+- Organization home page and guest login, in Bangla and English.

@@ -6,6 +6,8 @@ import { ApiExceptionFilter } from "@/errors/api-exception.filter.js";
 import { EventController } from "@/event/event.controller.js";
 import { EventService } from "@/event/event.service.js";
 import { StaffEventController } from "@/event/staff-event.controller.js";
+import { GateController } from "@/gate/gate.controller.js";
+import { GateService } from "@/gate/gate.service.js";
 import { GuestController } from "@/guest/guest.controller.js";
 import { GuestService } from "@/guest/guest.service.js";
 import { GuestPhotoService } from "@/guest/guest-photo.service.js";
@@ -45,6 +47,7 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     RegistrationController,
     StaffRegistrationController,
     StatisticsController,
+    GateController,
     DemoPaymentController,
   ],
   providers: [
@@ -64,6 +67,7 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     RegistrationService,
     GuestListService,
     StatisticsService,
+    GateService,
     PaymentService,
     ImageStorage,
     OrganizationService,

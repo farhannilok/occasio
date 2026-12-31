@@ -7,8 +7,13 @@ type Action =
   | "event.status_changed"
   | "event.deadline_changed"
   | "event.requested_details_changed"
+  | "guest.photo_removed"
   | "organization.updated"
   | "organization.logo_changed"
+  | "ticket.entered"
+  | "ticket.entry_undone"
+  | "ticket.goodies_given"
+  | "ticket.goodies_undone"
   | "ticket_type.created"
   | "ticket_type.updated";
 

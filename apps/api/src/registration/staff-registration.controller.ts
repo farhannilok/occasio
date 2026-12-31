@@ -1,7 +1,10 @@
 import {
   Controller,
+  Delete,
   Get,
   Header,
+  HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Query,
@@ -16,9 +19,11 @@ import {
   type StaffRegistration,
 } from "@occasio/contracts";
 import { z } from "zod";
+import type { Actor } from "@/activity/activity-log.js";
+import { GuestPhotoService } from "@/guest/guest-photo.service.js";
 import { ZodPipe } from "@/http/zod-pipe.js";
 import { OrganizationGuard, OrganizationId } from "@/organization/organization.guard.js";
-import { CurrentStaff, RequirePermission, StaffGuard } from "@/staff/staff.guard.js";
+import { CurrentActor, CurrentStaff, RequirePermission, StaffGuard } from "@/staff/staff.guard.js";
 import { GuestListService } from "./guest-list.service.js";
 
 const ID = new ZodPipe(z.uuid());
@@ -26,7 +31,10 @@ const ID = new ZodPipe(z.uuid());
 @Controller("staff/registrations")
 @UseGuards(OrganizationGuard, StaffGuard)
 export class StaffRegistrationController {
-  constructor(@Inject(GuestListService) private readonly guestListService: GuestListService) {}
+  constructor(
+    @Inject(GuestListService) private readonly guestListService: GuestListService,
+    @Inject(GuestPhotoService) private readonly guestPhotoService: GuestPhotoService,
+  ) {}
 
   @Get()
   @RequirePermission("registrations.view")
@@ -58,5 +66,15 @@ export class StaffRegistrationController {
   ): Promise<StreamableFile> {
     const photo = await this.guestListService.readPhoto({ organizationId, staff }, registrationId);
     return new StreamableFile(photo, { type: "image/webp" });
+  }
+
+  @Delete(":registrationId/photo")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission("events.manage")
+  removePhoto(
+    @CurrentActor() actor: Actor,
+    @Param("registrationId", ID) registrationId: string,
+  ): Promise<void> {
+    return this.guestPhotoService.removeByStaff(actor, registrationId);
   }
 }

@@ -2,6 +2,7 @@ export * from "./auth.js";
 export * from "./contact.js";
 export * from "./error-codes.js";
 export * from "./event.js";
+export * from "./gate.js";
 export * from "./guest.js";
 export * from "./guest-list.js";
 export * from "./image.js";

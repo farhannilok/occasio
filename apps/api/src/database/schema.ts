@@ -277,6 +277,13 @@ export const tickets = pgTable(
     size: clothingSize("size"),
     /** Empty until the registration is paid for. */
     code: text("code"),
+    enteredAt: moment("entered_at"),
+    enteredBy: uuid("entered_by").references(() => staffMembers.id),
+    /** Which press of the button did it, so that trying again is not a second entry. */
+    entryAttemptId: uuid("entry_attempt_id"),
+    goodiesGivenAt: moment("goodies_given_at"),
+    goodiesGivenBy: uuid("goodies_given_by").references(() => staffMembers.id),
+    goodiesAttemptId: uuid("goodies_attempt_id"),
     createdAt,
   },
   (table) => [
@@ -292,6 +299,10 @@ export const tickets = pgTable(
     index().on(table.registrationId),
     index().on(table.ticketTypeId),
     ...isolationPolicies(sql`organization_id`),
+    check(
+      "only_paid_tickets_are_used",
+      sql`code is not null or (entered_at is null and goodies_given_at is null)`,
+    ),
     // An unpaid choice can be replaced. A ticket that was paid for can never be deleted.
     pgPolicy("only_unpaid_tickets_can_be_deleted", {
       as: "restrictive",

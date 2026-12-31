@@ -19,13 +19,16 @@ export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(NUMBER_FORMAT[locale]).format(value);
 }
 
-/** Whole amounts drop the decimals: ৳১,৫০০ rather than ৳১,৫০০.০০. */
-export function formatTaka(paisa: number, locale: Locale): string {
-  const decimals = paisa % PAISA_PER_TAKA === 0 ? 0 : 2;
+/**
+ * Takes paisa, because that is how all money is stored: 150050 paisa is ৳১,৫০০.৫০.
+ * Whole amounts drop the decimals: ৳১,৫০০ rather than ৳১,৫০০.০০.
+ */
+export function formatTaka(amountPaisa: number, locale: Locale): string {
+  const decimals = amountPaisa % PAISA_PER_TAKA === 0 ? 0 : 2;
   const amount = new Intl.NumberFormat(NUMBER_FORMAT[locale], {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(paisa / PAISA_PER_TAKA);
+  }).format(amountPaisa / PAISA_PER_TAKA);
   return `৳${amount}`;
 }
 

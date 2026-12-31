@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { formatDate, formatNumber, formatTaka, formatTime, toLocaleDigits } from "../src/index.js";
 
+const takaToPaisa = (taka: number) => taka * 100;
+
 describe("numbers and money", () => {
   it("groups in lakh and crore in both languages", () => {
     expect(formatNumber(1234567, "bn")).toBe("১২,৩৪,৫৬৭");
     expect(formatNumber(1234567, "en")).toBe("12,34,567");
   });
 
-  it("shows paisa only when there are any", () => {
-    expect(formatTaka(150_000, "bn")).toBe("৳১,৫০০");
-    expect(formatTaka(150_050, "bn")).toBe("৳১,৫০০.৫০");
-    expect(formatTaka(150_000, "en")).toBe("৳1,500");
+  it("turns stored paisa into taka", () => {
+    const tenTakaInPaisa = 1000;
+    expect(formatTaka(tenTakaInPaisa, "bn")).toBe("৳১০");
+  });
+
+  it("groups large taka amounts in lakh", () => {
+    expect(formatTaka(takaToPaisa(150_050), "bn")).toBe("৳১,৫০,০৫০");
+    expect(formatTaka(takaToPaisa(150_050), "en")).toBe("৳1,50,050");
+  });
+
+  it("shows decimals only when there is part of a taka", () => {
+    expect(formatTaka(takaToPaisa(1500), "bn")).toBe("৳১,৫০০");
+    expect(formatTaka(takaToPaisa(1500.5), "bn")).toBe("৳১,৫০০.৫০");
   });
 
   it("changes digits without grouping phone numbers", () => {

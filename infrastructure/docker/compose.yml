@@ -1,0 +1,170 @@
+# Runs the whole of Occasio on one server, for the demo. See docs/deployment.md.
+# Every password comes from .env in this folder, written by create-env.sh.
+name: occasio-demo
+
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  # Otherwise the logs slowly fill the disk.
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-api: &api
+  <<: *service
+  image: occasio-api
+  build:
+    context: ../..
+    dockerfile: infrastructure/docker/Dockerfile
+    target: api
+
+x-api-settings: &api-settings
+  APP_ENV: demo
+  HOST: 0.0.0.0
+  ROOT_DOMAIN: ${DOMAIN:?}
+  DATABASE_APP_URL: postgres://occasio_app:${APP_PASSWORD:?}@postgres:5432/occasio
+  DATABASE_PLATFORM_URL: postgres://occasio_platform:${PLATFORM_PASSWORD:?}@postgres:5432/occasio
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_URL: http://storage:9000
+  STORAGE_BUCKET: occasio
+  STORAGE_ACCESS_KEY: occasio
+  STORAGE_SECRET_KEY: ${STORAGE_PASSWORD:?}
+  # Shortcuts that the API refuses to use in production.
+  DEMO_PAYMENTS: "true"
+  SHOW_LOGIN_CODES: "true"
+
+services:
+  caddy:
+    <<: *service
+    build: caddy
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:?}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy-data:/data"]
+    networks: [public, private]
+    depends_on: [api, portal, master-admin, marketing]
+
+  portal:
+    <<: *service
+    build: &web
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: web
+      args: { APP: tenant-portal }
+    networks: [private]
+
+  master-admin:
+    <<: *service
+    build:
+      <<: *web
+      args: { APP: master-admin }
+    networks: [private]
+
+  marketing:
+    <<: *service
+    build:
+      <<: *web
+      args: { APP: marketing }
+    environment:
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
+    networks: [private]
+
+  api:
+    <<: *api
+    environment: *api-settings
+    networks: [private]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:4000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      start_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      storage: { condition: service_healthy }
+
+  # Brings the database up to date, then stops. Only this one gets the owner's password.
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_OWNER_URL: postgres://occasio_owner:${OWNER_PASSWORD:?}@postgres:5432/occasio
+    networks: [private]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Runs only when asked: docker compose run --rm seed
+  seed:
+    <<: *api
+    restart: "no"
+    profiles: [tools]
+    command: ["node", "dist/seed.js"]
+    environment:
+      <<: *api-settings
+      SEED_PASSWORD: ${SEED_PASSWORD:?}
+    networks: [private]
+    depends_on:
+      api: { condition: service_healthy }
+
+  postgres:
+    <<: *service
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: occasio
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+      PLATFORM_PASSWORD: ${PLATFORM_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
+    networks: [private]
+    healthcheck:
+      test: pg_isready -h localhost -U postgres -d occasio
+      interval: 5s
+      retries: 30
+
+  redis:
+    <<: *service
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["redis-data:/data"]
+    networks: [private]
+    healthcheck:
+      test: redis-cli ping
+      interval: 5s
+      retries: 30
+
+  storage:
+    <<: *service
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: occasio
+      RUSTFS_SECRET_KEY: ${STORAGE_PASSWORD:?}
+    volumes: ["storage-data:/data"]
+    networks: [private]
+    healthcheck:
+      test: curl --fail --silent http://localhost:9000/health
+      interval: 5s
+      retries: 30
+
+networks:
+  # Only Caddy is on it. Everything else can neither be reached from the internet nor
+  # reach out to it.
+  public:
+  private:
+    internal: true
+
+volumes:
+  caddy-data:
+  postgres-data:
+  redis-data:
+  storage-data:

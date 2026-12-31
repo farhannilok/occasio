@@ -5,7 +5,6 @@ import {
   MAX_TICKETS_PER_GUEST,
   type Register,
   type Registration,
-  type Ticket,
 } from "@occasio/contracts";
 import { and, asc, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { Database, type Transaction } from "@/database/database.js";
@@ -20,6 +19,7 @@ import {
 import { ApiException } from "@/errors/api-exception.js";
 import { confirmRegistration } from "./confirm-registration.js";
 import { countPlacesTaken } from "./count-places-taken.js";
+import { readTickets } from "./read-tickets.js";
 
 const RESERVATION_MINUTES = 15;
 
@@ -282,39 +282,4 @@ async function discardChoice(
     .update(payments)
     .set({ status: "failed", finishedAt: now })
     .where(and(eq(payments.registrationId, registrationId), eq(payments.status, "started")));
-}
-
-async function readTickets(
-  transaction: Transaction,
-  registrationIds: string[],
-): Promise<Map<string, Ticket[]>> {
-  const rows = await transaction
-    .select({
-      registrationId: tickets.registrationId,
-      ticket: {
-        id: tickets.id,
-        attendeeName: tickets.attendeeName,
-        isForGuest: tickets.isForGuest,
-        pricePaisa: tickets.pricePaisa,
-        goodies: tickets.goodies,
-        size: tickets.size,
-        code: tickets.code,
-      },
-      ticketType: {
-        id: ticketTypes.id,
-        nameBn: ticketTypes.nameBn,
-        nameEn: ticketTypes.nameEn,
-      },
-    })
-    .from(tickets)
-    .innerJoin(ticketTypes, eq(ticketTypes.id, tickets.ticketTypeId))
-    .where(inArray(tickets.registrationId, registrationIds))
-    .orderBy(asc(tickets.position));
-
-  const byRegistration = new Map<string, Ticket[]>();
-  for (const { registrationId, ticket, ticketType } of rows) {
-    const found = byRegistration.get(registrationId) ?? [];
-    byRegistration.set(registrationId, [...found, { ...ticket, ticketType }]);
-  }
-  return byRegistration;
 }

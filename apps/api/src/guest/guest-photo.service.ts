@@ -21,7 +21,10 @@ export class GuestPhotoService {
     @Inject(ImageStorage) private readonly imageStorage: ImageStorage,
   ) {}
 
-  async read(organizationId: string, { photoImageId }: GuestProfile): Promise<Uint8Array> {
+  async read(
+    organizationId: string,
+    { photoImageId }: Pick<GuestProfile, "photoImageId">,
+  ): Promise<Uint8Array> {
     const photo =
       photoImageId && (await this.imageStorage.read(organizationId, "private", photoImageId));
     if (!photo) throw new ApiException("NOT_FOUND");

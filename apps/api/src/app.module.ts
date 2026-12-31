@@ -23,8 +23,10 @@ import { StaffOrganizationController } from "@/organization/staff-organization.c
 import { DemoPaymentController } from "@/payment/demo-payment.controller.js";
 import { PaymentService } from "@/payment/payment.service.js";
 import { RedisConnection } from "@/redis/redis-connection.js";
+import { GuestListService } from "@/registration/guest-list.service.js";
 import { RegistrationController } from "@/registration/registration.controller.js";
 import { RegistrationService } from "@/registration/registration.service.js";
+import { StaffRegistrationController } from "@/registration/staff-registration.controller.js";
 import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
 
@@ -39,6 +41,7 @@ import { StaffService } from "@/staff/staff.service.js";
     EventController,
     StaffEventController,
     RegistrationController,
+    StaffRegistrationController,
     DemoPaymentController,
   ],
   providers: [
@@ -56,6 +59,7 @@ import { StaffService } from "@/staff/staff.service.js";
     GuestPhotoService,
     EventService,
     RegistrationService,
+    GuestListService,
     PaymentService,
     ImageStorage,
     OrganizationService,

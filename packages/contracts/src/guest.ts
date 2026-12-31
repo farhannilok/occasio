@@ -25,7 +25,7 @@ export const guestProfileSchema = guestDetailsSchema.extend({
   phone: z.string(),
   /** Can be used to log in. */
   email: z.string().nullable(),
-  /** Changes with every new photo. Only the guest can open it, at /guest/me/photo. */
+  /** Changes with every new photo. Only the guest and permitted staff can open it. */
   photoImageId: z.uuid().nullable(),
 });
 export type GuestProfile = z.infer<typeof guestProfileSchema>;

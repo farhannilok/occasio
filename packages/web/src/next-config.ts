@@ -1,15 +1,18 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { API_URL } from "./api/api-url";
 
-/** Where a portal's server reaches the API. Visitors never see or use this address. */
-export const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
+const ROOT = path.join(import.meta.dirname, "../../..");
 
 /** The same for every portal. Give the browser features that this one uses, or "()" for none. */
 export function createNextConfig({ camera }: { camera: "()" | "(self)" }): NextConfig {
   return {
-    turbopack: { root: path.join(import.meta.dirname, "../../..") },
+    turbopack: { root: ROOT },
     transpilePackages: ["@occasio/ui", "@occasio/web"],
     poweredByHeader: false,
+    // Packs what the server needs into one small folder, for the Dockerfile only.
+    output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+    outputFileTracingRoot: ROOT,
     allowedDevOrigins: ["*.localhost"],
 
     // The browser only ever talks to the portal's own address, which passes /api on.

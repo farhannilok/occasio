@@ -3,4 +3,5 @@
 **/.next
 **/.turbo
 **/.env
+**/.env.*
 .git

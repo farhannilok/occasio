@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { API_URL } from "../next-config";
+import { API_URL } from "./api-url";
 
 /** Asks the API on the visitor's behalf, passing on who they are and which site they see. */
 export async function readFromApi(path: string): Promise<Response> {

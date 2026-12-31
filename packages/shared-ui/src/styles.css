@@ -106,6 +106,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* The sidebar is a card along the edge of the screen, so it needs no colours of its own. */
+  --color-sidebar: var(--card);
+  --color-sidebar-foreground: var(--card-foreground);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-ring: var(--ring);
+
   /* Geist has no Bangla letters, so the browser takes those from Anek Bangla. */
   --font-sans: var(--font-geist), var(--font-anek-bangla), sans-serif;
   --font-mono: var(--font-geist-mono), var(--font-anek-bangla), monospace;
@@ -127,6 +134,8 @@
 
   /* Bangla letters reach higher and lower than English ones, and need room for it. */
   :lang(bn) :is(h1, h2, h3) {
+    /* Classes such as text-4xl bring their own line height, unless this is set. */
+    --tw-leading: 1.4;
     line-height: 1.4;
   }
 

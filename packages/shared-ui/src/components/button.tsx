@@ -2,12 +2,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { classNames } from "../class-names";
+import { Spinner } from "./spinner";
 
 /**
  * The shadcn/ui button (https://ui.shadcn.com/docs/components/button) with its original
  * variants and sizes. Only "highlight" is ours.
  */
-const buttonVariants = cva(
+export const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
@@ -42,11 +43,37 @@ type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** Gives the look to the child instead, usually a link. */
     asChild?: boolean;
+    /** Shows a spinner in place of the icon, and stops a second press. */
+    isLoading?: boolean;
   };
 
-export function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
-  const Component = asChild ? Slot.Root : "button";
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  isLoading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  const classes = classNames(buttonVariants({ variant, size, className }));
+  if (asChild) {
+    return (
+      <Slot.Root className={classes} {...props}>
+        {children}
+      </Slot.Root>
+    );
+  }
   return (
-    <Component className={classNames(buttonVariants({ variant, size, className }))} {...props} />
+    <button
+      className={classNames(classes, isLoading && "[&>svg:not(.animate-spin)]:hidden")}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading}
+      {...props}
+    >
+      {isLoading && <Spinner />}
+      {children}
+    </button>
   );
 }

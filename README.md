@@ -20,30 +20,29 @@ never see another organization's data.
 
 ## Progress
 
-| Part                                 | Location                         | Status  |
-| ------------------------------------ | -------------------------------- | ------- |
-| Project tooling and commit checks    | root                             | Ready   |
-| Shared validation rules              | `packages/contracts`             | Ready   |
-| Bangla and English text              | `packages/i18n`                  | Ready   |
-| Local database, Redis and storage    | `infrastructure/docker`          | Ready   |
-| API skeleton                         | `apps/api`                       | Ready   |
-| Organization tables and isolation    | `apps/api`                       | Ready   |
-| Staff login                          | `apps/api`                       | Ready   |
-| Guest login                          | `apps/api`                       | Ready   |
-| Shared screen components             | `packages/ui`                    | Ready   |
-| Organization home and guest login    | `apps/tenant-portal`             | Ready   |
-| Events and countdown                 | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff login and event management     | `apps/tenant-portal`             | Ready   |
-| Registration, payment and ticket     | `apps/api`, `apps/tenant-portal` | Ready   |
-| Guest profile and private photo      | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff guest list                     | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff dashboard with charts          | `apps/api`, `apps/tenant-portal` | Ready   |
-| Entry check at the gate              | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff accounts and permissions       | `apps/api`, `apps/tenant-portal` | Ready   |
-| Event banners and posters            | `apps/api`, `apps/tenant-portal` | Ready   |
-| Master admin: login, organizations   | `apps/api`, `apps/master-admin`  | Ready   |
-| Master admin: suspend, reset, totals | `apps/api`, `apps/master-admin`  | Next    |
-| Public website                       | `apps/marketing`                 | Planned |
+| Part                              | Location                         | Status |
+| --------------------------------- | -------------------------------- | ------ |
+| Project tooling and commit checks | root                             | Ready  |
+| Shared validation rules           | `packages/contracts`             | Ready  |
+| Bangla and English text           | `packages/i18n`                  | Ready  |
+| Local database, Redis and storage | `infrastructure/docker`          | Ready  |
+| API skeleton                      | `apps/api`                       | Ready  |
+| Organization tables and isolation | `apps/api`                       | Ready  |
+| Staff login                       | `apps/api`                       | Ready  |
+| Guest login                       | `apps/api`                       | Ready  |
+| Shared screen components          | `packages/ui`                    | Ready  |
+| Organization home and guest login | `apps/tenant-portal`             | Ready  |
+| Events and countdown              | `apps/api`, `apps/tenant-portal` | Ready  |
+| Staff login and event management  | `apps/tenant-portal`             | Ready  |
+| Registration, payment and ticket  | `apps/api`, `apps/tenant-portal` | Ready  |
+| Guest profile and private photo   | `apps/api`, `apps/tenant-portal` | Ready  |
+| Staff guest list                  | `apps/api`, `apps/tenant-portal` | Ready  |
+| Staff dashboard with charts       | `apps/api`, `apps/tenant-portal` | Ready  |
+| Entry check at the gate           | `apps/api`, `apps/tenant-portal` | Ready  |
+| Staff accounts and permissions    | `apps/api`, `apps/tenant-portal` | Ready  |
+| Event banners and posters         | `apps/api`, `apps/tenant-portal` | Ready  |
+| Master admin                      | `apps/api`, `apps/master-admin`  | Ready  |
+| Public website                    | `apps/marketing`                 | Ready  |
 
 ## Getting started
 
@@ -72,6 +71,9 @@ give one a new password, on the server itself:
 ```bash
 pnpm platform:admin "Full Name" name@example.com
 ```
+
+The public website is at <http://localhost:3300>. Set `CONTACT_EMAIL` or `CONTACT_PHONE` in
+`apps/marketing/.env.local` to show how to reach the team.
 
 | Command               | What it does                                               |
 | --------------------- | ---------------------------------------------------------- |

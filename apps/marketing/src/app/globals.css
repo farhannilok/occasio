@@ -1,0 +1,48 @@
+@import "@occasio/web/styles.css";
+
+/* The sample ticket has two notches where the stub is torn off, like the logo. */
+.sample-ticket {
+  --notch: 0.75rem;
+  --stub: 9rem;
+  /* Phones: the stub is below, so the notches are on the sides. */
+  mask:
+    radial-gradient(circle at 0 calc(100% - var(--stub)), #0000 var(--notch), #000 0) left / 51%
+    100% no-repeat,
+    radial-gradient(circle at 100% calc(100% - var(--stub)), #0000 var(--notch), #000 0) right / 51%
+    100% no-repeat;
+}
+
+@media (width >= 40rem) {
+  .sample-ticket {
+    mask:
+      radial-gradient(circle at calc(100% - var(--stub)) 0, #0000 var(--notch), #000 0) top / 100%
+      51% no-repeat,
+      radial-gradient(circle at calc(100% - var(--stub)) 100%, #0000 var(--notch), #000 0) bottom /
+      100% 51% no-repeat;
+  }
+}
+
+/* The door opens once, when the page appears. Without movement it is simply open. */
+@media (prefers-reduced-motion: no-preference) {
+  .sample-door {
+    transform-origin: 16px 0;
+    animation: open-door 0.9s 0.5s ease-out backwards;
+  }
+
+  .sample-entered {
+    animation: show-entered 0.4s 1.2s ease-out backwards;
+  }
+}
+
+@keyframes open-door {
+  from {
+    transform: scaleX(2.2);
+  }
+}
+
+@keyframes show-entered {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}

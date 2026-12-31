@@ -39,6 +39,8 @@ follow [Semantic Versioning](https://semver.org).
 - Dashboard for each event: income, people per day, places taken, payment methods and goodies to order.
 - Banner and poster for each event, a share button, and a picture when a link is shared on social media.
 - Master admin at its own address: a separate login for the Occasio team, the list of all organizations, and creating one together with its main admin.
+- The Occasio team can suspend an organization and open it again, correct its main admin's details, reset their password, and see totals.
+- Public website in Bangla and English: how Occasio works, packages, common questions, and a way to the login of each organization.
 - The master admin's database account can count events and registrations, but cannot read guests.
 - Staff accounts: add people, choose what each may do, unlock a login, give a new password or switch an account off.
 - Staff change their own password. A password chosen by someone else must be replaced at the first login.

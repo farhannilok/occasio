@@ -18,3 +18,4 @@ follow [Semantic Versioning](https://semver.org).
 - Login locks after repeated wrong attempts, for one minute at first and up to a day.
 - Passwords that are easy to guess are refused.
 - Staff login with phone or email, secure sessions, and sample accounts for development.
+- Guest login with a one-time code. The first login creates the account.

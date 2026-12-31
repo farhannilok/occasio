@@ -15,10 +15,10 @@ import { type PasswordLogin, passwordLoginSchema, type StaffProfile } from "@occ
 import type { Request, Response } from "express";
 import { ZodPipe } from "@/http/zod-pipe.js";
 import { LoginLock } from "@/login/login-lock.js";
+import { Sessions } from "@/login/sessions.js";
 import { OrganizationGuard, OrganizationId } from "@/organization/organization.guard.js";
 import { CurrentStaff, StaffGuard } from "./staff.guard.js";
 import { StaffService } from "./staff.service.js";
-import { StaffSessions } from "./staff-sessions.js";
 
 @Controller("staff")
 @UseGuards(OrganizationGuard)
@@ -26,7 +26,7 @@ export class StaffController {
   constructor(
     @Inject(LoginLock) private readonly loginLock: LoginLock,
     @Inject(StaffService) private readonly staffService: StaffService,
-    @Inject(StaffSessions) private readonly sessions: StaffSessions,
+    @Inject(Sessions) private readonly sessions: Sessions,
   ) {}
 
   @Post("login")
@@ -43,14 +43,14 @@ export class StaffController {
       "CREDENTIALS_INCORRECT",
       () => this.staffService.findByLogin(organizationId, login),
     );
-    await this.sessions.start(response, { staffId: staff.id, organizationId });
+    await this.sessions.start("staff", response, { personId: staff.id, organizationId });
     return staff;
   }
 
   @Post("logout")
   @HttpCode(HttpStatus.NO_CONTENT)
   async logOut(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
-    await this.sessions.end(request, response);
+    await this.sessions.end("staff", request, response);
   }
 
   @Get("me")

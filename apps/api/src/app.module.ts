@@ -3,17 +3,21 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ENV, readEnv } from "@/config/env.js";
 import { Database } from "@/database/database.js";
 import { ApiExceptionFilter } from "@/errors/api-exception.filter.js";
+import { GuestController } from "@/guest/guest.controller.js";
+import { GuestService } from "@/guest/guest.service.js";
 import { HealthController } from "@/health/health.controller.js";
 import { SameOriginGuard } from "@/http/same-origin.guard.js";
+import { LoginCodes } from "@/login/login-codes.js";
 import { LoginLock } from "@/login/login-lock.js";
+import { RateLimit } from "@/login/rate-limit.js";
+import { Sessions } from "@/login/sessions.js";
 import { OrganizationController } from "@/organization/organization.controller.js";
 import { RedisConnection } from "@/redis/redis-connection.js";
 import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
-import { StaffSessions } from "@/staff/staff-sessions.js";
 
 @Module({
-  controllers: [HealthController, OrganizationController, StaffController],
+  controllers: [HealthController, OrganizationController, StaffController, GuestController],
   providers: [
     { provide: ENV, useFactory: () => readEnv(process.env) },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
@@ -22,7 +26,10 @@ import { StaffSessions } from "@/staff/staff-sessions.js";
     RedisConnection,
     LoginLock,
     StaffService,
-    StaffSessions,
+    Sessions,
+    RateLimit,
+    LoginCodes,
+    GuestService,
   ],
 })
 export class AppModule {}

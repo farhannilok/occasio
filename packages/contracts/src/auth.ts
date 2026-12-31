@@ -13,6 +13,15 @@ export type PasswordLogin = z.infer<typeof passwordLoginSchema>;
 export const requestLoginCodeSchema = z.object({ identifier: identifierSchema });
 export type RequestLoginCode = z.infer<typeof requestLoginCodeSchema>;
 
+/** The reply to step 1. It is the same whether or not an email has an account. */
+export const loginCodeChallengeSchema = z.object({
+  challengeId: z.uuid(),
+  expiresInSeconds: z.number().int().positive(),
+  /** The code itself, sent only in the demo, where no SMS service is connected. */
+  demoCode: z.string().optional(),
+});
+export type LoginCodeChallenge = z.infer<typeof loginCodeChallengeSchema>;
+
 /** Guest login, step 2: send the code back with the id of the request it belongs to. */
 export const verifyLoginCodeSchema = z.object({
   challengeId: z.uuid(),

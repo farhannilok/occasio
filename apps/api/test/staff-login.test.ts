@@ -3,21 +3,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Database } from "@/database/database.js";
 import { organizations, staffMembers } from "@/database/schema.js";
 import { hashPassword } from "@/login/password-hash.js";
-import { startApi, TEST_ROOT_DOMAIN } from "./start-api.js";
+import { readCookie, startApi, TEST_ROOT_DOMAIN, type Visit } from "./start-api.js";
 import { TEST_ENV } from "./test-services.js";
 
 const PASSWORD = "blue-mango-42";
 const PHONE = "+8801811000001";
 const EMAIL = "rahim@lake.test";
 const WRONG = { code: "CREDENTIALS_INCORRECT" };
-
-interface Visit {
-  site?: string;
-  origin?: string | null;
-  cookie?: string;
-  ip?: string;
-  body?: object;
-}
 
 describe("staff login", () => {
   const database = new Database(TEST_ENV);
@@ -50,28 +42,11 @@ describe("staff login", () => {
     await database.onApplicationShutdown();
   });
 
-  function send(method: string, path: string, visit: Visit = {}) {
-    const address = `${visit.site ?? "lake"}.${TEST_ROOT_DOMAIN}`;
-    const origin = visit.origin === undefined ? `https://${address}` : visit.origin;
-    return fetch(`${api.url}${path}`, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        "X-Forwarded-Host": address,
-        "X-Forwarded-For": visit.ip ?? "203.0.113.1",
-        ...(origin && { Origin: origin }),
-        ...(visit.cookie && { Cookie: visit.cookie }),
-      },
-      body: visit.body && JSON.stringify(visit.body),
-    });
-  }
-
-  const logIn = (identifier: string, password = PASSWORD, visit: Visit = {}) =>
-    send("POST", "/staff/login", { ...visit, body: { identifier, password } });
+  const logIn = (identifier: string, password = PASSWORD, visit: Partial<Visit> = {}) =>
+    api.send("POST", "/staff/login", { site: "lake", ...visit, body: { identifier, password } });
 
   async function logInForCookie(): Promise<string> {
-    const response = await logIn(PHONE);
-    return response.headers.get("set-cookie")?.split(";")[0] ?? "";
+    return readCookie(await logIn(PHONE));
   }
 
   it.each([PHONE, "০১৮১১-০০০০০১", "Rahim@Lake.test"])(
@@ -118,21 +93,21 @@ describe("staff login", () => {
 
   it("remembers who is logged in, until they log out", async () => {
     const cookie = await logInForCookie();
-    const me = await send("GET", "/staff/me", { cookie });
+    const me = await api.send("GET", "/staff/me", { site: "lake", cookie });
     expect(await me.json()).toMatchObject({ name: "Rahim" });
 
-    expect((await send("POST", "/staff/logout", { cookie })).status).toBe(204);
+    expect((await api.send("POST", "/staff/logout", { site: "lake", cookie })).status).toBe(204);
     // The old cookie is dead on the server, not just forgotten by the browser.
-    expect((await send("GET", "/staff/me", { cookie })).status).toBe(401);
+    expect((await api.send("GET", "/staff/me", { site: "lake", cookie })).status).toBe(401);
   });
 
   it("does not accept a login from another organization", async () => {
     const cookie = await logInForCookie();
-    expect((await send("GET", "/staff/me", { cookie, site: "hill" })).status).toBe(401);
+    expect((await api.send("GET", "/staff/me", { cookie, site: "hill" })).status).toBe(401);
   });
 
   it.each([undefined, "occasio_staff=made-up"])("refuses the cookie %s", async (cookie) => {
-    const response = await send("GET", "/staff/me", { cookie });
+    const response = await api.send("GET", "/staff/me", { site: "lake", cookie });
     expect(await response.json()).toEqual({ code: "UNAUTHENTICATED" });
   });
 
@@ -146,7 +121,7 @@ describe("staff login", () => {
   it.each([{}, { identifier: PHONE }, { identifier: { $ne: null }, password: PASSWORD }])(
     "refuses the malformed login %j",
     async (body) => {
-      expect((await send("POST", "/staff/login", { body })).status).toBe(400);
+      expect((await api.send("POST", "/staff/login", { site: "lake", body })).status).toBe(400);
     },
   );
 
@@ -159,7 +134,7 @@ describe("staff login", () => {
     await database.forOrganization(lake?.id ?? "", (transaction) =>
       transaction.update(staffMembers).set({ isActive: false }),
     );
-    expect((await send("GET", "/staff/me", { cookie })).status).toBe(401);
+    expect((await api.send("GET", "/staff/me", { site: "lake", cookie })).status).toBe(401);
     expect(await (await logIn(PHONE)).json()).toEqual(WRONG);
   });
 });

@@ -29,8 +29,8 @@ never see another organization's data.
 | API skeleton                      | `apps/api`              | Ready   |
 | Organization tables and isolation | `apps/api`              | Ready   |
 | Staff login                       | `apps/api`              | Ready   |
-| Guest login                       | `apps/api`              | Next    |
-| Shared screen components          | `packages/shared-ui`    | Planned |
+| Guest login                       | `apps/api`              | Ready   |
+| Shared screen components          | `packages/shared-ui`    | Next    |
 | Guest and organization screens    | `apps/tenant-portal`    | Planned |
 | Occasio team screens              | `apps/master-admin`     | Planned |
 | Public website                    | `apps/marketing`        | Planned |

@@ -61,6 +61,27 @@ export const organizations = pgTable(
   () => isolationPolicies(sql`id`),
 );
 
+export const guests = pgTable(
+  "guests",
+  {
+    id,
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id),
+    phone: text("phone").notNull(),
+    /** Saved only after the guest proves it is theirs, because it can be used to log in. */
+    email: text("email"),
+    name: text("name"),
+    createdAt,
+  },
+  (table) => [
+    // One person has a separate account in each organization.
+    unique().on(table.organizationId, table.phone),
+    unique().on(table.organizationId, table.email),
+    ...isolationPolicies(sql`organization_id`),
+  ],
+);
+
 export const staffRole = pgEnum("staff_role", staffRoleSchema.enum);
 
 export const staffMembers = pgTable(

@@ -15,6 +15,7 @@
     "services:up": "docker compose -f infrastructure/docker/compose.dev.yml up --detach --wait",
     "services:down": "docker compose -f infrastructure/docker/compose.dev.yml down",
     "db:migrate": "turbo run build --filter=@occasio/api && pnpm --filter @occasio/api db:migrate",
+    "db:seed": "turbo run build --filter=@occasio/api && pnpm --filter @occasio/api db:seed",
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "prepare": "husky"

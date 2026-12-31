@@ -8,11 +8,13 @@ const attempt: LoginAttempt = {
   identifier: "+8801711223344",
   ip: "203.0.113.7",
 };
+/** Emptied before every test, so it must not be the one other tests are using. */
+const EMPTIED_REDIS_URL = "redis://127.0.0.1:6390/2";
 const LOCKED = "ACCOUNT_LOCKED";
 const WRONG = "CREDENTIALS_INCORRECT";
 
 describe("LoginLock", () => {
-  const redis = new RedisConnection(TEST_ENV);
+  const redis = new RedisConnection({ ...TEST_ENV, REDIS_URL: EMPTIED_REDIS_URL });
   const loginLock = new LoginLock(redis);
 
   beforeEach(() => redis.flushdb());

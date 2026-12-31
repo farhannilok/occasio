@@ -11,7 +11,7 @@ import { ENV, type Env } from "@/config/env.js";
 import { Database } from "@/database/database.js";
 import { ApiException } from "@/errors/api-exception.js";
 
-type OrganizationRequest = Request & { organizationId: string };
+export type OrganizationRequest = Request & { organizationId: string };
 
 /**
  * Works out the organization from the web address, never from anything the visitor

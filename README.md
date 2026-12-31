@@ -28,7 +28,8 @@ never see another organization's data.
 | Local database, Redis and storage | `infrastructure/docker` | Ready   |
 | API skeleton                      | `apps/api`              | Ready   |
 | Organization tables and isolation | `apps/api`              | Ready   |
-| Guest and staff login             | `apps/api`              | Next    |
+| Staff login                       | `apps/api`              | Ready   |
+| Guest login                       | `apps/api`              | Next    |
 | Shared screen components          | `packages/shared-ui`    | Planned |
 | Guest and organization screens    | `apps/tenant-portal`    | Planned |
 | Occasio team screens              | `apps/master-admin`     | Planned |
@@ -44,22 +45,24 @@ pnpm install
 cp apps/api/.env.example apps/api/.env
 pnpm services:up
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
 The API then answers at <http://localhost:4000/api/health>.
 
-| Command              | What it does                                        |
-| -------------------- | --------------------------------------------------- |
-| `pnpm dev`           | Runs everything and restarts it when a file changes |
-| `pnpm build`         | Builds every package                                |
-| `pnpm test`          | Runs all tests (needs `pnpm services:up`)           |
-| `pnpm typecheck`     | Checks types                                        |
-| `pnpm services:up`   | Starts the local database, Redis and file storage   |
-| `pnpm services:down` | Stops them and keeps their data                     |
-| `pnpm db:migrate`    | Brings the local database up to date                |
-| `pnpm check`         | Checks formatting, linting and naming               |
-| `pnpm check:fix`     | Fixes what it safely can                            |
+| Command              | What it does                                            |
+| -------------------- | ------------------------------------------------------- |
+| `pnpm dev`           | Runs everything and restarts it when a file changes     |
+| `pnpm build`         | Builds every package                                    |
+| `pnpm test`          | Runs all tests (needs `pnpm services:up`)               |
+| `pnpm typecheck`     | Checks types                                            |
+| `pnpm services:up`   | Starts the local database, Redis and file storage       |
+| `pnpm services:down` | Stops them and keeps their data                         |
+| `pnpm db:migrate`    | Brings the local database up to date                    |
+| `pnpm db:seed`       | Adds the sample organizations `adsn` and `green-school` |
+| `pnpm check`         | Checks formatting, linting and naming                   |
+| `pnpm check:fix`     | Fixes what it safely can                                |
 
 ## Rules the project keeps
 

@@ -12,7 +12,7 @@ export function SiteFooter({ organization, locale }: SiteFooterProps) {
   const { contactPhone, contactEmail } = organization;
 
   return (
-    <footer className="border-t bg-muted">
+    <footer className="print:hidden border-t bg-muted">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-8 text-sm sm:px-6">
         {(contactPhone || contactEmail) && (
           <address className="grid gap-1 not-italic">

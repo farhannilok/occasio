@@ -12,7 +12,7 @@ export interface SentCode {
 }
 
 /** Two steps: ask for a code, then enter it. */
-export function LoginForm() {
+export function LoginForm({ nextPath }: { nextPath: string }) {
   const [sentCode, setSentCode] = useState<SentCode | null>(null);
 
   return (
@@ -22,6 +22,7 @@ export function LoginForm() {
           // A new code starts this step afresh, with empty boxes and a new clock.
           key={sentCode.challenge.challengeId}
           sentCode={sentCode}
+          nextPath={nextPath}
           onSentAgain={setSentCode}
           onChangeIdentifier={() => setSentCode(null)}
         />

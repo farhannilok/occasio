@@ -5,9 +5,9 @@ import { Button, Card } from "@occasio/ui";
 import { ImageUp, Trash2 } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { OrganizationLogo } from "@/components/organization-logo";
+import { SaveResult } from "@/form/save-result";
+import { useSave } from "@/form/use-save";
 import { useLocale } from "@/locale/locale-provider";
-import { SaveResult } from "./save-result";
-import { useSave } from "./use-save";
 
 export function LogoPanel({ organization }: { organization: Organization }) {
   const { messages } = useLocale();

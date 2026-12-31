@@ -16,11 +16,13 @@ const SECONDS_BEFORE_SENDING_AGAIN = 60;
 
 interface CodeStepProps {
   sentCode: SentCode;
+  /** Where to go after logging in. */
+  nextPath: string;
   onSentAgain: (sentCode: SentCode) => void;
   onChangeIdentifier: () => void;
 }
 
-export function CodeStep({ sentCode, onSentAgain, onChangeIdentifier }: CodeStepProps) {
+export function CodeStep({ sentCode, nextPath, onSentAgain, onChangeIdentifier }: CodeStepProps) {
   const router = useRouter();
   const { locale, messages } = useLocale();
   const { identifier, challenge } = sentCode;
@@ -40,7 +42,7 @@ export function CodeStep({ sentCode, onSentAgain, onChangeIdentifier }: CodeStep
         return;
       }
       startChecking(() => {
-        router.replace("/");
+        router.replace(nextPath);
         router.refresh();
       });
     });

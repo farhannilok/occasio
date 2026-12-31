@@ -12,10 +12,18 @@ import { Button, Card, TextAreaField, TextField } from "@occasio/ui";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { DateTimeField } from "@/components/date-time-field";
+import { findInvalidFields } from "@/form/find-invalid-fields";
+import { SaveResult } from "@/form/save-result";
+import { useSave } from "@/form/use-save";
 import { useLocale } from "@/locale/locale-provider";
-import { findInvalidFields } from "./find-invalid-fields";
-import { SaveResult } from "./save-result";
-import { useSave } from "./use-save";
+
+const REQUIRED_FIELDS = new Set<keyof EventDetails>([
+  "titleBn",
+  "titleEn",
+  "startsAt",
+  "endsAt",
+  "slug",
+]);
 
 /** Creates a new event, or edits the one it is given. */
 export function EventForm({ event }: { event?: EventWithTickets }) {
@@ -62,6 +70,7 @@ export function EventForm({ event }: { event?: EventWithTickets }) {
     name,
     label,
     defaultValue: event?.[name],
+    required: REQUIRED_FIELDS.has(name),
     error: invalidFields.includes(name) ? error : undefined,
   });
   const describeMoment = (name: "startsAt" | "endsAt", label: string, error?: string) => ({
@@ -90,6 +99,7 @@ export function EventForm({ event }: { event?: EventWithTickets }) {
           {!event && (
             <DateTimeField
               name="registrationClosesAt"
+              required
               label={messages.event.lastMoment}
               hint={texts.dhakaTime}
               error={

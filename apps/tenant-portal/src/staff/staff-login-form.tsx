@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
 import { sendToApi } from "@/api/browser";
 import { useApiError } from "@/api/use-api-error";
+import { findInvalidFields } from "@/form/find-invalid-fields";
 import { useLocale } from "@/locale/locale-provider";
-import { findInvalidFields } from "./find-invalid-fields";
 
 export function StaffLoginForm() {
   const router = useRouter();
@@ -48,6 +48,7 @@ export function StaffLoginForm() {
         </div>
         <TextField
           name="identifier"
+          required
           label={messages.staff.identifier}
           autoComplete="username"
           error={
@@ -56,6 +57,7 @@ export function StaffLoginForm() {
         />
         <PasswordField
           name="password"
+          required
           label={messages.staff.password}
           showLabel={messages.staff.showPassword}
           hideLabel={messages.staff.hidePassword}

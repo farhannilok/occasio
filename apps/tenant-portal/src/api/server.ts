@@ -9,10 +9,14 @@ import {
   guestProfileSchema,
   type Organization,
   organizationSchema,
+  type Registration,
+  registrationSchema,
 } from "@occasio/contracts";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import { loginPathFor } from "@/login/next-path";
 import { API_URL } from "./api-url";
 
 /** Asks the API on the visitor's behalf, passing on who they are and which site they see. */
@@ -58,3 +62,25 @@ export const readEvent = cache(async (slug: string): Promise<EventWithTickets | 
   if (!response.ok) throw new Error(`Could not read the event: ${response.status}`);
   return eventWithTicketsSchema.parse(await response.json());
 });
+
+/** Sends a visitor who is not logged in to the login page, and back here afterwards. */
+export async function requireGuest(currentPath: string): Promise<GuestProfile> {
+  return (await readGuest()) ?? redirect(loginPathFor(currentPath));
+}
+
+/** The registrations of the logged-in guest. Empty when nobody is logged in. */
+export async function readRegistrations(): Promise<Registration[]> {
+  if (!(await readGuest())) return [];
+  const response = await readFromApi("/registrations");
+  if (!response.ok) throw new Error(`Could not read the registrations: ${response.status}`);
+  return z.array(registrationSchema).parse(await response.json());
+}
+
+/** Null when this guest has no such registration. */
+export async function readRegistration(registrationId: string): Promise<Registration | null> {
+  if (!z.uuid().safeParse(registrationId).success) return null;
+  const response = await readFromApi(`/registrations/${registrationId}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not read the registration: ${response.status}`);
+  return registrationSchema.parse(await response.json());
+}

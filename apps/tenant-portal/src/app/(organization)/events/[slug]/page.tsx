@@ -1,14 +1,16 @@
-import type { EventWithTickets, TicketType } from "@occasio/contracts";
+import type { EventWithTickets, OfferedTicketType } from "@occasio/contracts";
 import { formatDate, formatTaka, formatTime, getMessages, type Locale } from "@occasio/i18n";
-import { Card } from "@occasio/ui";
+import { Button, Card } from "@occasio/ui";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { readEvent } from "@/api/server";
+import { readEvent, readRegistrations } from "@/api/server";
 import { readEventStage } from "@/event/event-stage";
 import { RegistrationCountdown } from "@/event/registration-countdown";
 import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
+import { readRegistrationStage } from "@/registration/registration-stage";
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const event = await readEvent((await params).slug);
@@ -110,11 +112,44 @@ function RegistrationPanel({ event, locale }: { event: EventWithTickets; locale:
           </p>
         </>
       )}
+      <RegistrationLink event={event} isOpen={stage === "registrationOpen"} locale={locale} />
     </Card>
   );
 }
 
-function TicketTypeRow({ ticketType, locale }: { ticketType: TicketType; locale: Locale }) {
+interface RegistrationLinkProps {
+  event: EventWithTickets;
+  isOpen: boolean;
+  locale: Locale;
+}
+
+/** The next step for this visitor: register, finish paying, or see their ticket. */
+async function RegistrationLink({ event, isOpen, locale }: RegistrationLinkProps) {
+  const texts = getMessages(locale).registration;
+  const registration = (await readRegistrations()).find((own) => own.event.slug === event.slug);
+  const stage = registration && readRegistrationStage(registration);
+
+  if (registration && stage !== "expired") {
+    return (
+      <Button asChild size="lg" variant={stage === "confirmed" ? "default" : "highlight"}>
+        <Link href={`/registrations/${registration.id}`}>
+          {stage === "confirmed" ? texts.viewTicket : texts.completePayment}
+        </Link>
+      </Button>
+    );
+  }
+  if (!isOpen) return null;
+  if (event.ticketTypes.every((ticketType) => ticketType.isSoldOut)) {
+    return <p className="font-medium">{texts.allSoldOut}</p>;
+  }
+  return (
+    <Button asChild size="lg" variant="highlight">
+      <Link href={`/events/${event.slug}/register`}>{texts.register}</Link>
+    </Button>
+  );
+}
+
+function TicketTypeRow({ ticketType, locale }: { ticketType: OfferedTicketType; locale: Locale }) {
   const { pricePaisa } = ticketType;
   return (
     <li className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
@@ -125,7 +160,9 @@ function TicketTypeRow({ ticketType, locale }: { ticketType: TicketType; locale:
         </p>
       </div>
       <span className="shrink-0 text-lg font-semibold text-primary">
-        {pricePaisa === 0 ? getMessages(locale).event.free : formatTaka(pricePaisa, locale)}
+        {ticketType.isSoldOut && getMessages(locale).registration.soldOut}
+        {!ticketType.isSoldOut &&
+          (pricePaisa === 0 ? getMessages(locale).event.free : formatTaka(pricePaisa, locale))}
       </span>
     </li>
   );

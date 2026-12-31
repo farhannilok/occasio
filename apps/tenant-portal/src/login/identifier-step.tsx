@@ -37,6 +37,7 @@ export function IdentifierStep({ onSent }: { onSent: (sentCode: SentCode) => voi
       </div>
       <TextField
         name="identifier"
+        required
         label={messages.login.identifier}
         hint={messages.login.identifierHint}
         error={isInvalid ? messages.login.identifierInvalid : apiError.message}

@@ -30,3 +30,7 @@ follow [Semantic Versioning](https://semver.org).
 - Collapsible sidebar and a settings page in the staff area.
 - Spinners on buttons that send something, and skeletons while pages load.
 - Dates are chosen from a calendar, with Bangla names and digits.
+- Registration that keeps a place for 15 minutes while the guest pays, and never oversells.
+- Demo payments, refused in production, that follow the steps of a real payment company.
+- Entry ticket with a QR code, for the screen and for paper, and a list of a guest's tickets.
+- A star on the label of every required field.

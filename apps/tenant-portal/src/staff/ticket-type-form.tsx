@@ -7,10 +7,10 @@ import {
 } from "@occasio/contracts";
 import { Button, CheckboxField, TextField } from "@occasio/ui";
 import { type FormEvent, useState } from "react";
+import { findInvalidFields } from "@/form/find-invalid-fields";
+import { SaveResult } from "@/form/save-result";
+import { useSave } from "@/form/use-save";
 import { useLocale } from "@/locale/locale-provider";
-import { findInvalidFields } from "./find-invalid-fields";
-import { SaveResult } from "./save-result";
-import { useSave } from "./use-save";
 
 const PAISA_PER_TAKA = 100;
 
@@ -53,8 +53,16 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
   return (
     <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-5">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <TextField {...describe("nameBn", texts.ticketNameBn)} defaultValue={ticketType?.nameBn} />
-        <TextField {...describe("nameEn", texts.ticketNameEn)} defaultValue={ticketType?.nameEn} />
+        <TextField
+          {...describe("nameBn", texts.ticketNameBn)}
+          required
+          defaultValue={ticketType?.nameBn}
+        />
+        <TextField
+          {...describe("nameEn", texts.ticketNameEn)}
+          required
+          defaultValue={ticketType?.nameEn}
+        />
         <TextField
           {...describe("descriptionBn", texts.ticketDescriptionBn)}
           defaultValue={ticketType?.descriptionBn}
@@ -65,6 +73,7 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
         />
         <TextField
           {...describe("pricePaisa", texts.price)}
+          required
           type="number"
           inputMode="decimal"
           min={0}
@@ -74,6 +83,7 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
         />
         <TextField
           {...describe("capacity", texts.capacity)}
+          required
           type="number"
           inputMode="numeric"
           min={1}

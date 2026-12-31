@@ -14,3 +14,4 @@ follow [Semantic Versioning](https://semver.org).
 - Local Postgres, Redis and file storage, with separate database accounts for each job.
 - API skeleton that refuses to start in production while demo shortcuts are on.
 - Organization and staff tables, kept apart by row-level security in the database.
+- Each organization opens at its own web address. Unknown and suspended ones open nothing.

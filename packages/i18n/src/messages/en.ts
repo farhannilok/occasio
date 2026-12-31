@@ -31,6 +31,7 @@ export const en: Messages = {
     FORBIDDEN: "You do not have permission to do this.",
     INTERNAL_ERROR: "Something went wrong on our side. Please try again shortly.",
     NOT_FOUND: "We could not find what you are looking for.",
+    ORGANIZATION_UNAVAILABLE: "Nothing is available at this address. Please check it again.",
     TOO_MANY_REQUESTS: "Too many tries in a short time. Try again in {time}.",
     UNAUTHENTICATED: "Please log in to continue.",
     VALIDATION_FAILED: "Some details are not right. Please check them and try again.",

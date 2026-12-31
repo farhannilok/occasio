@@ -15,6 +15,13 @@
       "when": 1798707917387,
       "tag": "0001_organization_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798709171245,
+      "tag": "0002_find_active_organization",
+      "breakpoints": true
     }
   ]
 }

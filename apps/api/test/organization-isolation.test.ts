@@ -1,17 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { readEnv } from "@/config/env.js";
-import { Database } from "@/database/database.js";
 import { organizations, staffMembers } from "@/database/schema.js";
-import { TEST_DATABASE } from "./test-database.js";
+import { openTestDatabase } from "./test-database.js";
 
-const database = new Database(
-  readEnv({
-    APP_ENV: "development",
-    DATABASE_APP_URL: TEST_DATABASE.appUrl,
-    DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
-  }),
-);
+const database = openTestDatabase();
 
 function newStaffMember(organizationId: string) {
   return {

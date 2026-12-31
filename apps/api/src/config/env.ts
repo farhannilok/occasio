@@ -7,6 +7,8 @@ const envSchema = z
     APP_ENV: z.enum(["development", "demo", "production"]),
     HOST: z.string().default("127.0.0.1"),
     PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    /** Organizations live one level below this: adsn.occasio.io when it is occasio.io. */
+    ROOT_DOMAIN: z.string().min(1),
     DATABASE_APP_URL: z.url(),
     DATABASE_PLATFORM_URL: z.url(),
     DEMO_PAYMENTS: z.stringbool().default(false),

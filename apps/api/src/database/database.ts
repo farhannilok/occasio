@@ -33,6 +33,14 @@ export class Database implements OnApplicationShutdown {
     });
   }
 
+  /** Returns null for an unknown slug and for a suspended organization alike. */
+  async findActiveOrganizationId(slug: string): Promise<string | null> {
+    const result = await drizzle(this.appPool).execute<{ id: string | null }>(
+      sql`select find_active_organization_id(${slug}) as id`,
+    );
+    return result.rows[0]?.id ?? null;
+  }
+
   /** For the master admin only. Reaches every organization. */
   forPlatform<Result>(work: Work<Result>): Promise<Result> {
     return drizzle(this.platformPool).transaction(work);

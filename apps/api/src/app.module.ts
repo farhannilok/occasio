@@ -4,9 +4,10 @@ import { ENV, readEnv } from "@/config/env.js";
 import { Database } from "@/database/database.js";
 import { ApiExceptionFilter } from "@/errors/api-exception.filter.js";
 import { HealthController } from "@/health/health.controller.js";
+import { OrganizationController } from "@/organization/organization.controller.js";
 
 @Module({
-  controllers: [HealthController],
+  controllers: [HealthController, OrganizationController],
   providers: [
     { provide: ENV, useFactory: () => readEnv(process.env) },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

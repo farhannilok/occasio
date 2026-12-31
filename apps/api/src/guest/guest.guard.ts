@@ -26,7 +26,7 @@ export class GuestGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<GuestRequest>();
     const session = await this.sessions.read("guest", request);
     const guest =
-      session && (await this.guestService.findById(session.organizationId, session.personId));
+      session && (await this.guestService.findById(request.organizationId, session.personId));
     if (!guest) throw new ApiException("UNAUTHENTICATED");
     request.guest = guest;
     return true;

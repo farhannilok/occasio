@@ -23,8 +23,9 @@ import type { Request, Response } from "express";
 import { ZodPipe } from "@/http/zod-pipe.js";
 import { LoginLock } from "@/login/login-lock.js";
 import { Sessions } from "@/login/sessions.js";
+import { WorksWithTemporaryPassword } from "@/login/temporary-password.js";
 import { OrganizationGuard, OrganizationId } from "@/organization/organization.guard.js";
-import { CurrentStaff, StaffGuard, WorksWithTemporaryPassword } from "./staff.guard.js";
+import { CurrentStaff, StaffGuard } from "./staff.guard.js";
 import { type StaffLogin, StaffService } from "./staff.service.js";
 
 @Controller("staff")

@@ -7,10 +7,12 @@ import { RedisConnection } from "@/redis/redis-connection.js";
 
 const HOUR = 60 * 60;
 
-/** Staff and guests have separate sessions, so one can never pass for the other. */
+/** Everyone has their own kind of session, so one can never pass for another. */
 const SESSION_SECONDS = {
   // Long enough for a full event day, short enough that a forgotten computer logs out.
   staff: 12 * HOUR,
+  // Reaches every organization, so it should not stay open overnight.
+  platform: 4 * HOUR,
   // Guests come back weeks later to show their ticket.
   guest: 30 * 24 * HOUR,
 };
@@ -18,8 +20,9 @@ type SessionKind = keyof typeof SESSION_SECONDS;
 
 const sessionSchema = z.object({
   personId: z.uuid(),
-  organizationId: z.uuid(),
-  /** Staff only. The login ends once their account has a higher one. */
+  /** Null for the Occasio team, who belong to none. */
+  organizationId: z.uuid().nullable(),
+  /** Not used for guests. The login ends once their account has a higher one. */
   loginVersion: z.number().int().default(1),
 });
 type Session = z.infer<typeof sessionSchema>;
@@ -53,14 +56,15 @@ export class Sessions {
   /** Null when there is no login, or when it belongs to another organization. */
   async read(
     kind: SessionKind,
-    request: Request & { organizationId: string },
+    request: Request & { organizationId?: string },
   ): Promise<Session | null> {
     const token = this.readToken(kind, request);
     const stored = token && (await this.redis.get(redisKey(kind, token)));
     if (!stored) return null;
 
     const session = sessionSchema.safeParse(JSON.parse(stored)).data;
-    return session?.organizationId === request.organizationId ? session : null;
+    if (!session) return null;
+    return session.organizationId === (request.organizationId ?? null) ? session : null;
   }
 
   async end(kind: SessionKind, request: Request, response: Response): Promise<void> {

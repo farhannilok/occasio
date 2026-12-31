@@ -25,6 +25,10 @@ import { OrganizationService } from "@/organization/organization.service.js";
 import { StaffOrganizationController } from "@/organization/staff-organization.controller.js";
 import { DemoPaymentController } from "@/payment/demo-payment.controller.js";
 import { PaymentService } from "@/payment/payment.service.js";
+import { PlatformAdminController } from "@/platform/platform-admin.controller.js";
+import { PlatformAdminService } from "@/platform/platform-admin.service.js";
+import { PlatformOrganizationController } from "@/platform/platform-organization.controller.js";
+import { PlatformOrganizationService } from "@/platform/platform-organization.service.js";
 import { RedisConnection } from "@/redis/redis-connection.js";
 import { GuestListService } from "@/registration/guest-list.service.js";
 import { RegistrationController } from "@/registration/registration.controller.js";
@@ -53,6 +57,8 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     StatisticsController,
     GateController,
     DemoPaymentController,
+    PlatformAdminController,
+    PlatformOrganizationController,
   ],
   providers: [
     { provide: ENV, useFactory: () => readEnv(process.env) },
@@ -77,6 +83,8 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     PaymentService,
     ImageStorage,
     OrganizationService,
+    PlatformAdminService,
+    PlatformOrganizationService,
   ],
 })
 export class AppModule {}

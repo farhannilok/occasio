@@ -2,7 +2,7 @@ import { DEFAULT_PERMISSIONS, newPasswordSchema } from "@occasio/contracts";
 import { eq, inArray } from "drizzle-orm";
 import { readEnv } from "@/config/env.js";
 import { Database } from "@/database/database.js";
-import { organizations, staffMembers } from "@/database/schema.js";
+import { organizations, platformAdmins, staffMembers } from "@/database/schema.js";
 import { EventService } from "@/event/event.service.js";
 import { hashPassword } from "@/login/password-hash.js";
 
@@ -42,6 +42,9 @@ const SAMPLE_ORGANIZATIONS = [
 ] as const;
 
 const SAMPLE_OWNER_PHONES = SAMPLE_ORGANIZATIONS.map(({ staff }) => staff[0].phone);
+
+/** For the master admin at admin.localhost. */
+const SAMPLE_PLATFORM_ADMIN = { name: "Occasio Admin", email: "admin@occasio.test" };
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
@@ -112,6 +115,10 @@ await database.forPlatform(async (transaction) => {
     }));
     await transaction.insert(staffMembers).values(rows).onConflictDoNothing();
   }
+  await transaction
+    .insert(platformAdmins)
+    .values({ ...SAMPLE_PLATFORM_ADMIN, passwordHash, mustChangePassword: false })
+    .onConflictDoNothing();
 });
 
 // Goes through the same service as the staff screens, so the same rules apply.

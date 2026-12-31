@@ -2,6 +2,7 @@ import {
   clothingSizeSchema,
   eventStatusSchema,
   type Goody,
+  organizationStatusSchema,
   type Permission,
   paymentMethodSchema,
   type RequestedDetails,
@@ -58,7 +59,7 @@ function isolationPolicies(organizationId: SQL) {
 const id = uuid("id").primaryKey().defaultRandom();
 const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-export const organizationStatus = pgEnum("organization_status", ["active", "suspended"]);
+export const organizationStatus = pgEnum("organization_status", organizationStatusSchema.enum);
 
 export const organizations = pgTable(
   "organizations",
@@ -135,6 +136,7 @@ export const staffMembers = pgTable(
     // The same person may work for two organizations, but only once in each.
     unique().on(table.organizationId, table.phone),
     unique().on(table.organizationId, table.email),
+    uniqueIndex("staff_members_one_owner").on(table.organizationId).where(sql`role = 'owner'`),
     ...isolationPolicies(sql`organization_id`),
   ],
 );
@@ -369,4 +371,46 @@ export const activityLog = pgTable(
     index().on(table.organizationId, table.createdAt),
     ...isolationPolicies(sql`organization_id`),
   ],
+);
+
+/** Only the platform's database account has any access, so organizations cannot see it. */
+const platformOnlyPolicy = () =>
+  pgPolicy("platform_reaches_all_rows", {
+    to: platformRole,
+    using: sql`true`,
+    withCheck: sql`true`,
+  });
+
+/** The Occasio team. There is no page to sign up: see create-platform-admin.ts. */
+export const platformAdmins = pgTable(
+  "platform_admins",
+  {
+    id,
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    passwordHash: text("password_hash").notNull(),
+    mustChangePassword: boolean("must_change_password").notNull().default(true),
+    /** Counting up ends every open login of this person. */
+    loginVersion: integer("login_version").notNull().default(1),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt,
+  },
+  () => [platformOnlyPolicy()],
+);
+
+/** What the Occasio team did. An organization's own log stays with the organization. */
+export const platformActivityLog = pgTable(
+  "platform_activity_log",
+  {
+    id,
+    adminId: uuid("admin_id")
+      .notNull()
+      .references(() => platformAdmins.id),
+    action: text("action").notNull(),
+    /** Empty when it was not about an organization. */
+    organizationId: uuid("organization_id").references(() => organizations.id),
+    details: jsonb("details").notNull(),
+    createdAt,
+  },
+  (table) => [index().on(table.createdAt), platformOnlyPolicy()],
 );

@@ -3,6 +3,7 @@
 import { type StaffMember, temporaryPasswordSchema } from "@occasio/contracts";
 import { Button, Card } from "@occasio/ui";
 import {
+  ActionRow,
   ConfirmButton,
   SaveResult,
   TemporaryPasswordPanel,
@@ -10,7 +11,7 @@ import {
   useSave,
 } from "@occasio/web";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 type Action = "unlock" | "password" | "status";
 
@@ -61,7 +62,7 @@ export function AccessPanel({ member }: { member: StaffMember }) {
     <Card className="grid grid-cols-1 gap-5">
       <h2 className="text-lg font-semibold">{texts.access}</h2>
       {member.isLoginLocked && (
-        <Row hint={texts.lockedHint}>
+        <ActionRow hint={texts.lockedHint}>
           <Button
             onClick={() => {
               setPressed("unlock");
@@ -71,11 +72,11 @@ export function AccessPanel({ member }: { member: StaffMember }) {
           >
             {texts.unlock}
           </Button>
-        </Row>
+        </ActionRow>
       )}
       {member.canBeManaged && (
         <>
-          <Row hint={texts.resetPasswordHint}>
+          <ActionRow hint={texts.resetPasswordHint}>
             <ConfirmButton
               variant="outline"
               label={texts.resetPassword}
@@ -84,9 +85,9 @@ export function AccessPanel({ member }: { member: StaffMember }) {
               onConfirm={resetPassword}
               {...describe("password")}
             />
-          </Row>
+          </ActionRow>
           {member.isActive ? (
-            <Row hint={texts.switchOffHint}>
+            <ActionRow hint={texts.switchOffHint}>
               <ConfirmButton
                 variant="destructive"
                 label={texts.switchOff}
@@ -95,26 +96,17 @@ export function AccessPanel({ member }: { member: StaffMember }) {
                 onConfirm={() => setActive(false)}
                 {...describe("status")}
               />
-            </Row>
+            </ActionRow>
           ) : (
-            <Row hint={texts.switchOnHint}>
+            <ActionRow hint={texts.switchOnHint}>
               <Button onClick={() => setActive(true)} {...describe("status")}>
                 {texts.switchOn}
               </Button>
-            </Row>
+            </ActionRow>
           )}
         </>
       )}
       <SaveResult isSaved={isSaved} errorMessage={errorMessage} />
     </Card>
-  );
-}
-
-function Row({ hint, children }: { hint: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-      <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">{hint}</p>
-      {children}
-    </div>
   );
 }

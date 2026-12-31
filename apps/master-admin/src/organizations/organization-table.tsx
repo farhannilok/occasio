@@ -2,12 +2,14 @@ import type { ListedOrganization } from "@occasio/contracts";
 import { formatNumber, formatShortDate, getMessages, type Locale } from "@occasio/i18n";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@occasio/ui";
 import { chooseText, SortableHead } from "@occasio/web";
-import { ExternalLink, Inbox } from "lucide-react";
+import { Inbox } from "lucide-react";
+import Link from "next/link";
 import {
   ORGANIZATIONS_PATH,
   type OrganizationListQuery,
   type OrganizationSort,
 } from "./organization-list-query";
+import { SiteLink } from "./site-link";
 import { StatusBadge } from "./status-badge";
 
 const COLUMN_COUNT = 7;
@@ -74,23 +76,22 @@ export function OrganizationTable({
             </TableRow>
           )}
           {organizations.map((organization, index) => (
-            <TableRow key={organization.id}>
+            // The link is stretched over the row, so the whole row can be pressed.
+            <TableRow key={organization.id} className="relative">
               <TableCell className="text-right text-muted-foreground">
                 {formatNumber(index + 1, locale)}
               </TableCell>
               <TableCell className="whitespace-normal">
-                <span className="block font-medium wrap-anywhere">
-                  {chooseText(locale, organization.nameBn, organization.nameEn)}
-                </span>
-                <a
-                  href={`//${organization.slug}.${siteDomain}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-muted-foreground wrap-anywhere hover:text-foreground"
+                <Link
+                  href={`${ORGANIZATIONS_PATH}/${organization.id}`}
+                  className="block font-medium wrap-anywhere after:absolute after:inset-0"
                 >
-                  {organization.slug}.{siteDomain}
-                  <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
-                </a>
+                  {chooseText(locale, organization.nameBn, organization.nameEn)}
+                </Link>
+                <SiteLink
+                  address={`${organization.slug}.${siteDomain}`}
+                  className="relative z-10 text-muted-foreground hover:text-foreground"
+                />
               </TableCell>
               <TableCell className="hidden lg:table-cell">{organization.ownerName}</TableCell>
               <TableCell className="hidden text-right md:table-cell">

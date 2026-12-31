@@ -10,10 +10,12 @@ import {
   sortOrganizations,
 } from "@/organizations/organization-list-query";
 import { OrganizationTable } from "@/organizations/organization-table";
+import { TotalFigures } from "@/organizations/total-figures";
 
 export default async function OrganizationsPage({ searchParams }: PageProps<"/organizations">) {
   await requireAdmin();
   const query = organizationListQuerySchema.parse(await searchParams);
+  const organizations = await readOrganizations();
   const locale = await readLocale();
   const texts = getMessages(locale).platform;
 
@@ -31,8 +33,9 @@ export default async function OrganizationsPage({ searchParams }: PageProps<"/or
           </Link>
         </Button>
       </header>
+      <TotalFigures organizations={organizations} locale={locale} />
       <OrganizationTable
-        organizations={sortOrganizations(await readOrganizations(), query, locale)}
+        organizations={sortOrganizations(organizations, query, locale)}
         query={query}
         siteDomain={await readSiteDomain()}
         locale={locale}

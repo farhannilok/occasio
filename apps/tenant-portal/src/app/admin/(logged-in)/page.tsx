@@ -1,5 +1,5 @@
 import { fillMessage, formatNumber, formatTaka, getMessages } from "@occasio/i18n";
-import { chooseText } from "@occasio/web";
+import { chooseText, Figure } from "@occasio/web";
 import { readLocale } from "@occasio/web/server";
 import { ChartColumn, CircleCheck, Clock, Users, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -8,7 +8,6 @@ import { BarList } from "@/dashboard/bar-list";
 import { chooseEvent } from "@/dashboard/choose-event";
 import { DailyPanel } from "@/dashboard/daily-panel";
 import { DashboardEventSelect } from "@/dashboard/dashboard-event-select";
-import { Figure } from "@/dashboard/figure";
 import { GoodiesCount } from "@/dashboard/goodies-count";
 import { GUEST_LIST_PATH } from "@/staff/guest-list-path";
 

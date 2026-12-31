@@ -1,6 +1,10 @@
 "use client";
 
-import { createdOrganizationSchema, createOrganizationSchema } from "@occasio/contracts";
+import {
+  createdOrganizationSchema,
+  createOrganizationSchema,
+  ownerDetailsSchema,
+} from "@occasio/contracts";
 import { fillMessage } from "@occasio/i18n";
 import { Button, Card, TextField } from "@occasio/ui";
 import {
@@ -10,13 +14,12 @@ import {
   useLocale,
   useSave,
 } from "@occasio/web";
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { ORGANIZATIONS_PATH } from "./organization-list-query";
+import { SiteLink } from "./site-link";
 
 const organizationSchema = createOrganizationSchema.omit({ owner: true });
-const ownerSchema = createOrganizationSchema.shape.owner;
 
 interface CreatedSite {
   ownerName: string;
@@ -37,7 +40,7 @@ export function NewOrganizationForm({ siteDomain }: { siteDomain: string }) {
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     // No field of the owner shares its name with one of the organization.
     const organization = organizationSchema.safeParse(fields);
-    const owner = ownerSchema.safeParse(fields);
+    const owner = ownerDetailsSchema.safeParse(fields);
     setInvalidFields([...findInvalidFields(organization), ...findInvalidFields(owner)]);
     if (!organization.success || !owner.success) return;
 
@@ -57,15 +60,10 @@ export function NewOrganizationForm({ siteDomain }: { siteDomain: string }) {
         <Card className="grid grid-cols-1 gap-2">
           <h2 className="text-lg font-semibold">{texts.created}</h2>
           <p className="text-sm text-muted-foreground">{texts.createdHint}</p>
-          <a
-            href={`//${created.address}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 justify-self-start font-medium text-primary wrap-anywhere hover:underline"
-          >
-            {created.address}
-            <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
-          </a>
+          <SiteLink
+            address={created.address}
+            className="justify-self-start font-medium text-primary hover:underline"
+          />
         </Card>
         <TemporaryPasswordPanel name={created.ownerName} password={created.password}>
           <Button asChild>

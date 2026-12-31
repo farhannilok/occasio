@@ -20,21 +20,22 @@ never see another organization's data.
 
 ## Progress
 
-| Part                              | Location                | Status  |
-| --------------------------------- | ----------------------- | ------- |
-| Project tooling and commit checks | root                    | Ready   |
-| Shared validation rules           | `packages/contracts`    | Ready   |
-| Bangla and English text           | `packages/i18n`         | Ready   |
-| Local database, Redis and storage | `infrastructure/docker` | Ready   |
-| API skeleton                      | `apps/api`              | Ready   |
-| Organization tables and isolation | `apps/api`              | Ready   |
-| Staff login                       | `apps/api`              | Ready   |
-| Guest login                       | `apps/api`              | Ready   |
-| Shared screen components          | `packages/shared-ui`    | Ready   |
-| Organization home and guest login | `apps/tenant-portal`    | Ready   |
-| Events, tickets and staff screens | `apps/tenant-portal`    | Next    |
-| Occasio team screens              | `apps/master-admin`     | Planned |
-| Public website                    | `apps/marketing`        | Planned |
+| Part                              | Location                         | Status  |
+| --------------------------------- | -------------------------------- | ------- |
+| Project tooling and commit checks | root                             | Ready   |
+| Shared validation rules           | `packages/contracts`             | Ready   |
+| Bangla and English text           | `packages/i18n`                  | Ready   |
+| Local database, Redis and storage | `infrastructure/docker`          | Ready   |
+| API skeleton                      | `apps/api`                       | Ready   |
+| Organization tables and isolation | `apps/api`                       | Ready   |
+| Staff login                       | `apps/api`                       | Ready   |
+| Guest login                       | `apps/api`                       | Ready   |
+| Shared screen components          | `packages/shared-ui`             | Ready   |
+| Organization home and guest login | `apps/tenant-portal`             | Ready   |
+| Events and countdown              | `apps/api`, `apps/tenant-portal` | Ready   |
+| Staff screens                     | `apps/tenant-portal`             | Next    |
+| Occasio team screens              | `apps/master-admin`              | Planned |
+| Public website                    | `apps/marketing`                 | Planned |
 
 ## Getting started
 

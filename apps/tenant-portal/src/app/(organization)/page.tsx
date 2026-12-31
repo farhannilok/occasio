@@ -1,7 +1,9 @@
 import { getMessages } from "@occasio/i18n";
 import { CalendarDays } from "lucide-react";
 import { notFound } from "next/navigation";
-import { readOrganization } from "@/api/server";
+import { readEvents, readOrganization } from "@/api/server";
+import { EventCard } from "@/event/event-card";
+import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
 
 export default async function HomePage() {
@@ -10,6 +12,7 @@ export default async function HomePage() {
 
   const locale = await readLocale();
   const messages = getMessages(locale).home;
+  const events = await readEvents();
 
   return (
     <div className="grid gap-12">
@@ -17,18 +20,26 @@ export default async function HomePage() {
         <TicketNotches />
         <p className="font-medium text-highlight">{messages.welcome}</p>
         <h1 className="mt-2 text-4xl font-bold text-balance sm:text-5xl">
-          {locale === "bn" ? organization.nameBn : organization.nameEn}
+          {chooseText(locale, organization.nameBn, organization.nameEn)}
         </h1>
         <p className="mt-4 max-w-lg text-lg text-pretty">{messages.introduction}</p>
       </section>
 
       <section className="grid gap-5">
         <h2 className="text-2xl font-semibold">{messages.events}</h2>
-        <div className="grid justify-items-center gap-2 rounded-2xl border border-dashed border-input px-6 py-14 text-center">
-          <CalendarDays aria-hidden="true" className="size-10 text-primary" />
-          <p className="text-lg font-medium">{messages.noEvents}</p>
-          <p className="text-muted-foreground">{messages.noEventsHint}</p>
-        </div>
+        {events.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2">
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} locale={locale} />
+            ))}
+          </div>
+        ) : (
+          <div className="grid justify-items-center gap-2 rounded-2xl border border-dashed border-input px-6 py-14 text-center">
+            <CalendarDays aria-hidden="true" className="size-10 text-primary" />
+            <p className="text-lg font-medium">{messages.noEvents}</p>
+            <p className="text-muted-foreground">{messages.noEventsHint}</p>
+          </div>
+        )}
       </section>
     </div>
   );

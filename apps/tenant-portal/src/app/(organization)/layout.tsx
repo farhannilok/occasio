@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 import { readGuest, readOrganization } from "@/api/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
 
 export async function generateMetadata(): Promise<Metadata> {
   const organization = await readOrganization();
   if (!organization) return {};
-  return { title: (await readLocale()) === "bn" ? organization.nameBn : organization.nameEn };
+  return { title: chooseText(await readLocale(), organization.nameBn, organization.nameEn) };
 }
 
 /** Everything that belongs to one organization. Other addresses end at not-found. */
@@ -21,7 +22,7 @@ export default async function OrganizationLayout({ children }: { children: React
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader
-        organizationName={locale === "bn" ? organization.nameBn : organization.nameEn}
+        organizationName={chooseText(locale, organization.nameBn, organization.nameEn)}
         guest={await readGuest()}
         locale={locale}
       />

@@ -21,6 +21,16 @@ export const en: Messages = {
     contact: "Contact",
     poweredBy: "Events powered by",
   },
+  event: {
+    registrationOpen: "Registration is open",
+    registrationClosed: "Registration has closed",
+    ended: "This event has ended",
+    closesIn: "Time left to register",
+    lastMoment: "Registration closes",
+    about: "About this event",
+    tickets: "Tickets",
+    free: "Free",
+  },
   login: {
     title: "Log in",
     introduction: "We will send a code to your mobile number. You do not need to sign up first.",

@@ -1,0 +1,132 @@
+import type { EventWithTickets, TicketType } from "@occasio/contracts";
+import { formatDate, formatTaka, formatTime, getMessages, type Locale } from "@occasio/i18n";
+import { Card } from "@occasio/ui";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { readEvent } from "@/api/server";
+import { readEventStage } from "@/event/event-stage";
+import { RegistrationCountdown } from "@/event/registration-countdown";
+import { chooseText } from "@/locale/choose-text";
+import { readLocale } from "@/locale/read-locale";
+
+export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
+  const event = await readEvent((await params).slug);
+  if (!event) return {};
+  const locale = await readLocale();
+  return {
+    title: chooseText(locale, event.titleBn, event.titleEn),
+    description: chooseText(locale, event.taglineBn, event.taglineEn),
+  };
+}
+
+export default async function EventPage({ params }: PageProps<"/events/[slug]">) {
+  const event = await readEvent((await params).slug);
+  if (!event) notFound();
+
+  const locale = await readLocale();
+  const messages = getMessages(locale).event;
+  const description = chooseText(locale, event.descriptionBn, event.descriptionEn);
+
+  return (
+    <article className="grid gap-10">
+      <header className="grid gap-5 rounded-3xl bg-primary px-6 py-10 text-primary-foreground sm:px-12 sm:py-14">
+        <div className="grid gap-2">
+          <h1 className="text-3xl font-bold text-balance sm:text-5xl">
+            {chooseText(locale, event.titleBn, event.titleEn)}
+          </h1>
+          <p className="text-lg text-pretty">
+            {chooseText(locale, event.taglineBn, event.taglineEn)}
+          </p>
+        </div>
+        <EventFacts event={event} locale={locale} />
+      </header>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="grid gap-10 lg:order-first">
+          {description && (
+            <section className="grid gap-3">
+              <h2 className="text-2xl font-semibold">{messages.about}</h2>
+              {/* Shown as plain text, so nothing written here can run as code. */}
+              <p className="whitespace-pre-line text-pretty">{description}</p>
+            </section>
+          )}
+          <section className="grid gap-4">
+            <h2 className="text-2xl font-semibold">{messages.tickets}</h2>
+            <ul className="grid gap-3">
+              {event.ticketTypes.map((ticketType) => (
+                <TicketTypeRow key={ticketType.id} ticketType={ticketType} locale={locale} />
+              ))}
+            </ul>
+          </section>
+        </div>
+        <RegistrationPanel event={event} locale={locale} />
+      </div>
+    </article>
+  );
+}
+
+function EventFacts({ event, locale }: { event: EventWithTickets; locale: Locale }) {
+  const startsAt = new Date(event.startsAt);
+  const facts = [
+    { Icon: CalendarDays, text: formatDate(startsAt, locale) },
+    { Icon: Clock, text: formatTime(startsAt, locale) },
+    { Icon: MapPin, text: chooseText(locale, event.venueBn, event.venueEn) },
+  ];
+  return (
+    <ul className="flex flex-wrap gap-x-6 gap-y-2">
+      {facts.map(
+        ({ Icon, text }) =>
+          text && (
+            <li key={text} className="flex items-center gap-2">
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-highlight" />
+              {text}
+            </li>
+          ),
+      )}
+    </ul>
+  );
+}
+
+function RegistrationPanel({ event, locale }: { event: EventWithTickets; locale: Locale }) {
+  const messages = getMessages(locale).event;
+  const stage = readEventStage(event, new Date(event.serverNow));
+  const closesAt = new Date(event.registrationClosesAt);
+
+  return (
+    // First on phones, where visitors should not have to scroll for the deadline.
+    <Card className="order-first grid gap-4 lg:sticky lg:top-6 lg:order-last">
+      <h2 className="text-lg font-semibold">
+        {stage === "registrationOpen" ? messages.closesIn : messages[stage]}
+      </h2>
+      {stage === "registrationOpen" && (
+        <>
+          <RegistrationCountdown
+            closesAt={event.registrationClosesAt}
+            serverNow={event.serverNow}
+          />
+          <p className="text-sm text-muted-foreground">
+            {messages.lastMoment}: {formatDate(closesAt, locale)}, {formatTime(closesAt, locale)}
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function TicketTypeRow({ ticketType, locale }: { ticketType: TicketType; locale: Locale }) {
+  const { pricePaisa } = ticketType;
+  return (
+    <li className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
+      <div>
+        <h3 className="font-medium">{chooseText(locale, ticketType.nameBn, ticketType.nameEn)}</h3>
+        <p className="text-sm text-muted-foreground">
+          {chooseText(locale, ticketType.descriptionBn, ticketType.descriptionEn)}
+        </p>
+      </div>
+      <span className="shrink-0 text-lg font-semibold text-primary">
+        {pricePaisa === 0 ? getMessages(locale).event.free : formatTaka(pricePaisa, locale)}
+      </span>
+    </li>
+  );
+}

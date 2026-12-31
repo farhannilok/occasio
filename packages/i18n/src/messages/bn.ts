@@ -27,6 +27,16 @@ export const bn = {
     contact: "যোগাযোগ",
     poweredBy: "আয়োজন পরিচালনায়",
   },
+  event: {
+    registrationOpen: "নিবন্ধন চলছে",
+    registrationClosed: "নিবন্ধন বন্ধ হয়েছে",
+    ended: "আয়োজন শেষ হয়েছে",
+    closesIn: "নিবন্ধনের সময় বাকি",
+    lastMoment: "নিবন্ধনের শেষ সময়",
+    about: "বিস্তারিত",
+    tickets: "টিকিট",
+    free: "বিনামূল্যে",
+  },
   login: {
     title: "লগ ইন করুন",
     introduction: "আপনার মোবাইল নম্বরে একটি কোড পাঠানো হবে। আলাদা করে অ্যাকাউন্ট খোলার প্রয়োজন নেই।",

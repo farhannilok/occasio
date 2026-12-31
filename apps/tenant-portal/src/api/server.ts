@@ -1,6 +1,10 @@
 import "server-only";
 import {
   apiErrorSchema,
+  type Event,
+  type EventWithTickets,
+  eventSchema,
+  eventWithTicketsSchema,
   type GuestProfile,
   guestProfileSchema,
   type Organization,
@@ -8,6 +12,7 @@ import {
 } from "@occasio/contracts";
 import { headers } from "next/headers";
 import { cache } from "react";
+import { z } from "zod";
 import { API_URL } from "./api-url";
 
 /** Asks the API on the visitor's behalf, passing on who they are and which site they see. */
@@ -38,4 +43,18 @@ export const readOrganization = cache(async (): Promise<Organization | null> => 
 export const readGuest = cache(async (): Promise<GuestProfile | null> => {
   const response = await readFromApi("/guest/me");
   return response.ok ? guestProfileSchema.parse(await response.json()) : null;
+});
+
+export async function readEvents(): Promise<Event[]> {
+  const response = await readFromApi("/events");
+  if (!response.ok) throw new Error(`Could not read the events: ${response.status}`);
+  return z.array(eventSchema).parse(await response.json());
+}
+
+/** Null when there is no published event at this address. */
+export const readEvent = cache(async (slug: string): Promise<EventWithTickets | null> => {
+  const response = await readFromApi(`/events/${encodeURIComponent(slug)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not read the event: ${response.status}`);
+  return eventWithTicketsSchema.parse(await response.json());
 });

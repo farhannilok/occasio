@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  asksForSize,
   MAX_TICKETS_PER_GUEST,
   type Register,
   type Registration,
@@ -75,12 +76,9 @@ export class RegistrationService {
         }
 
         if (unpaid) await discardChoice(transaction, unpaid.id, now);
-        const newTickets = input.tickets.map(({ ticketTypeId, attendeeName }, position) => ({
-          ticketTypeId,
-          attendeeName,
-          position,
-          pricePaisa: chosenTypes.get(ticketTypeId)?.pricePaisa ?? 0,
-        }));
+        const newTickets = input.tickets.map((ticket, position) =>
+          prepareTicket(ticket, position, chosenTypes),
+        );
         const amountPaisa = newTickets.reduce((total, ticket) => total + ticket.pricePaisa, 0);
         const values = {
           organizationId,
@@ -202,6 +200,27 @@ async function lockTicketTypes(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+/** Price and goodies come from our own records, never from the browser. */
+function prepareTicket(
+  { ticketTypeId, attendeeName, size }: Register["tickets"][number],
+  position: number,
+  chosenTypes: Map<string, TicketTypeRow>,
+) {
+  const ticketType = chosenTypes.get(ticketTypeId);
+  if (!ticketType) throw new ApiException("NOT_FOUND");
+  const { pricePaisa, goodies } = ticketType;
+  const needsSize = asksForSize(ticketType);
+  if (needsSize && !size) throw new ApiException("VALIDATION_FAILED");
+  return {
+    ticketTypeId,
+    attendeeName,
+    position,
+    pricePaisa,
+    goodies,
+    size: needsSize ? size : null,
+  };
+}
+
 /** Counts the tickets the guest already has for this event. */
 async function refuseTooManyTickets(
   transaction: Transaction,
@@ -240,6 +259,8 @@ async function readTickets(
         id: tickets.id,
         attendeeName: tickets.attendeeName,
         pricePaisa: tickets.pricePaisa,
+        goodies: tickets.goodies,
+        size: tickets.size,
         code: tickets.code,
       },
       ticketType: {

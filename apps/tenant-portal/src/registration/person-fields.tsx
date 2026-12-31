@@ -1,6 +1,11 @@
 "use client";
 
-import { type OfferedTicketType, type Register, registerSchema } from "@occasio/contracts";
+import {
+  asksForSize,
+  type OfferedTicketType,
+  type Register,
+  registerSchema,
+} from "@occasio/contracts";
 import { fillMessage, formatTaka, toLocaleDigits } from "@occasio/i18n";
 import {
   Button,
@@ -16,8 +21,14 @@ import {
 import { X } from "lucide-react";
 import { chooseText } from "@/locale/choose-text";
 import { useLocale } from "@/locale/locale-provider";
+import { SizeField } from "./size-field";
 
 export type Person = Register["tickets"][number] & { key: number };
+
+export function isMissingSize(person: Person, ticketTypes: OfferedTicketType[]): boolean {
+  const chosen = ticketTypes.find(({ id }) => id === person.ticketTypeId);
+  return chosen !== undefined && asksForSize(chosen) && !person.size;
+}
 
 const { ticketTypeId: typeSchema, attendeeName: nameSchema } =
   registerSchema.shape.tickets.element.shape;
@@ -47,6 +58,7 @@ export function PersonFields({
   const title = fillMessage(texts.person, { number: toLocaleDigits(String(number), locale) });
   const chosen = ticketTypes.find(({ id }) => id === person.ticketTypeId);
   const isNameMissing = showsErrors && !nameSchema.safeParse(person.attendeeName).success;
+  const sizedGoody = chosen?.goodies.find((goody) => goody.needsSize);
   const isTypeMissing = showsErrors && !typeSchema.safeParse(person.ticketTypeId).success;
 
   function describePrice({ isSoldOut, pricePaisa }: OfferedTicketType): string {
@@ -113,6 +125,18 @@ export function PersonFields({
             </Select>
           )}
         </Field>
+        {sizedGoody && (
+          <SizeField
+            label={fillMessage(texts.size, {
+              goody: chooseText(locale, sizedGoody.nameBn, sizedGoody.nameEn),
+            })}
+            error={
+              showsErrors && isMissingSize(person, ticketTypes) ? texts.sizeMissing : undefined
+            }
+            size={person.size}
+            onChange={(size) => onChange({ size })}
+          />
+        )}
       </fieldset>
     </Card>
   );

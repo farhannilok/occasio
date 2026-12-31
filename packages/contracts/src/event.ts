@@ -37,15 +37,28 @@ export const eventStatusSchema = z.enum(["draft", "published"]);
 export const setEventStatusSchema = z.object({ status: eventStatusSchema });
 export type SetEventStatus = z.infer<typeof setEventStatusSchema>;
 
+/** Something handed over at the event, such as a T-shirt or a mug. */
+export const goodySchema = z.object({
+  nameBn: z.string().trim().min(1).max(60),
+  nameEn: z.string().trim().min(1).max(60),
+  /** Asks everyone with this ticket for their size. */
+  needsSize: z.boolean(),
+});
+export type Goody = z.infer<typeof goodySchema>;
+
+export const MAX_GOODIES = 10;
+
 export const ticketTypeDetailsSchema = z.object({
   nameBn: z.string().trim().min(1).max(80),
   nameEn: z.string().trim().min(1).max(80),
-  /** What the guest gets, such as lunch and a T-shirt. */
+  /** What the ticket is for, such as entry and lunch. */
   descriptionBn: shortTextSchema,
   descriptionEn: shortTextSchema,
   /** Whole paisa, because decimals cause rounding mistakes with money. */
   pricePaisa: z.number().int().min(0).max(100_000_000),
   capacity: z.number().int().min(1).max(1_000_000),
+  /** Empty when the organization gives nothing extra. */
+  goodies: z.array(goodySchema).max(MAX_GOODIES),
   isActive: z.boolean(),
 });
 export type TicketTypeDetails = z.infer<typeof ticketTypeDetailsSchema>;

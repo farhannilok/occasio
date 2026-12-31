@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readEvent, readRegistrations } from "@/api/server";
 import { readEventStage } from "@/event/event-stage";
+import { GoodiesList } from "@/event/goodies-list";
 import { RegistrationCountdown } from "@/event/registration-countdown";
 import { chooseText } from "@/locale/choose-text";
 import { readLocale } from "@/locale/read-locale";
@@ -168,6 +169,7 @@ function TicketTypeRow({ ticketType, locale }: { ticketType: OfferedTicketType; 
         <p className="text-sm text-muted-foreground">
           {chooseText(locale, ticketType.descriptionBn, ticketType.descriptionEn)}
         </p>
+        <GoodiesList goodies={ticketType.goodies} locale={locale} />
       </div>
       <span className="shrink-0 text-lg font-semibold text-primary">
         {ticketType.isSoldOut && getMessages(locale).registration.soldOut}

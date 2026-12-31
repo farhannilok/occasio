@@ -22,8 +22,9 @@ export default async function RegisterPage({ params }: PageProps<"/events/[slug]
   const available = event.ticketTypes.filter((ticketType) => !ticketType.isSoldOut);
   // With only one kind of ticket there is nothing to choose.
   const defaultTypeId = available.length === 1 ? (available[0]?.id ?? "") : "";
-  const initialTickets = unpaid?.tickets.map(({ attendeeName, ticketType }) => ({
+  const initialTickets = unpaid?.tickets.map(({ attendeeName, ticketType, size }) => ({
     attendeeName,
+    size: size ?? undefined,
     ticketTypeId: ticketType.id,
   })) ?? [{ attendeeName: guest.name ?? "", ticketTypeId: defaultTypeId }];
 

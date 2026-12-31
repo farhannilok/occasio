@@ -1,8 +1,27 @@
 import { z } from "zod";
-import { eventSchema, ticketTypeSchema } from "./event.js";
+import { eventSchema, type Goody, goodySchema, ticketTypeSchema } from "./event.js";
 
 /** Enough for a family. It also stops one person from taking all the places. */
 export const MAX_TICKETS_PER_GUEST = 10;
+
+/** For T-shirts and the like. The first three are ages of children, in years. */
+export const clothingSizeSchema = z.enum([
+  "4-6",
+  "7-9",
+  "10-12",
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "3XL",
+]);
+export type ClothingSize = z.infer<typeof clothingSizeSchema>;
+
+export function asksForSize({ goodies }: { goodies: Goody[] }): boolean {
+  return goodies.some((goody) => goody.needsSize);
+}
 
 export const registerSchema = z.object({
   /** One for each person attending. */
@@ -12,6 +31,8 @@ export const registerSchema = z.object({
         ticketTypeId: z.uuid(),
         /** Printed on the ticket, so the gate can compare it with the person. */
         attendeeName: z.string().trim().min(2).max(80),
+        /** Needed only when a goody of this ticket comes in sizes. */
+        size: clothingSizeSchema.optional(),
       }),
     )
     .min(1)
@@ -28,6 +49,9 @@ export const ticketSchema = z.object({
   attendeeName: z.string(),
   /** The price at the moment of registering. */
   pricePaisa: z.number().int(),
+  /** What this person receives, as promised when they registered. */
+  goodies: z.array(goodySchema),
+  size: clothingSizeSchema.nullable(),
   /** Exists only after payment. The QR code on the ticket contains exactly this. */
   code: z.string().nullable(),
   ticketType: ticketTypeSchema.pick({ id: true, nameBn: true, nameEn: true }),

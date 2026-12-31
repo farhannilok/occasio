@@ -15,7 +15,7 @@ import { type FormEvent, useState } from "react";
 import { SaveResult } from "@/form/save-result";
 import { useSave } from "@/form/use-save";
 import { useLocale } from "@/locale/locale-provider";
-import { type Person, PersonFields } from "./person-fields";
+import { isMissingSize, type Person, PersonFields } from "./person-fields";
 
 interface RegistrationFormProps {
   event: EventWithTickets;
@@ -53,8 +53,10 @@ export function RegistrationForm({ event, initialTickets }: RegistrationFormProp
   function submit(submitEvent: FormEvent<HTMLFormElement>) {
     submitEvent.preventDefault();
     const input = registerSchema.safeParse({ tickets: people });
-    setShowsErrors(!input.success);
-    if (!input.success) return;
+    const isComplete =
+      input.success && !people.some((person) => isMissingSize(person, event.ticketTypes));
+    setShowsErrors(!isComplete);
+    if (!isComplete) return;
     save("POST", `/events/${event.slug}/registration`, input.data, (registration) =>
       router.push(`/registrations/${registrationSchema.parse(registration).id}`),
     );

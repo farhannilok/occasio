@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type Goody,
   type TicketType,
   type TicketTypeDetails,
   ticketTypeDetailsSchema,
@@ -11,6 +12,7 @@ import { findInvalidFields } from "@/form/find-invalid-fields";
 import { SaveResult } from "@/form/save-result";
 import { useSave } from "@/form/use-save";
 import { useLocale } from "@/locale/locale-provider";
+import { GoodiesFields } from "./goodies-fields";
 
 const PAISA_PER_TAKA = 100;
 
@@ -24,6 +26,7 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
   const { messages } = useLocale();
   const texts = messages.staff;
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const [goodies, setGoodies] = useState<Goody[]>(ticketType?.goodies ?? []);
   const { save, isSaving, isSaved, errorMessage } = useSave();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -35,6 +38,7 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
       // Staff type taka. Rounding removes the tiny errors computers make with decimals.
       pricePaisa: Math.round(readNumber("pricePaisa") * PAISA_PER_TAKA),
       capacity: readNumber("capacity"),
+      goodies,
       isActive: form.has("isActive"),
     });
     setInvalidFields(findInvalidFields(parsed));
@@ -90,6 +94,11 @@ export function TicketTypeForm({ eventId, ticketType }: TicketTypeFormProps) {
           defaultValue={ticketType?.capacity}
         />
       </div>
+      <GoodiesFields
+        goodies={goodies}
+        onChange={setGoodies}
+        showsErrors={invalidFields.includes("goodies")}
+      />
       <CheckboxField
         name="isActive"
         label={texts.ticketIsActive}

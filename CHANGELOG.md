@@ -33,5 +33,6 @@ follow [Semantic Versioning](https://semver.org).
 - Registration that keeps a place for 15 minutes while the guest pays, and never oversells.
 - Demo payments, refused in production, that follow the steps of a real payment company.
 - Tickets for up to 10 people in one payment, each with their own name and code.
+- Goodies on a ticket type, chosen by the organization, with a size when one is needed.
 - Entry ticket with a QR code, for the screen and for paper, and a list of a guest's tickets.
 - A star on the label of every required field.

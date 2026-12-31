@@ -1,5 +1,7 @@
 import {
+  clothingSizeSchema,
   eventStatusSchema,
+  type Goody,
   type Permission,
   paymentMethodSchema,
   registrationStatusSchema,
@@ -175,6 +177,7 @@ export const ticketTypes = pgTable(
     descriptionEn: text("description_en").notNull(),
     pricePaisa: integer("price_paisa").notNull(),
     capacity: integer("capacity").notNull(),
+    goodies: jsonb("goodies").$type<Goody[]>().notNull().default([]),
     isActive: boolean("is_active").notNull(),
     createdAt,
   },
@@ -231,6 +234,8 @@ export const registrations = pgTable(
   ],
 );
 
+export const clothingSize = pgEnum("clothing_size", clothingSizeSchema.enum);
+
 /** The entry of one person. */
 export const tickets = pgTable(
   "tickets",
@@ -245,6 +250,9 @@ export const tickets = pgTable(
     attendeeName: text("attendee_name").notNull(),
     /** The price at the moment of registering. A later change does not touch it. */
     pricePaisa: integer("price_paisa").notNull(),
+    /** Copied from the ticket type, so a later change never breaks a promise. */
+    goodies: jsonb("goodies").$type<Goody[]>().notNull().default([]),
+    size: clothingSize("size"),
     /** Empty until the registration is paid for. */
     code: text("code"),
     createdAt,

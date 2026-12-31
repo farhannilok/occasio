@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import type { Event, EventWithTickets, TicketType } from "@occasio/contracts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -31,6 +32,7 @@ const newTicketType = {
   descriptionEn: "",
   pricePaisa: 50_000,
   capacity: 100,
+  goodies: [],
   isActive: true,
 };
 
@@ -186,16 +188,16 @@ describe("events", () => {
     expect((await asOwner("PUT", `/${event.id}`, body)).status).toBe(400);
   });
 
-  it.each([{ pricePaisa: -1 }, { pricePaisa: 10.5 }, { capacity: 0 }])(
-    "refuses a ticket with %j",
-    async (change) => {
-      const event = await createEvent(
-        `ticket-${Object.values(change)[0]}`.replaceAll(/[.-]+/g, "-"),
-      );
-      const body = { ...newTicketType, ...change };
-      expect((await asOwner("POST", `/${event.id}/ticket-types`, body)).status).toBe(400);
-    },
-  );
+  it.each([
+    { pricePaisa: -1 },
+    { pricePaisa: 10.5 },
+    { capacity: 0 },
+    { goodies: [{ nameBn: "", nameEn: "Mug", needsSize: false }] },
+  ])("refuses a ticket with %j", async (change) => {
+    const event = await createEvent(`refusal-${randomInt(1_000_000)}`);
+    const body = { ...newTicketType, ...change };
+    expect((await asOwner("POST", `/${event.id}/ticket-types`, body)).status).toBe(400);
+  });
 
   it("records changes in a log that nobody can rewrite", async () => {
     const event = await createPublishedEvent("logged");

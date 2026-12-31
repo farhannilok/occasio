@@ -69,15 +69,20 @@ const SAMPLE_TICKET_TYPES = [
     descriptionEn: "Entry and lunch",
     pricePaisa: 50_000,
     capacity: 300,
+    goodies: [],
     isActive: true,
   },
   {
     nameBn: "বিশেষ",
     nameEn: "Premium",
-    descriptionBn: "প্রবেশ, দুপুরের খাবার, টি-শার্ট ও উপহার",
-    descriptionEn: "Entry, lunch, T-shirt and gifts",
+    descriptionBn: "প্রবেশ, দুপুরের খাবার ও সামনের সারির আসন",
+    descriptionEn: "Entry, lunch and a seat in front",
     pricePaisa: 150_000,
     capacity: 100,
+    goodies: [
+      { nameBn: "টি-শার্ট", nameEn: "T-shirt", needsSize: true },
+      { nameBn: "মগ", nameEn: "Mug", needsSize: false },
+    ],
     isActive: true,
   },
 ];

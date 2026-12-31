@@ -1,4 +1,4 @@
-import type { EventWithTickets, Registration, StartedPayment } from "@occasio/contracts";
+import type { EventWithTickets, Goody, Registration, StartedPayment } from "@occasio/contracts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Database } from "@/database/database.js";
@@ -209,6 +209,30 @@ describe("registering and paying", () => {
     ]);
     expect(new Set(tickets.map((ticket) => ticket.code)).size).toBe(3);
     for (const { code } of tickets) expect(code).toMatch(TICKET_CODE);
+  });
+
+  it("asks for a size only when a goody needs one, and keeps what was promised", async () => {
+    const event = await createEvent("goodies", { pricePaisa: 0 });
+    const setGoodies = (goodies: Goody[]) =>
+      database.forOrganization(organizationId, (transaction) =>
+        transaction
+          .update(ticketTypes)
+          .set({ goodies })
+          .where(eq(ticketTypes.id, event.ticketTypeId)),
+      );
+    const guest = await newGuest();
+    const plain = await readJson<Registration>(register(event, guest, { size: "L" }));
+    expect(plain.tickets[0]).toMatchObject({ goodies: [], size: null });
+
+    const shirt = { nameBn: "টি-শার্ট", nameEn: "T-shirt", needsSize: true };
+    await setGoodies([shirt]);
+    expect((await register(event, guest)).status).toBe(400);
+    expect((await register(event, guest, { size: "HUGE" })).status).toBe(400);
+    const sized = await readJson<Registration>(register(event, guest, { size: "7-9" }));
+    expect(sized.tickets[0]).toMatchObject({ goodies: [shirt], size: "7-9" });
+
+    await setGoodies([]);
+    expect((await read(sized.id, guest)).tickets[0]?.goodies).toEqual([shirt]);
   });
 
   it("replaces an unpaid choice, but adds to one that is paid", async () => {

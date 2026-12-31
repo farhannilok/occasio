@@ -1,8 +1,9 @@
 import type { Organization, Registration, Ticket } from "@occasio/contracts";
-import { formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n";
+import { fillMessage, formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { QrCode } from "@/components/qr-code";
 import { chooseText } from "@/locale/choose-text";
+import { formatSize } from "./format-size";
 
 interface EntryTicketProps {
   event: Registration["event"];
@@ -16,7 +17,13 @@ interface EntryTicketProps {
 /** The ticket of one person, on screen and on paper. */
 export function EntryTicket({ event, ticket, code, organization, locale }: EntryTicketProps) {
   const texts = getMessages(locale).ticket;
-  const { ticketType, attendeeName } = ticket;
+  const { ticketType, attendeeName, size } = ticket;
+  const goodies = ticket.goodies.map(({ nameBn, nameEn, needsSize }) => {
+    const name = chooseText(locale, nameBn, nameEn);
+    return needsSize && size
+      ? `${name} (${fillMessage(texts.size, { size: formatSize(size, locale) })})`
+      : name;
+  });
   const startsAt = new Date(event.startsAt);
   const facts = [
     { label: texts.attendee, value: attendeeName },
@@ -26,6 +33,7 @@ export function EntryTicket({ event, ticket, code, organization, locale }: Entry
       value: `${formatDate(startsAt, locale)}, ${formatTime(startsAt, locale)}`,
     },
     { label: texts.venue, value: chooseText(locale, event.venueBn, event.venueEn) },
+    { label: texts.goodies, value: goodies.join(", ") },
   ];
 
   return (

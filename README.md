@@ -33,7 +33,8 @@ never see another organization's data.
 | Shared screen components          | `packages/shared-ui`             | Ready   |
 | Organization home and guest login | `apps/tenant-portal`             | Ready   |
 | Events and countdown              | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff screens                     | `apps/tenant-portal`             | Next    |
+| Staff login and event management  | `apps/tenant-portal`             | Ready   |
+| Registration, payment and ticket  | `apps/api`, `apps/tenant-portal` | Next    |
 | Occasio team screens              | `apps/master-admin`              | Planned |
 | Public website                    | `apps/marketing`                 | Planned |
 
@@ -53,6 +54,9 @@ pnpm dev
 
 Then open <http://adsn.localhost:3100>. Any number such as `01711223344` can log in, and the
 code appears on the screen.
+
+Staff log in at <http://adsn.localhost:3100/admin> with `01700000001` and the `SEED_PASSWORD`
+from `apps/api/.env`.
 
 | Command              | What it does                                            |
 | -------------------- | ------------------------------------------------------- |

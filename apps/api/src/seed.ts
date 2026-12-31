@@ -13,6 +13,12 @@ const SAMPLE_ORGANIZATIONS = [
     staff: [
       { role: "owner", name: "ADSN Owner", phone: "+8801700000001", email: "owner@adsn.test" },
       { role: "gate", name: "ADSN Gate", phone: "+8801700000002", email: "gate@adsn.test" },
+      {
+        role: "moderator",
+        name: "ADSN Moderator",
+        phone: "+8801700000004",
+        email: "moderator@adsn.test",
+      },
     ],
   },
   {

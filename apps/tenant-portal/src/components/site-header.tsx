@@ -24,7 +24,7 @@ export function SiteHeader({ organizationName, guest, locale }: SiteHeaderProps)
             <span className="hidden text-sm text-muted-foreground sm:inline">
               {guest.name ?? toLocaleDigits(guest.phone, locale)}
             </span>
-            <LogOutButton />
+            <LogOutButton path="/guest/logout" />
           </>
         ) : (
           <Button asChild size="sm">

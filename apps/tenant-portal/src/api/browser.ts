@@ -1,12 +1,18 @@
 import { type ApiError, apiErrorSchema } from "@occasio/contracts";
 
+export type ApiMethod = "POST" | "PUT";
+
 type ApiResult = { data: unknown; error?: undefined } | { error: ApiError };
 
 /** Sends something to the API. Failures come back as a value, because they are normal. */
-export async function sendToApi(path: string, body: object = {}): Promise<ApiResult> {
+export async function sendToApi(
+  path: string,
+  body: object = {},
+  method: ApiMethod = "POST",
+): Promise<ApiResult> {
   try {
     const response = await fetch(`/api${path}`, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });

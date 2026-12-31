@@ -25,3 +25,4 @@ follow [Semantic Versioning](https://semver.org).
 - Events with ticket types, a registration deadline set by staff, and a log of changes.
 - Event pages with a live countdown to the registration deadline.
 - Form components, a confirmation dialog and date boxes that always use Dhaka time.
+- Staff area at /admin: login, events, tickets, publishing and control of the countdown.

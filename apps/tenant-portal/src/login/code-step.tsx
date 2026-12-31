@@ -5,10 +5,10 @@ import { Button, CodeField } from "@occasio/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendToApi } from "@/api/browser";
+import { useApiError } from "@/api/use-api-error";
 import { useLocale } from "@/locale/locale-provider";
 import type { SentCode } from "./login-form";
 import { requestLoginCode } from "./request-login-code";
-import { useApiError } from "./use-api-error";
 import { useCountdown } from "./use-countdown";
 
 /** The API sends one code a minute at most, so the button waits just as long. */

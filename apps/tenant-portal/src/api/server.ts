@@ -16,7 +16,7 @@ import { z } from "zod";
 import { API_URL } from "./api-url";
 
 /** Asks the API on the visitor's behalf, passing on who they are and which site they see. */
-async function readFromApi(path: string): Promise<Response> {
+export async function readFromApi(path: string): Promise<Response> {
   const visitor = await headers();
   return fetch(`${API_URL}/api${path}`, {
     cache: "no-store",

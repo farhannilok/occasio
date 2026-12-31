@@ -3,10 +3,10 @@
 import { identifierSchema } from "@occasio/contracts";
 import { Button, TextField } from "@occasio/ui";
 import { type FormEvent, useState, useTransition } from "react";
+import { useApiError } from "@/api/use-api-error";
 import { useLocale } from "@/locale/locale-provider";
 import type { SentCode } from "./login-form";
 import { requestLoginCode } from "./request-login-code";
-import { useApiError } from "./use-api-error";
 
 export function IdentifierStep({ onSent }: { onSent: (sentCode: SentCode) => void }) {
   const { messages } = useLocale();

@@ -2,7 +2,7 @@ import type { ApiError } from "@occasio/contracts";
 import { fillMessage, formatDuration } from "@occasio/i18n";
 import { useState } from "react";
 import { useLocale } from "@/locale/locale-provider";
-import { useCountdown } from "./use-countdown";
+import { useCountdown } from "@/login/use-countdown";
 
 /** Turns an API error into text, with a running clock when the visitor has to wait. */
 export function useApiError() {

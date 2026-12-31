@@ -7,14 +7,15 @@ import { useTransition } from "react";
 import { sendToApi } from "@/api/browser";
 import { useLocale } from "@/locale/locale-provider";
 
-export function LogOutButton() {
+/** Guests and staff log in separately, so each has its own way out. */
+export function LogOutButton({ path }: { path: "/guest/logout" | "/staff/logout" }) {
   const router = useRouter();
   const { messages } = useLocale();
   const [isLeaving, startLeaving] = useTransition();
 
   const logOut = () =>
     startLeaving(async () => {
-      await sendToApi("/guest/logout");
+      await sendToApi(path);
       router.refresh();
     });
 

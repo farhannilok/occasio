@@ -1,0 +1,70 @@
+"use client";
+
+import { passwordLoginSchema } from "@occasio/contracts";
+import { Button, Card, PasswordField, TextField } from "@occasio/ui";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState, useTransition } from "react";
+import { sendToApi } from "@/api/browser";
+import { useApiError } from "@/api/use-api-error";
+import { useLocale } from "@/locale/locale-provider";
+import { findInvalidFields } from "./find-invalid-fields";
+
+export function StaffLoginForm() {
+  const router = useRouter();
+  const { messages } = useLocale();
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const [isSending, startSending] = useTransition();
+  const apiError = useApiError();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const login = passwordLoginSchema.safeParse(
+      Object.fromEntries(new FormData(event.currentTarget)),
+    );
+    setInvalidFields(findInvalidFields(login));
+    apiError.show(null);
+    if (!login.success) return;
+
+    startSending(async () => {
+      const result = await sendToApi("/staff/login", login.data);
+      if (result.error) {
+        apiError.show(result.error);
+        return;
+      }
+      router.replace("/admin");
+      router.refresh();
+    });
+  }
+
+  return (
+    <Card>
+      <form onSubmit={submit} noValidate className="grid gap-6">
+        <div className="grid gap-2">
+          <h1 className="text-2xl font-semibold">{messages.staff.loginTitle}</h1>
+          <p className="text-muted-foreground">{messages.staff.loginIntroduction}</p>
+        </div>
+        <TextField
+          name="identifier"
+          label={messages.staff.identifier}
+          autoComplete="username"
+          error={
+            invalidFields.includes("identifier") ? messages.login.identifierInvalid : undefined
+          }
+        />
+        <PasswordField
+          name="password"
+          label={messages.staff.password}
+          showLabel={messages.staff.showPassword}
+          hideLabel={messages.staff.hidePassword}
+          autoComplete="current-password"
+          error={
+            invalidFields.includes("password") ? messages.staff.passwordMissing : apiError.message
+          }
+        />
+        <Button type="submit" disabled={isSending || apiError.isWaiting}>
+          {isSending ? messages.common.loading : messages.common.logIn}
+        </Button>
+      </form>
+    </Card>
+  );
+}

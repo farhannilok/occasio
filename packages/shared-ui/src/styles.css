@@ -106,9 +106,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Geist has no Bangla letters, so the browser takes those from Hind Siliguri. */
-  --font-sans: var(--font-geist), var(--font-hind-siliguri), sans-serif;
-  --font-mono: var(--font-geist-mono), var(--font-hind-siliguri), monospace;
+  /* Geist has no Bangla letters, so the browser takes those from Anek Bangla. */
+  --font-sans: var(--font-geist), var(--font-anek-bangla), sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-anek-bangla), monospace;
 }
 
 @layer base {

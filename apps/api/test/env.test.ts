@@ -6,6 +6,10 @@ const requiredSettings = {
   DATABASE_APP_URL: "postgres://app@localhost/occasio",
   DATABASE_PLATFORM_URL: "postgres://platform@localhost/occasio",
   REDIS_URL: "redis://localhost",
+  STORAGE_URL: "http://localhost:9000",
+  STORAGE_BUCKET: "images",
+  STORAGE_ACCESS_KEY: "key",
+  STORAGE_SECRET_KEY: "secret",
 };
 
 describe("readEnv", () => {

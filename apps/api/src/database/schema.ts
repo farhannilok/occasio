@@ -58,6 +58,10 @@ export const organizations = pgTable(
     slug: text("slug").notNull().unique(),
     nameBn: text("name_bn").notNull(),
     nameEn: text("name_en").notNull(),
+    shortNameBn: text("short_name_bn").notNull(),
+    shortNameEn: text("short_name_en").notNull(),
+    /** Points at a file in the image storage, not at a row. */
+    logoImageId: uuid("logo_image_id"),
     contactPhone: text("contact_phone"),
     contactEmail: text("contact_email"),
     status: organizationStatus("status").notNull().default("active"),

@@ -12,7 +12,7 @@ export async function createOrganization(database: Database, slug: string): Prom
   return database.forPlatform(async (transaction) => {
     const [organization] = await transaction
       .insert(organizations)
-      .values({ slug, nameBn: slug, nameEn: slug })
+      .values({ slug, nameBn: slug, nameEn: slug, shortNameBn: slug, shortNameEn: slug })
       .returning();
     if (!organization) throw new Error("The organization was not saved");
 

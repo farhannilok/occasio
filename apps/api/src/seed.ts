@@ -9,7 +9,13 @@ import { hashPassword } from "@/login/password-hash.js";
 /** Sample organizations for local development. Running it again changes nothing. */
 const SAMPLE_ORGANIZATIONS = [
   {
-    organization: { slug: "adsn", nameBn: "এডিএসএন", nameEn: "ADSN" },
+    organization: {
+      slug: "adsn",
+      nameBn: "এডিএসএন",
+      nameEn: "ADSN",
+      shortNameBn: "এডিএসএন",
+      shortNameEn: "ADSN",
+    },
     staff: [
       { role: "owner", name: "ADSN Owner", phone: "+8801700000001", email: "owner@adsn.test" },
       { role: "gate", name: "ADSN Gate", phone: "+8801700000002", email: "gate@adsn.test" },
@@ -22,7 +28,13 @@ const SAMPLE_ORGANIZATIONS = [
     ],
   },
   {
-    organization: { slug: "green-school", nameBn: "সবুজ স্কুল", nameEn: "Green School" },
+    organization: {
+      slug: "green-school",
+      nameBn: "সবুজ স্কুল",
+      nameEn: "Green School",
+      shortNameBn: "সবুজ স্কুল",
+      shortNameEn: "Green School",
+    },
     staff: [
       { role: "owner", name: "Green Owner", phone: "+8801700000003", email: "owner@green.test" },
     ],

@@ -16,8 +16,14 @@ describe("guest login", () => {
   beforeAll(async () => {
     await database.forPlatform((transaction) =>
       transaction.insert(organizations).values([
-        { slug: "river", nameBn: "নদী", nameEn: "River" },
-        { slug: "forest", nameBn: "বন", nameEn: "Forest" },
+        { slug: "river", nameBn: "নদী", nameEn: "River", shortNameBn: "নদী", shortNameEn: "River" },
+        {
+          slug: "forest",
+          nameBn: "বন",
+          nameEn: "Forest",
+          shortNameBn: "বন",
+          shortNameEn: "Forest",
+        },
       ]),
     );
     api = await startApi(4105, { SHOW_LOGIN_CODES: "true" });

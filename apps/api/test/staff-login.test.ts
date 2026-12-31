@@ -21,8 +21,8 @@ describe("staff login", () => {
       const rows = await transaction
         .insert(organizations)
         .values([
-          { slug: "lake", nameBn: "লেক", nameEn: "Lake" },
-          { slug: "hill", nameBn: "হিল", nameEn: "Hill" },
+          { slug: "lake", nameBn: "লেক", nameEn: "Lake", shortNameBn: "লেক", shortNameEn: "Lake" },
+          { slug: "hill", nameBn: "হিল", nameEn: "Hill", shortNameBn: "হিল", shortNameEn: "Hill" },
         ])
         .returning();
       const person = { name: "Rahim", phone: PHONE, email: EMAIL, passwordHash };

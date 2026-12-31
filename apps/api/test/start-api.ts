@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
-import { TEST_DATABASE, TEST_REDIS_URL } from "./test-services.js";
+import { TEST_DATABASE, TEST_REDIS_URL, TEST_STORAGE } from "./test-services.js";
 
 export const TEST_ROOT_DOMAIN = "occasio.test";
 const START_TIMEOUT_MS = 10_000;
@@ -14,6 +14,7 @@ export interface Visit {
   origin?: string | null;
   cookie?: string;
   ip?: string;
+  /** An object is sent as JSON, and a Blob as the file it is. */
   body?: object;
 }
 
@@ -32,6 +33,7 @@ export function spawnApi(settings: Record<string, string>): ChildProcess {
       DATABASE_APP_URL: TEST_DATABASE.appUrl,
       DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
       REDIS_URL: TEST_REDIS_URL,
+      ...TEST_STORAGE,
       ...settings,
     },
     stdio: ["ignore", "ignore", "pipe"],
@@ -65,13 +67,13 @@ function send(url: string, method: string, path: string, visit: Visit): Promise<
   return fetch(`${url}${path}`, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": visit.body instanceof Blob ? visit.body.type : "application/json",
       "X-Forwarded-Host": address,
       "X-Forwarded-For": visit.ip ?? "203.0.113.1",
       ...(origin && { Origin: origin }),
       ...(visit.cookie && { Cookie: visit.cookie }),
     },
-    body: visit.body && JSON.stringify(visit.body),
+    body: visit.body instanceof Blob ? visit.body : visit.body && JSON.stringify(visit.body),
   });
 }
 

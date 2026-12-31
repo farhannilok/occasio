@@ -121,6 +121,8 @@ export const en: Messages = {
     CREDENTIALS_INCORRECT: "The login details or password are not correct.",
     EVENT_NEEDS_TICKET: "Please add at least one active ticket before publishing.",
     FORBIDDEN: "You do not have permission to do this.",
+    IMAGE_INVALID: "This image cannot be used. Please choose a PNG, JPG or WebP image.",
+    IMAGE_TOO_LARGE: "This image is too large. Please choose one smaller than 5 MB.",
     INTERNAL_ERROR: "Something went wrong on our side. Please try again shortly.",
     NOT_FOUND: "We could not find what you are looking for.",
     ORGANIZATION_UNAVAILABLE: "Nothing is available at this address. Please check it again.",

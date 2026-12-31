@@ -10,11 +10,15 @@ import { GuestController } from "@/guest/guest.controller.js";
 import { GuestService } from "@/guest/guest.service.js";
 import { HealthController } from "@/health/health.controller.js";
 import { SameOriginGuard } from "@/http/same-origin.guard.js";
+import { ImageController } from "@/image/image.controller.js";
+import { ImageStorage } from "@/image/image-storage.js";
 import { LoginCodes } from "@/login/login-codes.js";
 import { LoginLock } from "@/login/login-lock.js";
 import { RateLimit } from "@/login/rate-limit.js";
 import { Sessions } from "@/login/sessions.js";
 import { OrganizationController } from "@/organization/organization.controller.js";
+import { OrganizationService } from "@/organization/organization.service.js";
+import { StaffOrganizationController } from "@/organization/staff-organization.controller.js";
 import { RedisConnection } from "@/redis/redis-connection.js";
 import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
@@ -23,6 +27,8 @@ import { StaffService } from "@/staff/staff.service.js";
   controllers: [
     HealthController,
     OrganizationController,
+    StaffOrganizationController,
+    ImageController,
     StaffController,
     GuestController,
     EventController,
@@ -41,6 +47,8 @@ import { StaffService } from "@/staff/staff.service.js";
     LoginCodes,
     GuestService,
     EventService,
+    ImageStorage,
+    OrganizationService,
   ],
 })
 export class AppModule {}

@@ -16,6 +16,14 @@ export const TEST_DATABASE = {
 /** Redis numbers its databases. Development uses 0 and tests use 1. */
 export const TEST_REDIS_URL = "redis://127.0.0.1:6390/1";
 
+/** Tests keep their images in a bucket of their own. */
+export const TEST_STORAGE = {
+  STORAGE_URL: "http://127.0.0.1:9100",
+  STORAGE_BUCKET: "occasio-test",
+  STORAGE_ACCESS_KEY: "occasio-dev",
+  STORAGE_SECRET_KEY: "storage-dev-password",
+};
+
 /** Settings for using the API's own classes directly in a test. */
 export const TEST_ENV = readEnv({
   APP_ENV: "development",
@@ -23,6 +31,7 @@ export const TEST_ENV = readEnv({
   DATABASE_APP_URL: TEST_DATABASE.appUrl,
   DATABASE_PLATFORM_URL: TEST_DATABASE.platformUrl,
   REDIS_URL: TEST_REDIS_URL,
+  ...TEST_STORAGE,
 });
 
 /** Runs once before all tests: starts from empty databases, then applies every migration. */

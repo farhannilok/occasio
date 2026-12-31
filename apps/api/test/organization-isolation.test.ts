@@ -34,8 +34,20 @@ describe("one organization can never reach another", () => {
       const rows = await transaction
         .insert(organizations)
         .values([
-          { slug: "adsn", nameBn: "এডিএসএন", nameEn: "ADSN" },
-          { slug: "rival", nameBn: "অন্য স্কুল", nameEn: "Rival School" },
+          {
+            slug: "adsn",
+            nameBn: "এডিএসএন",
+            nameEn: "ADSN",
+            shortNameBn: "এডিএসএন",
+            shortNameEn: "ADSN",
+          },
+          {
+            slug: "rival",
+            nameBn: "অন্য স্কুল",
+            nameEn: "Rival School",
+            shortNameBn: "অন্য স্কুল",
+            shortNameEn: "Rival School",
+          },
         ])
         .returning();
       await transaction.insert(staffMembers).values(rows.map((row) => newStaffMember(row.id)));

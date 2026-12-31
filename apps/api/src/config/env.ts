@@ -12,6 +12,11 @@ const envSchema = z
     DATABASE_APP_URL: z.url(),
     DATABASE_PLATFORM_URL: z.url(),
     REDIS_URL: z.url(),
+    /** Uploaded images. Any storage that speaks S3 works. */
+    STORAGE_URL: z.url(),
+    STORAGE_BUCKET: z.string().min(1),
+    STORAGE_ACCESS_KEY: z.string().min(1),
+    STORAGE_SECRET_KEY: z.string().min(1),
     DEMO_PAYMENTS: z.stringbool().default(false),
     SHOW_LOGIN_CODES: z.stringbool().default(false),
   })

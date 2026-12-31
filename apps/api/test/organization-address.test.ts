@@ -11,9 +11,28 @@ describe("finding the organization from the web address", () => {
   beforeAll(async () => {
     await database.forPlatform((transaction) =>
       transaction.insert(organizations).values([
-        { slug: "green-school", nameBn: "সবুজ স্কুল", nameEn: "Green School" },
-        { slug: "blue-club", nameBn: "নীল ক্লাব", nameEn: "Blue Club" },
-        { slug: "paused", nameBn: "বন্ধ", nameEn: "Paused", status: "suspended" },
+        {
+          slug: "green-school",
+          nameBn: "সবুজ স্কুল",
+          nameEn: "Green School",
+          shortNameBn: "সবুজ স্কুল",
+          shortNameEn: "Green School",
+        },
+        {
+          slug: "blue-club",
+          nameBn: "নীল ক্লাব",
+          nameEn: "Blue Club",
+          shortNameBn: "নীল ক্লাব",
+          shortNameEn: "Blue Club",
+        },
+        {
+          slug: "paused",
+          nameBn: "বন্ধ",
+          nameEn: "Paused",
+          shortNameBn: "বন্ধ",
+          shortNameEn: "Paused",
+          status: "suspended",
+        },
       ]),
     );
     api = await startApi(4103);
@@ -44,6 +63,9 @@ describe("finding the organization from the web address", () => {
       slug: "green-school",
       nameBn: "সবুজ স্কুল",
       nameEn: "Green School",
+      shortNameBn: "সবুজ স্কুল",
+      shortNameEn: "Green School",
+      logoImageId: null,
       contactPhone: null,
       contactEmail: null,
     });

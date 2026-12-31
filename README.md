@@ -20,29 +20,30 @@ never see another organization's data.
 
 ## Progress
 
-| Part                              | Location                         | Status  |
-| --------------------------------- | -------------------------------- | ------- |
-| Project tooling and commit checks | root                             | Ready   |
-| Shared validation rules           | `packages/contracts`             | Ready   |
-| Bangla and English text           | `packages/i18n`                  | Ready   |
-| Local database, Redis and storage | `infrastructure/docker`          | Ready   |
-| API skeleton                      | `apps/api`                       | Ready   |
-| Organization tables and isolation | `apps/api`                       | Ready   |
-| Staff login                       | `apps/api`                       | Ready   |
-| Guest login                       | `apps/api`                       | Ready   |
-| Shared screen components          | `packages/ui`                    | Ready   |
-| Organization home and guest login | `apps/tenant-portal`             | Ready   |
-| Events and countdown              | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff login and event management  | `apps/tenant-portal`             | Ready   |
-| Registration, payment and ticket  | `apps/api`, `apps/tenant-portal` | Ready   |
-| Guest profile and private photo   | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff guest list                  | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff dashboard with charts       | `apps/api`, `apps/tenant-portal` | Ready   |
-| Entry check at the gate           | `apps/api`, `apps/tenant-portal` | Ready   |
-| Staff accounts and permissions    | `apps/api`, `apps/tenant-portal` | Ready   |
-| Event banners and posters         | `apps/api`, `apps/tenant-portal` | Ready   |
-| Occasio team screens              | `apps/master-admin`              | Next    |
-| Public website                    | `apps/marketing`                 | Planned |
+| Part                                 | Location                         | Status  |
+| ------------------------------------ | -------------------------------- | ------- |
+| Project tooling and commit checks    | root                             | Ready   |
+| Shared validation rules              | `packages/contracts`             | Ready   |
+| Bangla and English text              | `packages/i18n`                  | Ready   |
+| Local database, Redis and storage    | `infrastructure/docker`          | Ready   |
+| API skeleton                         | `apps/api`                       | Ready   |
+| Organization tables and isolation    | `apps/api`                       | Ready   |
+| Staff login                          | `apps/api`                       | Ready   |
+| Guest login                          | `apps/api`                       | Ready   |
+| Shared screen components             | `packages/ui`                    | Ready   |
+| Organization home and guest login    | `apps/tenant-portal`             | Ready   |
+| Events and countdown                 | `apps/api`, `apps/tenant-portal` | Ready   |
+| Staff login and event management     | `apps/tenant-portal`             | Ready   |
+| Registration, payment and ticket     | `apps/api`, `apps/tenant-portal` | Ready   |
+| Guest profile and private photo      | `apps/api`, `apps/tenant-portal` | Ready   |
+| Staff guest list                     | `apps/api`, `apps/tenant-portal` | Ready   |
+| Staff dashboard with charts          | `apps/api`, `apps/tenant-portal` | Ready   |
+| Entry check at the gate              | `apps/api`, `apps/tenant-portal` | Ready   |
+| Staff accounts and permissions       | `apps/api`, `apps/tenant-portal` | Ready   |
+| Event banners and posters            | `apps/api`, `apps/tenant-portal` | Ready   |
+| Master admin: login, organizations   | `apps/api`, `apps/master-admin`  | Ready   |
+| Master admin: suspend, reset, totals | `apps/api`, `apps/master-admin`  | Next    |
+| Public website                       | `apps/marketing`                 | Planned |
 
 ## Getting started
 
@@ -64,18 +65,27 @@ code appears on the screen.
 Staff log in at <http://adsn.localhost:3100/admin> with `01700000001` and the `SEED_PASSWORD`
 from `apps/api/.env`.
 
-| Command              | What it does                                            |
-| -------------------- | ------------------------------------------------------- |
-| `pnpm dev`           | Runs everything and restarts it when a file changes     |
-| `pnpm build`         | Builds every package                                    |
-| `pnpm test`          | Runs all tests (needs `pnpm services:up`)               |
-| `pnpm typecheck`     | Checks types                                            |
-| `pnpm services:up`   | Starts the local database, Redis and file storage       |
-| `pnpm services:down` | Stops them and keeps their data                         |
-| `pnpm db:migrate`    | Brings the local database up to date                    |
-| `pnpm db:seed`       | Adds the sample organizations `adsn` and `green-school` |
-| `pnpm check`         | Checks formatting, linting and naming                   |
-| `pnpm check:fix`     | Fixes what it safely can                                |
+The Occasio team logs in at <http://admin.localhost:3200> with `admin@occasio.test` and the same
+password. Outside development there is no such account, and no page to sign up. Add a person, or
+give one a new password, on the server itself:
+
+```bash
+pnpm platform:admin "Full Name" name@example.com
+```
+
+| Command               | What it does                                               |
+| --------------------- | ---------------------------------------------------------- |
+| `pnpm dev`            | Runs everything and restarts it when a file changes        |
+| `pnpm build`          | Builds every package                                       |
+| `pnpm test`           | Runs all tests (needs `pnpm services:up`)                  |
+| `pnpm typecheck`      | Checks types                                               |
+| `pnpm services:up`    | Starts the local database, Redis and file storage          |
+| `pnpm services:down`  | Stops them and keeps their data                            |
+| `pnpm db:migrate`     | Brings the local database up to date                       |
+| `pnpm db:seed`        | Adds the sample organizations `adsn` and `green-school`    |
+| `pnpm platform:admin` | Adds someone to the Occasio team, or resets their password |
+| `pnpm check`          | Checks formatting, linting and naming                      |
+| `pnpm check:fix`      | Fixes what it safely can                                   |
 
 ## Rules the project keeps
 

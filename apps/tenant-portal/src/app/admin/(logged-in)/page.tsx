@@ -1,4 +1,6 @@
 import { fillMessage, formatNumber, formatTaka, getMessages } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { ChartColumn, CircleCheck, Clock, Users, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
 import { readEventStatistics, readStaffEvents, requireStaff } from "@/api/staff";
@@ -8,8 +10,6 @@ import { DailyPanel } from "@/dashboard/daily-panel";
 import { DashboardEventSelect } from "@/dashboard/dashboard-event-select";
 import { Figure } from "@/dashboard/figure";
 import { GoodiesCount } from "@/dashboard/goodies-count";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { GUEST_LIST_PATH } from "@/staff/guest-list-path";
 
 export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {

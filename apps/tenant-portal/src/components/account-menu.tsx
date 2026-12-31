@@ -11,10 +11,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@occasio/ui";
+import { useLocale, useLogOut } from "@occasio/web";
 import { CircleUser, LogOut, Ticket, UserPen } from "lucide-react";
 import Link from "next/link";
-import { useLocale } from "@/locale/locale-provider";
-import { useLogOut } from "./use-log-out";
 
 /** Everything that belongs to the guest, behind one button that fits on a phone. */
 export function AccountMenu({ guest }: { guest: GuestProfile }) {

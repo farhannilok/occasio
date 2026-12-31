@@ -1,9 +1,9 @@
 import { getMessages } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { notFound, redirect } from "next/navigation";
 import { readEvent, readRegistrations, requireGuest } from "@/api/server";
 import { readEventStage } from "@/event/event-stage";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { RegistrationForm } from "@/registration/registration-form";
 
 export default async function RegisterPage({ params }: PageProps<"/events/[slug]/register">) {

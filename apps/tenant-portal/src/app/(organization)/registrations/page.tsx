@@ -1,9 +1,9 @@
 import { fillMessage, formatDate, getMessages, toLocaleDigits } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { readRegistrations, requireGuest } from "@/api/server";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { type RegistrationStage, readRegistrationStage } from "@/registration/registration-stage";
 
 const STAGE_COLOURS: Record<RegistrationStage, string> = {

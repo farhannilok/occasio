@@ -1,0 +1,4 @@
+@import "@occasio/ui/styles.css";
+
+/* Tailwind does not look for class names in this package by itself. */
+@source "./";

@@ -1,13 +1,13 @@
 import { formatDate, getMessages } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { ChevronRight, Plus } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { readStaffEvents, requireStaff } from "@/api/staff";
 import { EventBadge } from "@/event/event-badge";
 import { EventCard } from "@/event/event-card";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { EventOverview } from "@/staff/event-overview";
 import { EVENT_VIEW_COOKIE_NAME, eventViewSchema } from "@/staff/event-view";
 

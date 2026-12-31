@@ -1,9 +1,9 @@
 import { formatDate, formatTime } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { notFound } from "next/navigation";
 import { readStaffEvent, requireStaff } from "@/api/staff";
 import { EventBadge } from "@/event/event-badge";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { BackToEvents } from "@/staff/back-to-events";
 import { DeadlinePanel } from "@/staff/deadline-panel";
 import { EventForm } from "@/staff/event-form";

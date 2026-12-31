@@ -3,12 +3,10 @@
 import type { ErrorCode, GateTicket } from "@occasio/contracts";
 import { fillMessage, formatShortDate, formatTime } from "@occasio/i18n";
 import { Button, classNames } from "@occasio/ui";
+import { chooseText, useApiError, useLocale } from "@occasio/web";
 import { CircleCheck, Gift, TicketCheck as TicketIcon, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useApiError } from "@/api/use-api-error";
-import { chooseText } from "@/locale/choose-text";
-import { useLocale } from "@/locale/locale-provider";
 import { describeGoodies } from "@/registration/describe-goodies";
 import { confirmStep, findTicket, type GateStep, undoStep } from "./ask-gate";
 import { TicketPhoto } from "./ticket-photo";

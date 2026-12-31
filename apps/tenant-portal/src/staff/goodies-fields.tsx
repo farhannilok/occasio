@@ -1,8 +1,8 @@
 import { type Goody, goodySchema, MAX_GOODIES } from "@occasio/contracts";
 import { fillMessage, toLocaleDigits } from "@occasio/i18n";
 import { Button, CheckboxField, TextField } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { Gift, X } from "lucide-react";
-import { useLocale } from "@/locale/locale-provider";
 
 interface GoodiesFieldsProps {
   goodies: Goody[];

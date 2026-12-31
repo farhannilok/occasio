@@ -1,11 +1,11 @@
 import { getMessages } from "@occasio/i18n";
+import { readLocale } from "@occasio/web/server";
 import { ScanLine } from "lucide-react";
 import { redirect } from "next/navigation";
 import { readGateCounts, readStaffEvents, requireStaff } from "@/api/staff";
 import { chooseEvent } from "@/dashboard/choose-event";
 import { GateEventSelect } from "@/gate/gate-event-select";
 import { GatePanel } from "@/gate/gate-panel";
-import { readLocale } from "@/locale/read-locale";
 
 export default async function GatePage({ searchParams }: PageProps<"/admin/gate">) {
   const staff = await requireStaff();

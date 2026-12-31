@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { Printer } from "lucide-react";
-import { useLocale } from "@/locale/locale-provider";
 
 export function PrintButton() {
   const { messages } = useLocale();

@@ -1,9 +1,9 @@
 "use client";
 
 import { ToggleGroup, ToggleGroupItem } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { LayoutGrid, List } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 import { EVENT_VIEW_COOKIE_NAME, type EventView, eventViewSchema } from "./event-view";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;

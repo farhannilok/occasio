@@ -11,8 +11,8 @@ import {
   AlertDialogTrigger,
   Button,
 } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { Undo2 } from "lucide-react";
-import { useLocale } from "@/locale/locale-provider";
 
 interface UndoButtonProps {
   label: string;

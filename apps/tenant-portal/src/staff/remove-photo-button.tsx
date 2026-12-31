@@ -11,10 +11,8 @@ import {
   AlertDialogTrigger,
   Button,
 } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { Trash2 } from "lucide-react";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 /** The only way to change a photo that is already on a paid ticket. */
 export function RemovePhotoButton({ registrationId }: { registrationId: string }) {

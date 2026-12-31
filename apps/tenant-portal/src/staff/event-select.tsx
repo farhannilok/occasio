@@ -10,10 +10,9 @@ import {
   SelectValue,
   Spinner,
 } from "@occasio/ui";
+import { chooseText, useLocale } from "@occasio/web";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { chooseText } from "@/locale/choose-text";
-import { useLocale } from "@/locale/locale-provider";
 
 /** The select cannot hold an empty value, so "all" stands for no event in particular. */
 const ALL_EVENTS = "all";

@@ -1,7 +1,7 @@
 import { getMessages } from "@occasio/i18n";
+import { readLocale } from "@occasio/web/server";
 import { requireGuest } from "@/api/server";
 import { ProfileForm } from "@/guest/profile-form";
-import { readLocale } from "@/locale/read-locale";
 
 export default async function ProfilePage() {
   const guest = await requireGuest("/profile");

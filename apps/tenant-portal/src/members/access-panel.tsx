@@ -2,13 +2,15 @@
 
 import { type StaffMember, temporaryPasswordSchema } from "@occasio/contracts";
 import { Button, Card } from "@occasio/ui";
+import {
+  ConfirmButton,
+  SaveResult,
+  TemporaryPasswordPanel,
+  useLocale,
+  useSave,
+} from "@occasio/web";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
-import { ConfirmButton } from "@/components/confirm-button";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
-import { TemporaryPasswordPanel } from "./temporary-password-panel";
 
 type Action = "unlock" | "password" | "status";
 

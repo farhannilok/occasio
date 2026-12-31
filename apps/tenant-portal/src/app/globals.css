@@ -1,4 +1,4 @@
-@import "@occasio/ui/styles.css";
+@import "@occasio/web/styles.css";
 
 /* Without a margin the browser has no room to print its date and the web address. */
 @page ticket-paper {

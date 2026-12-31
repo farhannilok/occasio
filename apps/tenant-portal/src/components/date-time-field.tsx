@@ -22,9 +22,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => twoDigits(hour));
 const MINUTES = Array.from({ length: 60 }, (_, minute) => twoDigits(minute));

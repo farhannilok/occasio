@@ -1,8 +1,8 @@
 import type { StaffRegistration } from "@occasio/contracts";
 import { formatShortDate, formatTaka, formatTime, getMessages, type Locale } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
 import type { ReactNode } from "react";
-import { chooseText } from "@/locale/choose-text";
 
 interface RegistrationSummaryProps {
   registration: StaffRegistration;

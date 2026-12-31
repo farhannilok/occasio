@@ -2,10 +2,8 @@
 
 import type { EventWithTickets } from "@occasio/contracts";
 import { Button, Card } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { ExternalLink } from "lucide-react";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 export function PublishPanel({ event }: { event: EventWithTickets }) {
   const { messages } = useLocale();

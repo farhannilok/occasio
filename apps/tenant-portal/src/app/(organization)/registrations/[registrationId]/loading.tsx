@@ -1,5 +1,5 @@
 import { Skeleton } from "@occasio/ui";
-import { LoadingArea } from "@/components/loading-area";
+import { LoadingArea } from "@occasio/web";
 
 export default function RegistrationLoading() {
   return (

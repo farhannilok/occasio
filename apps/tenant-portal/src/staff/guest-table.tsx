@@ -13,10 +13,9 @@ import {
   toLocaleDigits,
 } from "@occasio/i18n";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@occasio/ui";
+import { chooseText, SortableHead } from "@occasio/web";
 import { Inbox } from "lucide-react";
 import Link from "next/link";
-import { SortableHead } from "@/components/sortable-head";
-import { chooseText } from "@/locale/choose-text";
 import { GUEST_LIST_PATH, guestListPathFor } from "./guest-list-path";
 import { PaymentBadge } from "./payment-badge";
 

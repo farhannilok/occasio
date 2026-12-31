@@ -8,13 +8,11 @@ import {
 } from "@occasio/contracts";
 import { fillMessage, formatDuration, formatTaka } from "@occasio/i18n";
 import { Button, Card, RadioCard, RadioGroup } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { CreditCard, Landmark, type LucideIcon, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect } from "react";
 import { useServerCountdown } from "@/event/use-server-countdown";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 const ICONS: Record<PaymentMethod, LucideIcon> = {
   bkash: Smartphone,

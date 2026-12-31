@@ -1,11 +1,8 @@
 import { getMessages } from "@occasio/i18n";
+import { BackLink, LanguageSwitch, ModeToggle, PasswordForm } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { redirect } from "next/navigation";
 import { readStaff } from "@/api/staff";
-import { LanguageSwitch } from "@/components/language-switch";
-import { ModeToggle } from "@/components/mode-toggle";
-import { readLocale } from "@/locale/read-locale";
-import { PasswordForm } from "@/members/password-form";
-import { BackLink } from "@/staff/back-link";
 
 /** Outside the staff menu, because a temporary password does not open the rest yet. */
 export default async function PasswordPage() {
@@ -22,7 +19,12 @@ export default async function PasswordPage() {
         <LanguageSwitch />
         <ModeToggle />
       </div>
-      <PasswordForm isTemporary={staff.mustChangePassword} username={staff.phone} />
+      <PasswordForm
+        path="/staff/me/password"
+        nextPath="/admin"
+        isTemporary={staff.mustChangePassword}
+        username={staff.phone}
+      />
     </main>
   );
 }

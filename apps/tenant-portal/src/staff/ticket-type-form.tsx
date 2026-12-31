@@ -7,11 +7,8 @@ import {
   ticketTypeDetailsSchema,
 } from "@occasio/contracts";
 import { Button, CheckboxField, TextField } from "@occasio/ui";
+import { findInvalidFields, SaveResult, useLocale, useSave } from "@occasio/web";
 import { type FormEvent, useState } from "react";
-import { findInvalidFields } from "@/form/find-invalid-fields";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 import { GoodiesFields } from "./goodies-fields";
 
 const PAISA_PER_TAKA = 100;

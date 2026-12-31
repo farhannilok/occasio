@@ -1,8 +1,8 @@
 import type { StaffMember } from "@occasio/contracts";
 import { formatNumber, getMessages, type Locale, toLocaleDigits } from "@occasio/i18n";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@occasio/ui";
+import { SortableHead } from "@occasio/web";
 import Link from "next/link";
-import { SortableHead } from "@/components/sortable-head";
 import { MemberBadge } from "./member-badge";
 import { MEMBERS_PATH, type MemberListQuery, type MemberSort } from "./member-list-query";
 

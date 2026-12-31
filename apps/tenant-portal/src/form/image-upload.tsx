@@ -2,11 +2,9 @@
 
 import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "@occasio/contracts";
 import { Button } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { ImageUp, Trash2 } from "lucide-react";
 import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
-import { SaveResult } from "./save-result";
-import { useSave } from "./use-save";
 
 interface ImageUploadProps {
   /** Receives the picture with PUT, and removes it with DELETE. */

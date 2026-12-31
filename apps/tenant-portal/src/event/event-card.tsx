@@ -1,9 +1,9 @@
 import type { Event } from "@occasio/contracts";
 import { formatDate, type Locale } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
 import { CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
-import { chooseText } from "@/locale/choose-text";
 import { EventBadge } from "./event-badge";
 import { EventBanner } from "./event-banner";
 

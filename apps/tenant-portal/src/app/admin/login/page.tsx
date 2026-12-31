@@ -1,11 +1,9 @@
+import { chooseText, LanguageSwitch, ModeToggle } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { notFound, redirect } from "next/navigation";
 import { readOrganization } from "@/api/server";
 import { readStaff } from "@/api/staff";
-import { LanguageSwitch } from "@/components/language-switch";
-import { ModeToggle } from "@/components/mode-toggle";
 import { OrganizationLogo } from "@/components/organization-logo";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { StaffLoginForm } from "@/staff/staff-login-form";
 
 export default async function StaffLoginPage() {

@@ -18,10 +18,9 @@ import {
   SelectValue,
   TextField,
 } from "@occasio/ui";
+import { chooseText, useLocale } from "@occasio/web";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { chooseText } from "@/locale/choose-text";
-import { useLocale } from "@/locale/locale-provider";
 import { SizeField } from "./size-field";
 
 export type Person = Register["tickets"][number] & { key: number };

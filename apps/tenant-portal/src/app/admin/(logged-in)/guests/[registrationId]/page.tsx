@@ -1,8 +1,8 @@
 import { getMessages } from "@occasio/i18n";
+import { BackLink } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { notFound, redirect } from "next/navigation";
 import { readStaffRegistration, requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
-import { BackLink } from "@/staff/back-link";
 import { GuestHeader } from "@/staff/guest-header";
 import { GUEST_LIST_PATH } from "@/staff/guest-list-path";
 import { RegisteredPeople } from "@/staff/registered-people";

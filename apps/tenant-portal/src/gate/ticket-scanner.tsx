@@ -1,10 +1,10 @@
 "use client";
 
 import { Button, Spinner } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { CameraOff } from "lucide-react";
 import decodeQR from "qr/decode.js";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { useLocale } from "@/locale/locale-provider";
 import { type CameraState, useCamera } from "./use-camera";
 
 const SCAN_EVERY_MS = 150;

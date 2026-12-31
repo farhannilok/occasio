@@ -4,19 +4,23 @@ import { changePasswordSchema } from "@occasio/contracts";
 import { Button, Card, PasswordField } from "@occasio/ui";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { findInvalidFields } from "@/form/find-invalid-fields";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
+import { findInvalidFields } from "../form/find-invalid-fields";
+import { SaveResult } from "../form/save-result";
+import { useSave } from "../form/use-save";
+import { useLocale } from "../locale/locale-provider";
 
 interface PasswordFormProps {
+  /** Where the API receives the change. */
+  path: string;
+  /** The page to show afterwards. */
+  nextPath: string;
   /** Someone else chose the current password. */
   isTemporary: boolean;
   /** Only for the browser's password manager, which then updates the right entry. */
   username: string;
 }
 
-export function PasswordForm({ isTemporary, username }: PasswordFormProps) {
+export function PasswordForm({ path, nextPath, isTemporary, username }: PasswordFormProps) {
   const router = useRouter();
   const { messages } = useLocale();
   const texts = messages.members;
@@ -30,8 +34,8 @@ export function PasswordForm({ isTemporary, username }: PasswordFormProps) {
     const isRepeated = form.get("newPassword") === form.get("repeatPassword");
     setInvalidFields([...findInvalidFields(passwords), ...(isRepeated ? [] : ["repeatPassword"])]);
     if (!passwords.success || !isRepeated) return;
-    save("PUT", "/staff/me/password", passwords.data, () => {
-      router.replace("/admin");
+    save("PUT", path, passwords.data, () => {
+      router.replace(nextPath);
       router.refresh();
     });
   }

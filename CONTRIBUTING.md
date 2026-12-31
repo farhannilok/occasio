@@ -29,11 +29,12 @@
 
 ## Imports
 
-| Importing from             | Write                                        |
-| -------------------------- | -------------------------------------------- |
-| The same folder            | `./contact.js`                               |
-| Another folder in this app | `@/database/client.js`, never `../../`       |
-| Another package            | `@occasio/contracts`, never a path inside it |
+| Importing from              | Write                                           |
+| --------------------------- | ----------------------------------------------- |
+| The same folder             | `./contact.js`                                  |
+| Another folder in this app  | `@/database/client.js`, never `../../`          |
+| Another folder in a package | `../locale/read-locale`, packages have no alias |
+| Another package             | `@occasio/contracts`, never a path inside it    |
 
 `@/` points to the `src` folder of each app. Next.js understands it by itself. Node
 does not, so the API build runs `tsc-alias` to turn it back into a real path.

@@ -1,10 +1,10 @@
 "use client";
 
 import type { GateTicket } from "@occasio/contracts";
+import { useLocale } from "@occasio/web";
 import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { GuestPhoto } from "@/guest/guest-photo";
-import { useLocale } from "@/locale/locale-provider";
 
 /** The guest's face to compare with, or the reason why there is none. */
 export function TicketPhoto({ ticket }: { ticket: GateTicket }) {

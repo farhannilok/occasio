@@ -3,12 +3,10 @@
 import type { Registration } from "@occasio/contracts";
 import { formatTaka } from "@occasio/i18n";
 import { Button, Card } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { FlaskConical } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 interface DemoPaymentProps {
   registration: Registration;

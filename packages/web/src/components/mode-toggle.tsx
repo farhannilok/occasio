@@ -10,7 +10,7 @@ import {
 } from "@occasio/ui";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "../locale/locale-provider";
 
 const MODES = [
   { mode: "light", Icon: Sun },

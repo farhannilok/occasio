@@ -1,7 +1,7 @@
 import { getMessages } from "@occasio/i18n";
+import { readLocale } from "@occasio/web/server";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { BackToEvents } from "@/staff/back-to-events";
 import { EventForm } from "@/staff/event-form";
 

@@ -1,14 +1,14 @@
 import type { StaffMember } from "@occasio/contracts";
 import { getMessages, toLocaleDigits } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
+import { BackLink } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { notFound, redirect } from "next/navigation";
 import { readMember, requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { AccessPanel } from "@/members/access-panel";
 import { MemberBadge } from "@/members/member-badge";
 import { MemberForm } from "@/members/member-form";
 import { MEMBERS_PATH } from "@/members/member-list-query";
-import { BackLink } from "@/staff/back-link";
 
 export default async function MemberPage({ params }: PageProps<"/admin/staff/[memberId]">) {
   const { memberId } = await params;

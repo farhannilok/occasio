@@ -2,14 +2,11 @@
 
 import { fillMessage, formatDuration, toLocaleDigits } from "@occasio/i18n";
 import { Button, CodeField, Spinner } from "@occasio/ui";
+import { sendToApi, useApiError, useCountdown, useLocale } from "@occasio/web";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { sendToApi } from "@/api/browser";
-import { useApiError } from "@/api/use-api-error";
-import { useLocale } from "@/locale/locale-provider";
 import type { SentCode } from "./login-form";
 import { requestLoginCode } from "./request-login-code";
-import { useCountdown } from "./use-countdown";
 
 /** The API sends one code a minute at most, so the button waits just as long. */
 const SECONDS_BEFORE_SENDING_AGAIN = 60;

@@ -12,33 +12,11 @@ import {
   type Registration,
   registrationSchema,
 } from "@occasio/contracts";
-import { headers } from "next/headers";
+import { isNotLoggedIn, readFromApi } from "@occasio/web/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { loginPathFor } from "@/login/next-path";
-import { API_URL } from "./api-url";
-
-/** Asks the API on the visitor's behalf, passing on who they are and which site they see. */
-export async function readFromApi(path: string): Promise<Response> {
-  const visitor = await headers();
-  return fetch(`${API_URL}/api${path}`, {
-    cache: "no-store",
-    headers: {
-      "X-Forwarded-Host": visitor.get("host") ?? "",
-      "X-Forwarded-For": visitor.get("x-forwarded-for") ?? "",
-      Cookie: visitor.get("cookie") ?? "",
-    },
-  });
-}
-
-/**
- * True for a missing login, and at an address without an organization. Any other failure
- * is a problem of ours, and must not look as if the visitor was logged out.
- */
-export function isNotLoggedIn({ status }: Response): boolean {
-  return status === 401 || status === 404;
-}
 
 /** Null when no active organization uses this address. */
 // "cache" shares one answer between all parts of the page being built.
@@ -93,11 +71,4 @@ export async function readRegistration(registrationId: string): Promise<Registra
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Could not read the registration: ${response.status}`);
   return registrationSchema.parse(await response.json());
-}
-
-/** The organization's own web address, for links that are opened from elsewhere. */
-export async function readSiteAddress(): Promise<URL> {
-  const visitor = await headers();
-  const protocol = visitor.get("x-forwarded-proto")?.split(",")[0] ?? "http";
-  return new URL(`${protocol}://${visitor.get("host")}`);
 }

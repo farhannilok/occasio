@@ -1,8 +1,10 @@
+"use client";
+
 import type { ApiError } from "@occasio/contracts";
 import { fillMessage, formatDuration } from "@occasio/i18n";
 import { useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
-import { useCountdown } from "@/login/use-countdown";
+import { useCountdown } from "../form/use-countdown";
+import { useLocale } from "../locale/locale-provider";
 
 /** Turns an API error into text, with a running clock when the visitor has to wait. */
 export function useApiError() {

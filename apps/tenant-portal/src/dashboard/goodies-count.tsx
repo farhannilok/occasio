@@ -1,7 +1,7 @@
 import type { EventStatistics } from "@occasio/contracts";
 import { formatNumber, getMessages, type Locale } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
-import { chooseText } from "@/locale/choose-text";
+import { chooseText } from "@occasio/web";
 import { formatSize } from "@/registration/format-size";
 
 interface GoodiesCountProps {

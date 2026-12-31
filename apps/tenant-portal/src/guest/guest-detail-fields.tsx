@@ -8,8 +8,8 @@ import {
   type RequestLevel,
 } from "@occasio/contracts";
 import { TextField } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { ImageUpload } from "@/form/image-upload";
-import { useLocale } from "@/locale/locale-provider";
 import { GuestPhoto } from "./guest-photo";
 
 export type WrittenDetail = Exclude<keyof GuestDetails, "name">;

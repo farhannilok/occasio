@@ -1,10 +1,10 @@
 import type { EventWithTickets } from "@occasio/contracts";
 import { formatNumber, formatTaka, getMessages, type Locale } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
 import { ChevronDown, Gift, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { GoodiesList } from "@/event/goodies-list";
-import { chooseText } from "@/locale/choose-text";
 import { TicketTypeForm } from "./ticket-type-form";
 
 export function TicketTypesPanel({ event, locale }: { event: EventWithTickets; locale: Locale }) {

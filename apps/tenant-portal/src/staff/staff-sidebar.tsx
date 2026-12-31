@@ -11,6 +11,7 @@ import {
   Spinner,
   useSidebar,
 } from "@occasio/ui";
+import { chooseText, useLocale, useLogOut } from "@occasio/web";
 import {
   CalendarDays,
   KeyRound,
@@ -25,9 +26,6 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OrganizationLogo } from "@/components/organization-logo";
-import { useLogOut } from "@/components/use-log-out";
-import { chooseText } from "@/locale/choose-text";
-import { useLocale } from "@/locale/locale-provider";
 import { GUEST_LIST_PATH } from "./guest-list-path";
 
 interface StaffSidebarProps {

@@ -2,8 +2,8 @@
 
 import { ticketCodeSchema } from "@occasio/contracts";
 import { Button, TextField } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { type FormEvent, useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 
 /** For a broken camera, a cracked screen or a bad print. */
 export function CodeForm({ onFind }: { onFind: (code: string) => void }) {

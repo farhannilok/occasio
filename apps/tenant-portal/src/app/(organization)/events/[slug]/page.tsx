@@ -1,11 +1,13 @@
 import type { EventWithTickets, OfferedTicketType } from "@occasio/contracts";
 import { formatDate, formatTaka, formatTime, getMessages, type Locale } from "@occasio/i18n";
 import { Button, Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
+import { readLocale, readSiteAddress } from "@occasio/web/server";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { readEvent, readRegistrations, readSiteAddress } from "@/api/server";
+import { readEvent, readRegistrations } from "@/api/server";
 import { BRAND_COLOURS } from "@/components/brand-colours";
 import { EventBanner } from "@/event/event-banner";
 import { EventPoster } from "@/event/event-poster";
@@ -13,8 +15,6 @@ import { readEventStage } from "@/event/event-stage";
 import { GoodiesList } from "@/event/goodies-list";
 import { RegistrationCountdown } from "@/event/registration-countdown";
 import { ShareButton } from "@/event/share-button";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { readRegistrationStage } from "@/registration/registration-stage";
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {

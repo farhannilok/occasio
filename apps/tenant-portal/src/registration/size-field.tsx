@@ -1,6 +1,6 @@
 import { type ClothingSize, clothingSizeSchema } from "@occasio/contracts";
 import { Field, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@occasio/ui";
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "@occasio/web";
 import { formatSize } from "./format-size";
 
 interface SizeFieldProps {

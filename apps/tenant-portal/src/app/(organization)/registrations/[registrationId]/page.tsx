@@ -1,10 +1,10 @@
 import { formatTaka, getMessages } from "@occasio/i18n";
 import { Button, Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readOrganization, readRegistration, requireGuest } from "@/api/server";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 import { EntryTicket } from "@/registration/entry-ticket";
 import { PaymentForm } from "@/registration/payment-form";
 import { PrintButton } from "@/registration/print-button";

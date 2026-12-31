@@ -19,9 +19,9 @@ import {
   ToggleGroupItem,
 } from "@occasio/ui";
 import { TrendChart, type TrendPoint } from "@occasio/ui/trend-chart";
+import { useLocale } from "@occasio/web";
 import { ChartColumn, Inbox, Table as TableIcon } from "lucide-react";
 import { useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 
 /** Noon is the same day everywhere near Bangladesh. */
 const toDate = (day: string) => new Date(`${day}T12:00:00+06:00`);

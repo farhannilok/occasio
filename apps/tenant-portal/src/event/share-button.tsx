@@ -1,9 +1,9 @@
 "use client";
 
 import { Button } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 
 /** Opens the phone's own share menu. Where there is none, it copies the address. */
 export function ShareButton({ title }: { title: string }) {

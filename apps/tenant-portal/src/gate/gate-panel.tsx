@@ -8,8 +8,8 @@ import {
 } from "@occasio/contracts";
 import { fillMessage, formatNumber } from "@occasio/i18n";
 import { Card, Spinner } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
 import { findCounts, findTicket } from "./ask-gate";
 import { CodeForm } from "./code-form";
 import { GateProblem } from "./gate-problem";

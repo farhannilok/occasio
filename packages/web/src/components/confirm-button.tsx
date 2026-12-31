@@ -12,7 +12,7 @@ import {
   Button,
 } from "@occasio/ui";
 import type { ComponentProps } from "react";
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "../locale/locale-provider";
 
 type ConfirmButtonProps = Pick<
   ComponentProps<typeof Button>,

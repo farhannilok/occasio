@@ -3,10 +3,9 @@
 import type { ApiError, ErrorCode } from "@occasio/contracts";
 import { fillMessage, formatDuration } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
+import { useCountdown, useLocale } from "@occasio/web";
 import { CircleX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useLocale } from "@/locale/locale-provider";
-import { useCountdown } from "@/login/use-countdown";
 
 /** These say something about the ticket. All others are about us or the connection. */
 const TICKET_PROBLEMS: ErrorCode[] = ["TICKET_UNKNOWN", "TICKET_FOR_OTHER_EVENT"];

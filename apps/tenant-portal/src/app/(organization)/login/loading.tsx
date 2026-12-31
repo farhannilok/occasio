@@ -1,6 +1,6 @@
 import { Skeleton } from "@occasio/ui";
+import { LoadingArea } from "@occasio/web";
 import { CenteredArea } from "@/components/centered-area";
-import { LoadingArea } from "@/components/loading-area";
 
 export default function LoginLoading() {
   return (

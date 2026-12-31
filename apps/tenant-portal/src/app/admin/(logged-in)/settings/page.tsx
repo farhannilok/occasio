@@ -1,8 +1,8 @@
 import { getMessages } from "@occasio/i18n";
+import { readLocale } from "@occasio/web/server";
 import { notFound, redirect } from "next/navigation";
 import { readOrganization } from "@/api/server";
 import { requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { LogoPanel } from "@/staff/logo-panel";
 import { OrganizationForm } from "@/staff/organization-form";
 

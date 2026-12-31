@@ -1,10 +1,10 @@
 import { getMessages } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
+import { readLocale } from "@occasio/web/server";
 import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readMembers, requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { MEMBERS_PATH, memberListQuerySchema, sortMembers } from "@/members/member-list-query";
 import { MemberTable } from "@/members/member-table";
 

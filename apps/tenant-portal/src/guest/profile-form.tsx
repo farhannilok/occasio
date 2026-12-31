@@ -3,11 +3,8 @@
 import { type GuestProfile, guestDetailsSchema, type RequestedDetails } from "@occasio/contracts";
 import { toLocaleDigits } from "@occasio/i18n";
 import { Button, Card, TextField } from "@occasio/ui";
+import { findInvalidFields, SaveResult, useLocale, useSave } from "@occasio/web";
 import { type FormEvent, useState } from "react";
-import { findInvalidFields } from "@/form/find-invalid-fields";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 import { GuestDetailFields } from "./guest-detail-fields";
 
 /** The profile shows everything, and nothing has to be filled in. */

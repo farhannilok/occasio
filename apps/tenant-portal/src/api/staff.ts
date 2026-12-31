@@ -18,11 +18,11 @@ import {
   staffProfileSchema,
   staffRegistrationSchema,
 } from "@occasio/contracts";
+import { isNotLoggedIn, readFromApi } from "@occasio/web/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { toSearchParams } from "@/staff/guest-list-path";
-import { isNotLoggedIn, readFromApi } from "./server";
 
 /** Works before a temporary password was replaced, unlike all other staff pages. */
 export const PASSWORD_PATH = "/admin/password";

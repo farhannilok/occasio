@@ -1,9 +1,9 @@
 "use client";
 
 import { toLocaleDigits } from "@occasio/i18n";
+import { useLocale } from "@occasio/web";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useLocale } from "@/locale/locale-provider";
 import { useServerCountdown } from "./use-server-countdown";
 
 const REFRESH_EVERY_MILLISECONDS = 60_000;

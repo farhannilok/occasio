@@ -20,6 +20,7 @@ const commitlintConfig: UserConfig = {
         "contracts",
         "i18n",
         "ui",
+        "web",
         "config",
         "infra",
         "deps",

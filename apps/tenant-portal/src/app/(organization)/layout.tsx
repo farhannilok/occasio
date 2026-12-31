@@ -1,11 +1,11 @@
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { readGuest, readOrganization } from "@/api/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 
 export async function generateMetadata(): Promise<Metadata> {
   const organization = await readOrganization();

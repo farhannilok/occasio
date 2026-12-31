@@ -1,6 +1,6 @@
 import type { ClothingSize, Goody, Ticket } from "@occasio/contracts";
 import { fillMessage, getMessages, type Locale } from "@occasio/i18n";
-import { chooseText } from "@/locale/choose-text";
+import { chooseText } from "@occasio/web";
 import { formatSize } from "./format-size";
 
 /** "T-shirt (size XL)", or only the name when there is no size to tell. */

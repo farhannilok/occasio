@@ -1,10 +1,10 @@
 import { type GuestListQuery, guestListQuerySchema } from "@occasio/contracts";
 import { fillMessage, formatNumber, getMessages } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
+import { readLocale } from "@occasio/web/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readGuestList, readStaffEvents, requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { EventFilter } from "@/staff/event-filter";
 import { GUEST_LIST_PATH, guestListPathFor } from "@/staff/guest-list-path";
 import { GuestSearch } from "@/staff/guest-search";

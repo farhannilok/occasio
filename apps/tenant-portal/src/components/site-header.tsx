@@ -1,11 +1,9 @@
 import type { GuestProfile, Organization } from "@occasio/contracts";
 import { getMessages, type Locale } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
+import { chooseText, LanguageSwitch, ModeToggle } from "@occasio/web";
 import Link from "next/link";
-import { chooseText } from "@/locale/choose-text";
 import { AccountMenu } from "./account-menu";
-import { LanguageSwitch } from "./language-switch";
-import { ModeToggle } from "./mode-toggle";
 import { OrganizationLogo } from "./organization-logo";
 
 interface SiteHeaderProps {

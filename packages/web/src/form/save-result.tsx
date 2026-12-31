@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "../locale/locale-provider";
 
 interface SaveResultProps {
   isSaved: boolean;

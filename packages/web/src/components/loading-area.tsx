@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "../locale/locale-provider";
 
 interface LoadingAreaProps {
   className?: string;

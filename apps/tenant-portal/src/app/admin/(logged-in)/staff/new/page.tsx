@@ -1,10 +1,10 @@
 import { getMessages } from "@occasio/i18n";
+import { BackLink } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/api/staff";
-import { readLocale } from "@/locale/read-locale";
 import { MemberForm } from "@/members/member-form";
 import { MEMBERS_PATH } from "@/members/member-list-query";
-import { BackLink } from "@/staff/back-link";
 
 export default async function NewMemberPage() {
   const staff = await requireStaff();

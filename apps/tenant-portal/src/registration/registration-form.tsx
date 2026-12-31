@@ -12,14 +12,11 @@ import {
 } from "@occasio/contracts";
 import { fillMessage, formatTaka, toLocaleDigits } from "@occasio/i18n";
 import { Button, Card } from "@occasio/ui";
+import { findInvalidFields, SaveResult, useLocale, useSave } from "@occasio/web";
 import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { findInvalidFields } from "@/form/find-invalid-fields";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
 import { GuestDetailFields, readWrittenDetails } from "@/guest/guest-detail-fields";
-import { useLocale } from "@/locale/locale-provider";
 import { isMissingSize, type Person, PersonFields } from "./person-fields";
 
 interface RegistrationFormProps {

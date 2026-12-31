@@ -1,7 +1,7 @@
 import { getMessages } from "@occasio/i18n";
+import { MessagePage } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { readOrganization } from "@/api/server";
-import { MessagePage } from "@/components/message-page";
-import { readLocale } from "@/locale/read-locale";
 
 export default async function NotFoundPage() {
   const { errors } = getMessages(await readLocale());

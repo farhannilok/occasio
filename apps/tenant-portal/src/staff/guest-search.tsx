@@ -2,10 +2,10 @@
 
 import type { GuestListQuery } from "@occasio/contracts";
 import { Button, TextField } from "@occasio/ui";
+import { useLocale } from "@occasio/web";
 import { Search } from "lucide-react";
 import Form from "next/form";
 import { useFormStatus } from "react-dom";
-import { useLocale } from "@/locale/locale-provider";
 import { GUEST_LIST_PATH, toSearchParams } from "./guest-list-path";
 
 /** Puts the search in the web address, so the result can be shared and reloaded. */

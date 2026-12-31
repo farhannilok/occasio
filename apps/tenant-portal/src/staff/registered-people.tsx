@@ -1,8 +1,8 @@
 import type { StaffRegistration } from "@occasio/contracts";
 import { fillMessage, formatNumber, getMessages, type Locale } from "@occasio/i18n";
 import { Card } from "@occasio/ui";
+import { chooseText } from "@occasio/web";
 import { GoodiesList } from "@/event/goodies-list";
-import { chooseText } from "@/locale/choose-text";
 
 interface RegisteredPeopleProps {
   tickets: StaffRegistration["tickets"];

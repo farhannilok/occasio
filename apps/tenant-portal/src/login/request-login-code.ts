@@ -1,5 +1,5 @@
 import { type ApiError, loginCodeChallengeSchema } from "@occasio/contracts";
-import { sendToApi } from "@/api/browser";
+import { sendToApi } from "@occasio/web";
 import type { SentCode } from "./login-form";
 
 type RequestResult = { sentCode: SentCode; error?: undefined } | { error: ApiError };

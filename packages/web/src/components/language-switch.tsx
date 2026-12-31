@@ -4,8 +4,8 @@ import type { Locale } from "@occasio/i18n";
 import { Button } from "@occasio/ui";
 import { Languages } from "lucide-react";
 import { useFormStatus } from "react-dom";
-import { useLocale } from "@/locale/locale-provider";
-import { saveLocale } from "@/locale/save-locale";
+import { useLocale } from "../locale/locale-provider";
+import { saveLocale } from "../locale/save-locale";
 
 /** A plain form, so it works even before the page's scripts have loaded. */
 export function LanguageSwitch() {

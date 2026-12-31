@@ -1,8 +1,10 @@
+"use client";
+
 import type { ErrorCode } from "@occasio/contracts";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { type ApiMethod, sendToApi } from "@/api/browser";
-import { useApiError } from "@/api/use-api-error";
+import { type ApiMethod, sendToApi } from "../api/browser";
+import { useApiError } from "../api/use-api-error";
 
 /** Saves a change through the API, then shows the page again with the new data. */
 export function useSave() {

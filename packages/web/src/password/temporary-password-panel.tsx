@@ -4,7 +4,7 @@ import { fillMessage } from "@occasio/i18n";
 import { Button, Card } from "@occasio/ui";
 import { Check, Copy, KeyRound } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { useLocale } from "@/locale/locale-provider";
+import { useLocale } from "../locale/locale-provider";
 
 interface TemporaryPasswordPanelProps {
   name: string;

@@ -15,10 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { type FormEvent, useState } from "react";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 /** Lets staff decide what this event asks its guests. Family members are never asked. */
 export function RequestedDetailsPanel({ event }: { event: Event }) {

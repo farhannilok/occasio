@@ -5,7 +5,7 @@ import {
   gateCountsSchema,
   gateTicketSchema,
 } from "@occasio/contracts";
-import { type ApiMethod, sendToApi } from "@/api/browser";
+import { type ApiMethod, sendToApi } from "@occasio/web";
 
 type TicketResult = { ticket: GateTicket; error?: undefined } | { error: ApiError };
 

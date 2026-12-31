@@ -14,12 +14,10 @@ import {
   Button,
   Card,
 } from "@occasio/ui";
+import { SaveResult, useLocale, useSave } from "@occasio/web";
 import { type FormEvent, useState } from "react";
 import { DateTimeField } from "@/components/date-time-field";
 import { RegistrationCountdown } from "@/event/registration-countdown";
-import { SaveResult } from "@/form/save-result";
-import { useSave } from "@/form/use-save";
-import { useLocale } from "@/locale/locale-provider";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;

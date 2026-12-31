@@ -1,10 +1,10 @@
 import type { Organization, Registration, Ticket } from "@occasio/contracts";
 import { formatDate, formatTime, getMessages, type Locale } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
 import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { QrCode } from "@/components/qr-code";
 import { GuestPhoto } from "@/guest/guest-photo";
-import { chooseText } from "@/locale/choose-text";
 import { describeGoodies } from "./describe-goodies";
 
 interface EntryTicketProps {

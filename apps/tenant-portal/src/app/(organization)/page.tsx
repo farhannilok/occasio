@@ -1,12 +1,12 @@
 import { getMessages } from "@occasio/i18n";
+import { chooseText } from "@occasio/web";
+import { readLocale } from "@occasio/web/server";
 import { CalendarDays } from "lucide-react";
 import { notFound } from "next/navigation";
 import { readEvents, readOrganization } from "@/api/server";
 import { BRAND_COLOURS } from "@/components/brand-colours";
 import { OrganizationLogo } from "@/components/organization-logo";
 import { EventCard } from "@/event/event-card";
-import { chooseText } from "@/locale/choose-text";
-import { readLocale } from "@/locale/read-locale";
 
 export default async function HomePage() {
   const organization = await readOrganization();

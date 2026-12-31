@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import type { ErrorCode } from "@occasio/contracts";
 import { ApiException } from "@/errors/api-exception.js";
@@ -8,10 +8,13 @@ import { networkAddress } from "./network-address.js";
 const MINUTE = 60;
 const DAY = 24 * 60 * MINUTE;
 
-export interface LoginAttempt {
+interface Account {
   organizationId: string;
   /** The phone number or email that was typed. */
   identifier: string;
+}
+
+export interface LoginAttempt extends Account {
   ip: string;
 }
 
@@ -79,7 +82,7 @@ export class LoginLock {
     wrongCode: ErrorCode,
     verify: () => Promise<Result | null>,
   ): Promise<Result> {
-    const keys = this.keysFor(attempt);
+    const keys = await this.keysFor(attempt);
     const [secondsLeft = 0, ...startedLocks] = (await this.redis.eval(
       START_ATTEMPT,
       keys.length * 2,
@@ -91,6 +94,8 @@ export class LoginLock {
     const result = await verify();
     if (result === null) {
       const lockSeconds = Math.max(...startedLocks);
+      const [person = 0, account = 0] = startedLocks;
+      await this.markLocked(attempt, Math.max(person, account));
       throw lockSeconds > 0
         ? new ApiException("ACCOUNT_LOCKED", lockSeconds)
         : new ApiException(wrongCode);
@@ -98,6 +103,28 @@ export class LoginLock {
 
     await this.forget(keys, startedLocks);
     return result;
+  }
+
+  /** True while the account is locked, for one place or for everyone. */
+  async isLocked(account: Account): Promise<boolean> {
+    return (await this.redis.exists(accountKey("locked", account))) === 1;
+  }
+
+  /** Lets the person try again at once, from everywhere. */
+  async unlock(account: Account): Promise<void> {
+    // The locks are spread over many keys that cannot be listed from here. With a new
+    // value in their names, the old ones are never looked at again and expire.
+    await this.redis.set(accountKey("fresh-start", account), randomUUID(), "EX", 2 * DAY);
+    await this.redis.del(accountKey("locked", account));
+  }
+
+  /** Only tells colleagues about the lock. The lock itself does not depend on it. */
+  private async markLocked(account: Account, seconds: number): Promise<void> {
+    if (seconds === 0) return;
+    const key = accountKey("locked", account);
+    await this.redis.set(key, 1, "EX", seconds, "NX");
+    // Keeps the longest one when several places are locked.
+    await this.redis.expire(key, seconds, "GT");
   }
 
   private async forget(keys: LimitKeys[], startedLocks: number[]): Promise<void> {
@@ -111,19 +138,31 @@ export class LoginLock {
     if (ownLocks.length > 0) await this.redis.del(...ownLocks);
   }
 
-  private keysFor({ organizationId, identifier, ip }: LoginAttempt): LimitKeys[] {
+  private async keysFor({ organizationId, identifier, ip }: LoginAttempt): Promise<LimitKeys[]> {
+    const freshStart = await this.redis.get(
+      accountKey("fresh-start", { organizationId, identifier }),
+    );
+    const account = [organizationId, identifier, ...(freshStart ? [freshStart] : [])];
     const network = networkAddress(ip);
     const subjects = {
-      person: [organizationId, identifier, network],
-      account: [organizationId, identifier],
+      person: [...account, network],
+      account,
       connection: [network],
     };
     return LIMITS.map(({ name }) => {
-      // Hashed, so Redis never holds a readable list of who tried to log in.
-      const subject = createHash("sha256").update(subjects[name].join("|")).digest("hex");
+      const subject = hashSubject(subjects[name]);
       return { tries: `login:tries:${name}:${subject}`, lock: `login:lock:${name}:${subject}` };
     });
   }
+}
+
+/** Hashed, so Redis never holds a readable list of who tried to log in. */
+function hashSubject(parts: string[]): string {
+  return createHash("sha256").update(parts.join("|")).digest("hex");
+}
+
+function accountKey(name: string, { organizationId, identifier }: Account): string {
+  return `login:${name}:${hashSubject([organizationId, identifier])}`;
 }
 
 interface LimitKeys {

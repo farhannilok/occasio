@@ -61,6 +61,7 @@ describe("staff login", () => {
         email: EMAIL,
         role: "moderator",
         permissions: ["registrations.view"],
+        mustChangePassword: false,
       });
     },
   );

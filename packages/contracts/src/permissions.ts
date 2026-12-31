@@ -7,6 +7,7 @@ export const permissionSchema = z.enum([
   "payments.view",
   "tickets.check_in",
   "organization.manage",
+  "staff.manage",
 ]);
 export type Permission = z.infer<typeof permissionSchema>;
 

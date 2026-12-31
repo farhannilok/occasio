@@ -16,8 +16,14 @@ const SESSION_SECONDS = {
 };
 type SessionKind = keyof typeof SESSION_SECONDS;
 
-const sessionSchema = z.object({ personId: z.uuid(), organizationId: z.uuid() });
+const sessionSchema = z.object({
+  personId: z.uuid(),
+  organizationId: z.uuid(),
+  /** Staff only. The login ends once their account has a higher one. */
+  loginVersion: z.number().int().default(1),
+});
 type Session = z.infer<typeof sessionSchema>;
+type NewSession = z.input<typeof sessionSchema>;
 
 /**
  * The browser holds only a random token. Everything about the login stays on the server,
@@ -34,7 +40,7 @@ export class Sessions {
     this.isSecure = env.APP_ENV !== "development";
   }
 
-  async start(kind: SessionKind, response: Response, session: Session): Promise<void> {
+  async start(kind: SessionKind, response: Response, session: NewSession): Promise<void> {
     const token = randomBytes(32).toString("base64url");
     const seconds = SESSION_SECONDS[kind];
     await this.redis.set(redisKey(kind, token), JSON.stringify(session), "EX", seconds);

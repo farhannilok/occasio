@@ -115,6 +115,26 @@ describe("LoginLock", () => {
     });
   });
 
+  it("can be unlocked by a colleague, for one account only", async () => {
+    const other = { identifier: "+8801811223344" };
+    expect(await loginLock.isLocked(attempt)).toBe(false);
+    await repeatWrong(5);
+    await repeatWrong(5, () => other);
+    expect(await loginLock.isLocked(attempt)).toBe(true);
+
+    await loginLock.unlock(attempt);
+    expect(await loginLock.isLocked(attempt)).toBe(false);
+    expect(await tryRight()).toBe("welcome");
+    await expect(tryRight(other)).rejects.toThrow();
+  });
+
+  it("still counts wrong tries after an unlock", async () => {
+    await repeatWrong(5);
+    await loginLock.unlock(attempt);
+    for (let index = 0; index < 4; index++) expect(await tryWrong()).toEqual({ code: WRONG });
+    expect(await tryWrong()).toEqual({ code: LOCKED, retryAfterSeconds: 60 });
+  });
+
   it("stores no readable phone number", async () => {
     await tryWrong();
     expect((await redis.keys("*")).join()).not.toContain("1711223344");

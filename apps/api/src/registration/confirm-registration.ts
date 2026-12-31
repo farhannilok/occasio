@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Transaction } from "@/database/database.js";
 import { registrations, tickets } from "@/database/schema.js";
-import { createTicketCode } from "./ticket-code.js";
+import { createReadableCode } from "@/login/readable-code.js";
 
 /** The only place where tickets become valid. Everyone in the registration gets a code. */
 export async function confirmRegistration(
@@ -17,6 +17,6 @@ export async function confirmRegistration(
     .from(tickets)
     .where(eq(tickets.registrationId, registrationId));
   for (const { id } of waiting) {
-    await transaction.update(tickets).set({ code: createTicketCode() }).where(eq(tickets.id, id));
+    await transaction.update(tickets).set({ code: createReadableCode() }).where(eq(tickets.id, id));
   }
 }

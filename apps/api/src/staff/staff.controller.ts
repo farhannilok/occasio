@@ -7,18 +7,25 @@ import {
   Inject,
   Ip,
   Post,
+  Put,
   Req,
   Res,
   UseGuards,
 } from "@nestjs/common";
-import { type PasswordLogin, passwordLoginSchema, type StaffProfile } from "@occasio/contracts";
+import {
+  type ChangePassword,
+  changePasswordSchema,
+  type PasswordLogin,
+  passwordLoginSchema,
+  type StaffProfile,
+} from "@occasio/contracts";
 import type { Request, Response } from "express";
 import { ZodPipe } from "@/http/zod-pipe.js";
 import { LoginLock } from "@/login/login-lock.js";
 import { Sessions } from "@/login/sessions.js";
 import { OrganizationGuard, OrganizationId } from "@/organization/organization.guard.js";
-import { CurrentStaff, StaffGuard } from "./staff.guard.js";
-import { StaffService } from "./staff.service.js";
+import { CurrentStaff, StaffGuard, WorksWithTemporaryPassword } from "./staff.guard.js";
+import { type StaffLogin, StaffService } from "./staff.service.js";
 
 @Controller("staff")
 @UseGuards(OrganizationGuard)
@@ -34,17 +41,16 @@ export class StaffController {
   async logIn(
     @OrganizationId() organizationId: string,
     @Ip() ip: string,
-    @Body(new ZodPipe(passwordLoginSchema)) login: PasswordLogin,
+    @Body(new ZodPipe(passwordLoginSchema)) input: PasswordLogin,
     // "passthrough" lets us set a cookie and still return the profile normally.
     @Res({ passthrough: true }) response: Response,
   ): Promise<StaffProfile> {
-    const staff = await this.loginLock.attempt(
-      { organizationId, identifier: login.identifier, ip },
+    const login = await this.loginLock.attempt(
+      { organizationId, identifier: input.identifier, ip },
       "CREDENTIALS_INCORRECT",
-      () => this.staffService.findByLogin(organizationId, login),
+      () => this.staffService.findByLogin(organizationId, input),
     );
-    await this.sessions.start("staff", response, { personId: staff.id, organizationId });
-    return staff;
+    return this.startSession(response, organizationId, login);
   }
 
   @Post("logout")
@@ -55,7 +61,40 @@ export class StaffController {
 
   @Get("me")
   @UseGuards(StaffGuard)
+  @WorksWithTemporaryPassword()
   readSelf(@CurrentStaff() staff: StaffProfile): StaffProfile {
+    return staff;
+  }
+
+  /** Asks for the current password, so an unattended computer is not enough. */
+  @Put("me/password")
+  @UseGuards(StaffGuard)
+  @WorksWithTemporaryPassword()
+  async changePassword(
+    @OrganizationId() organizationId: string,
+    @CurrentStaff() staff: StaffProfile,
+    @Ip() ip: string,
+    @Body(new ZodPipe(changePasswordSchema)) input: ChangePassword,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StaffProfile> {
+    const login = await this.loginLock.attempt(
+      { organizationId, identifier: staff.phone, ip },
+      "PASSWORD_INCORRECT",
+      () => this.staffService.changePassword(organizationId, staff.id, input),
+    );
+    return this.startSession(response, organizationId, login);
+  }
+
+  private async startSession(
+    response: Response,
+    organizationId: string,
+    { staff, loginVersion }: StaffLogin,
+  ): Promise<StaffProfile> {
+    await this.sessions.start("staff", response, {
+      personId: staff.id,
+      organizationId,
+      loginVersion,
+    });
     return staff;
   }
 }

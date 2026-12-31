@@ -17,9 +17,13 @@ import { StaffService } from "./staff.service.js";
 type StaffRequest = OrganizationRequest & { staff: StaffProfile };
 
 const PERMISSION = "permission";
+const WORKS_WITH_TEMPORARY_PASSWORD = "worksWithTemporaryPassword";
 
 /** Lets only staff with this permission use a route. Works together with StaffGuard. */
 export const RequirePermission = (permission: Permission) => SetMetadata(PERMISSION, permission);
+
+/** For the few routes needed to choose a password of your own. */
+export const WorksWithTemporaryPassword = () => SetMetadata(WORKS_WITH_TEMPORARY_PASSWORD, true);
 
 /** Use after OrganizationGuard: @UseGuards(OrganizationGuard, StaffGuard). */
 @Injectable()
@@ -35,8 +39,22 @@ export class StaffGuard implements CanActivate {
     const session = await this.sessions.read("staff", request);
     // Read again on every request, so removing someone's access works immediately.
     const staff =
-      session && (await this.staffService.findById(session.organizationId, session.personId));
+      session &&
+      (await this.staffService.findBySession(
+        session.organizationId,
+        session.personId,
+        session.loginVersion,
+      ));
     if (!staff) throw new ApiException("UNAUTHENTICATED");
+
+    // Whoever created the account knows its temporary password, so it opens nothing yet.
+    const isAllowedEarly = this.reflector.get<boolean | undefined>(
+      WORKS_WITH_TEMPORARY_PASSWORD,
+      context.getHandler(),
+    );
+    if (staff.mustChangePassword && !isAllowedEarly) {
+      throw new ApiException("PASSWORD_CHANGE_NEEDED");
+    }
 
     const required = this.reflector.get<Permission | undefined>(PERMISSION, context.getHandler());
     if (required && !staff.permissions.includes(required)) throw new ApiException("FORBIDDEN");

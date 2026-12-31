@@ -358,6 +358,7 @@ export const en: Messages = {
     CONNECTION_FAILED: "Could not connect. Please check your internet connection and try again.",
     CREDENTIALS_INCORRECT: "The login details or password are not correct.",
     DETAILS_MISSING: "Please give all the required details about yourself.",
+    EMAIL_TAKEN: "Another staff member already uses this email.",
     EVENT_NEEDS_TICKET: "Please add at least one active ticket before publishing.",
     FORBIDDEN: "You do not have permission to do this.",
     GOODIES_ALREADY_GIVEN: "The goodies for this ticket were already given.",
@@ -366,7 +367,10 @@ export const en: Messages = {
     INTERNAL_ERROR: "Something went wrong on our side. Please try again shortly.",
     NOT_FOUND: "We could not find what you are looking for.",
     ORGANIZATION_UNAVAILABLE: "Nothing is available at this address. Please check it again.",
+    PASSWORD_CHANGE_NEEDED: "Please change your password first.",
+    PASSWORD_INCORRECT: "The current password is not correct.",
     PAYMENT_UNAVAILABLE: "Payment is not available right now. Please try again shortly.",
+    PHONE_TAKEN: "Another staff member already uses this mobile number.",
     PHOTO_LOCKED:
       "This photo is on your entry ticket, so it cannot be changed now. Please contact the organizers if you need to.",
     REGISTRATION_CLOSED: "Sorry, registration for this event has closed.",

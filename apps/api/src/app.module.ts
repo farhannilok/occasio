@@ -31,6 +31,8 @@ import { RegistrationService } from "@/registration/registration.service.js";
 import { StaffRegistrationController } from "@/registration/staff-registration.controller.js";
 import { StaffController } from "@/staff/staff.controller.js";
 import { StaffService } from "@/staff/staff.service.js";
+import { StaffMembersController } from "@/staff/staff-members.controller.js";
+import { StaffMembersService } from "@/staff/staff-members.service.js";
 import { StatisticsController } from "@/statistics/statistics.controller.js";
 import { StatisticsService } from "@/statistics/statistics.service.js";
 
@@ -41,6 +43,7 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     StaffOrganizationController,
     ImageController,
     StaffController,
+    StaffMembersController,
     GuestController,
     EventController,
     StaffEventController,
@@ -58,6 +61,7 @@ import { StatisticsService } from "@/statistics/statistics.service.js";
     RedisConnection,
     LoginLock,
     StaffService,
+    StaffMembersService,
     Sessions,
     RateLimit,
     LoginCodes,

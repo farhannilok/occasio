@@ -125,6 +125,9 @@ export const staffMembers = pgTable(
     passwordHash: text("password_hash").notNull(),
     role: staffRole("role").notNull(),
     permissions: text("permissions").array().$type<Permission[]>().notNull(),
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    /** Counting up ends every open login of this person. */
+    loginVersion: integer("login_version").notNull().default(1),
     isActive: boolean("is_active").notNull().default(true),
     createdAt,
   },

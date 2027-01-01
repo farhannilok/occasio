@@ -44,7 +44,7 @@ never see another organization's data.
 | Master admin                      | `apps/api`, `apps/master-admin`  | Ready  |
 | Public website                    | `apps/marketing`                 | Ready  |
 | Sample data for a demo            | `apps/api`                       | Ready  |
-| Files to run it on a server       | `infrastructure/docker`          | Ready  |
+| Files to run it on a server       | root, `infrastructure/docker`    | Ready  |
 | Automatic checks on GitHub        | `.github/workflows`              | Ready  |
 
 ## Getting started

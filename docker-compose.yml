@@ -1,5 +1,5 @@
 # Runs the whole of Occasio on one server, for the demo. See docs/deployment.md.
-# Every password comes from .env in this folder, written by create-env.sh.
+# Every password comes from .env in this folder, written by infrastructure/docker/create-env.sh.
 name: occasio-demo
 
 x-service: &service
@@ -14,8 +14,7 @@ x-api: &api
   <<: *service
   image: occasio-api
   build:
-    context: ../..
-    dockerfile: infrastructure/docker/Dockerfile
+    context: .
     target: api
 
 x-api-settings: &api-settings
@@ -34,32 +33,24 @@ x-api-settings: &api-settings
   SHOW_LOGIN_CODES: "true"
 
 services:
-  caddy:
-    <<: *service
-    build: caddy
-    environment:
-      DOMAIN: ${DOMAIN:?}
-      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:?}
-    ports: ["80:80", "443:443", "443:443/udp"]
-    volumes: ["caddy-data:/data"]
-    networks: [public, private]
-    depends_on: [api, portal, master-admin, marketing]
-
+  # The websites are the only parts with a port, and only for nginx on this same server.
+  # They pass /api on to the API themselves, so the API needs no port.
   portal:
     <<: *service
     build: &web
-      context: ../..
-      dockerfile: infrastructure/docker/Dockerfile
+      context: .
       target: web
       args: { APP: tenant-portal }
-    networks: [private]
+    ports: ["127.0.0.1:3100:3000"]
+    networks: [public, private]
 
   master-admin:
     <<: *service
     build:
       <<: *web
       args: { APP: master-admin }
-    networks: [private]
+    ports: ["127.0.0.1:3200:3000"]
+    networks: [public, private]
 
   marketing:
     <<: *service
@@ -69,7 +60,8 @@ services:
     environment:
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       CONTACT_PHONE: ${CONTACT_PHONE:-}
-    networks: [private]
+    ports: ["127.0.0.1:3300:3000"]
+    networks: [public, private]
 
   api:
     <<: *api
@@ -125,7 +117,7 @@ services:
       PLATFORM_PASSWORD: ${PLATFORM_PASSWORD:?}
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./postgres/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
+      - ./infrastructure/docker/postgres/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
     networks: [private]
     healthcheck:
       test: pg_isready -h localhost -U postgres -d occasio
@@ -157,14 +149,13 @@ services:
       retries: 30
 
 networks:
-  # Only Caddy is on it. Everything else can neither be reached from the internet nor
-  # reach out to it.
+  # Only the websites are on it, because Docker cannot open a port on an internal network.
+  # Everything else can neither be reached from outside nor reach out.
   public:
   private:
     internal: true
 
 volumes:
-  caddy-data:
   postgres-data:
   redis-data:
   storage-data:

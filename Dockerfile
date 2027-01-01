@@ -1,4 +1,4 @@
-# Builds everything Occasio runs on a server. compose.yml picks what it needs:
+# Builds everything Occasio runs on a server. docker-compose.yml picks what it needs:
 #   api   the API, which also applies migrations and adds sample data
 #   web   one of the websites, chosen with APP
 

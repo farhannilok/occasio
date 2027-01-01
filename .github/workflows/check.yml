@@ -50,8 +50,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Build what the server runs
-        working-directory: infrastructure/docker
         run: |
-          echo token-for-the-test | ./create-env.sh demo.example.com
+          ./infrastructure/docker/create-env.sh demo.example.com
           docker compose build
-          docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile

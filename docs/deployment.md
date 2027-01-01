@@ -69,9 +69,9 @@ docker compose run --rm api node dist/create-platform-admin.js "Your Name" you@e
 
 | Website             | Address                        | Port on the server |
 | ------------------- | ------------------------------ | ------------------ |
-| Public website      | `demo.example.com`             | `127.0.0.1:3300`   |
-| Master admin        | `admin.demo.example.com`       | `127.0.0.1:3200`   |
-| Organization portal | any other `*.demo.example.com` | `127.0.0.1:3100`   |
+| Public website      | `demo.example.com`             | `127.0.0.1:3202`   |
+| Master admin        | `admin.demo.example.com`       | `127.0.0.1:3201`   |
+| Organization portal | any other `*.demo.example.com` | `127.0.0.1:3200`   |
 
 The API has no port. Each website passes `/api` on to it inside Docker.
 
@@ -81,9 +81,9 @@ Save this as `/etc/nginx/conf.d/occasio.conf`, with your own name and certificat
 # An exact name wins over "*.", so the order does not matter.
 map $host $occasio_port {
     hostnames;
-    demo.example.com        3300;
-    admin.demo.example.com  3200;
-    *.demo.example.com      3100;
+    demo.example.com        3202;
+    admin.demo.example.com  3201;
+    *.demo.example.com      3200;
 }
 
 server {

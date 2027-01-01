@@ -41,7 +41,7 @@ services:
       context: .
       target: web
       args: { APP: tenant-portal }
-    ports: ["127.0.0.1:3100:3000"]
+    ports: ["127.0.0.1:3200:3000"]
     networks: [public, private]
 
   master-admin:
@@ -49,7 +49,7 @@ services:
     build:
       <<: *web
       args: { APP: master-admin }
-    ports: ["127.0.0.1:3200:3000"]
+    ports: ["127.0.0.1:3201:3000"]
     networks: [public, private]
 
   marketing:
@@ -60,7 +60,7 @@ services:
     environment:
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       CONTACT_PHONE: ${CONTACT_PHONE:-}
-    ports: ["127.0.0.1:3300:3000"]
+    ports: ["127.0.0.1:3202:3000"]
     networks: [public, private]
 
   api:
